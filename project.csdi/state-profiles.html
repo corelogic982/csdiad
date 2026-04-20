@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CSDI — State Profiles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+/* ── State Profiles extras ── */
+.sp-hero{
+  padding:7.5rem 2rem 4rem;text-align:center;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(99,102,241,.1) 0%,transparent 70%);
+}
+.sp-hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 50% 55% at 15% 85%,rgba(255,153,51,.06) 0%,transparent 60%),
+             radial-gradient(ellipse 45% 40% at 85% 20%,rgba(16,185,129,.05) 0%,transparent 55%)}
+.sp-eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.3rem 1.1rem;border-radius:99px;
+  background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.25);
+  font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-2);margin-bottom:1.2rem;position:relative;z-index:1}
+.sp-title{font-family:'Syne','Inter',sans-serif;font-size:clamp(2rem,5vw,3.4rem);font-weight:900;
+  letter-spacing:-.04em;line-height:1.1;
+  background:linear-gradient(135deg,#eef0ff 0%,var(--accent-2) 60%,var(--violet) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:1rem;position:relative;z-index:1}
+.sp-sub{font-size:.95rem;color:var(--text-2);max-width:540px;margin:0 auto 2.5rem;
+  line-height:1.7;position:relative;z-index:1}
+
+/* Controls bar */
+.sp-controls{
+  max-width:1200px;margin:0 auto;padding:1.2rem 2rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:60px;z-index:100;
+  background:rgba(7,8,15,.92);backdrop-filter:blur(20px);
+}
+.sp-search{
+  flex:1;min-width:180px;max-width:300px;
+  padding:.55rem 1rem .55rem 2.2rem;
+  border-radius:var(--r);background:var(--surface);border:1px solid var(--border);
+  color:var(--text);font-size:.82rem;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.sp-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+.sp-search-wrap{position:relative;flex:1;min-width:180px;max-width:300px}
+.sp-search-icon{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);opacity:.4;font-size:.85rem}
+.sp-filter-btn{
+  padding:.5rem 1rem;border-radius:var(--r);background:var(--surface);
+  border:1px solid var(--border);color:var(--text-2);font-size:.78rem;font-weight:500;
+  cursor:pointer;transition:all .15s var(--ease);white-space:nowrap;
+}
+.sp-filter-btn:hover,.sp-filter-btn.active{background:var(--accent-dim);border-color:rgba(99,102,241,.4);color:var(--accent-2)}
+.sp-year-select{
+  padding:.5rem .9rem;border-radius:var(--r);background:var(--surface);
+  border:1px solid var(--border);color:var(--text);font-size:.82rem;
+  outline:none;cursor:pointer;
+}
+.sp-year-select:focus{border-color:var(--accent)}
+.sp-sort-select{
+  padding:.5rem .9rem;border-radius:var(--r);background:var(--surface);
+  border:1px solid var(--border);color:var(--text);font-size:.82rem;
+  outline:none;cursor:pointer;
+}
+.sp-count{margin-left:auto;font-size:.75rem;color:var(--text-3);white-space:nowrap}
+
+/* State grid */
+.sp-grid{
+  max-width:1200px;margin:0 auto;padding:2rem;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.2rem;
+}
+
+/* State card */
+.state-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);
+  overflow:hidden;cursor:pointer;position:relative;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.state-card:hover{
+  border-color:rgba(99,102,241,.45);
+  transform:translateY(-4px);
+  box-shadow:0 16px 40px rgba(99,102,241,.12);
+}
+/* Cluster colour accent bar */
+.state-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--_accent-bar,linear-gradient(90deg,var(--accent),var(--violet)));
+  border-radius:var(--r-xl) var(--r-xl) 0 0}
+.sc-head{padding:1.2rem 1.2rem .8rem;display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem}
+.sc-name{font-size:.92rem;font-weight:700;color:var(--text);line-height:1.3;flex:1}
+.sc-badge{padding:2px 8px;border-radius:99px;font-size:.63rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.07em;flex-shrink:0}
+.sc-badge.High{background:rgba(16,185,129,.15);color:var(--emerald);border:1px solid rgba(16,185,129,.3)}
+.sc-badge.Medium{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.28)}
+.sc-badge.Low{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+
+/* Score ring */
+.sc-score-row{padding:0 1.2rem .8rem;display:flex;align-items:center;gap:1rem}
+.sc-ring-wrap{position:relative;width:70px;height:70px;flex-shrink:0}
+.sc-ring-svg{transform:rotate(-90deg)}
+.sc-ring-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:7}
+.sc-ring-fill{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:188;stroke-dashoffset:188;
+  transition:stroke-dashoffset 1.2s cubic-bezier(.22,1,.36,1)}
+.sc-ring-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.sc-ring-value{font-family:'Syne','Inter',sans-serif;font-size:1.05rem;font-weight:800;color:var(--text);line-height:1}
+.sc-ring-unit{font-size:.55rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em}
+
+.sc-score-info{flex:1}
+.sc-rank{font-size:.7rem;color:var(--text-3);font-weight:600;margin-bottom:.2rem}
+.sc-rank strong{color:var(--text-2);font-family:'JetBrains Mono',monospace}
+.sc-trend{display:flex;align-items:center;gap:.35rem;font-size:.72rem}
+.sc-trend-val{font-weight:700;font-family:'JetBrains Mono',monospace}
+.trend-up{color:var(--emerald)}.trend-dn{color:var(--red)}.trend-nc{color:var(--text-3)}
+
+/* Score bar */
+.sc-bar-wrap{padding:0 1.2rem .8rem}
+.sc-bar-label{display:flex;justify-content:space-between;font-size:.65rem;color:var(--text-3);margin-bottom:.3rem}
+.sc-bar-track{height:5px;background:var(--border);border-radius:99px;overflow:hidden}
+.sc-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--violet));
+  transition:width 1s cubic-bezier(.22,1,.36,1)}
+
+/* Mini indicator bars */
+.sc-indicators{padding:.6rem 1.2rem 1.2rem;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:.35rem .8rem}
+.sc-ind-row{display:flex;align-items:center;gap:.4rem}
+.sc-ind-icon{font-size:.7rem;width:14px;text-align:center;flex-shrink:0}
+.sc-ind-bar-wrap{flex:1;height:3px;background:var(--border);border-radius:99px;overflow:hidden}
+.sc-ind-bar{height:100%;border-radius:99px;transition:width 1s}
+.sc-ind-val{font-size:.6rem;font-family:'JetBrains Mono',monospace;color:var(--text-3);width:24px;text-align:right;flex-shrink:0}
+
+/* Modal */
+.sp-modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,6,.7);backdrop-filter:blur(8px);
+  z-index:9000;display:none;align-items:flex-start;justify-content:center;
+  padding:5rem 1.5rem 2rem;overflow-y:auto;
+}
+.sp-modal-backdrop.open{display:flex;animation:spFadeIn .18s ease}
+@keyframes spFadeIn{from{opacity:0}to{opacity:1}}
+.sp-modal{
+  background:linear-gradient(145deg,var(--surface) 0%,rgba(14,15,26,.99) 100%);
+  border:1px solid var(--border-2);border-radius:var(--r-xl);
+  width:min(780px,95vw);box-shadow:0 32px 80px rgba(0,0,0,.8);
+  animation:spSlideUp .22s cubic-bezier(.22,1,.36,1);
+  position:relative;overflow:hidden;
+}
+@keyframes spSlideUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sp-modal::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--_modal-bar,linear-gradient(90deg,var(--accent),var(--violet)))}
+.sp-modal-close{
+  position:absolute;top:1rem;right:1rem;z-index:1;
+  width:32px;height:32px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);
+  color:var(--text-2);font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.sp-modal-close:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.sp-modal-hero{
+  padding:2rem;background:linear-gradient(135deg,rgba(99,102,241,.06) 0%,rgba(167,139,250,.04) 100%);
+  border-bottom:1px solid var(--border);
+}
+.sp-modal-state{font-family:'Syne','Inter',sans-serif;font-size:1.8rem;font-weight:900;
+  letter-spacing:-.03em;color:var(--text);margin-bottom:.5rem}
+.sp-modal-score-row{display:flex;align-items:flex-end;gap:1.5rem;flex-wrap:wrap}
+.sp-modal-score{font-family:'JetBrains Mono',monospace;font-size:3rem;font-weight:800;line-height:1;color:var(--accent-2)}
+.sp-modal-meta{display:flex;flex-direction:column;gap:.3rem}
+.sp-modal-rank{font-size:.85rem;color:var(--text-2)}
+.sp-modal-rank strong{color:var(--text);font-family:'JetBrains Mono',monospace}
+.sp-modal-badges{display:flex;gap:.5rem;flex-wrap:wrap}
+.sp-modal-body{padding:1.5rem 2rem}
+.sp-modal-section-title{font-size:.7rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:.12em;color:var(--text-3);margin-bottom:.9rem}
+.sp-ind-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.5rem}
+@media(max-width:500px){.sp-ind-grid{grid-template-columns:1fr}}
+.sp-ind-item{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:.9rem 1rem}
+.sp-ind-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
+.sp-ind-name{font-size:.72rem;font-weight:600;color:var(--text-2);display:flex;align-items:center;gap:.3rem}
+.sp-ind-score-val{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:700;color:var(--accent-2)}
+.sp-ind-bar-track{height:5px;background:var(--border);border-radius:99px;overflow:hidden}
+.sp-ind-bar-fill{height:100%;border-radius:99px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+.sp-year-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-bottom:1.5rem}
+.sp-yr-tile{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);
+  padding:.8rem;text-align:center;transition:border-color .2s}
+.sp-yr-tile.current{border-color:rgba(99,102,241,.4);background:var(--accent-dim)}
+.sp-yr-tile-year{font-size:.65rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem}
+.sp-yr-tile-score{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:800;color:var(--accent-2)}
+.sp-yr-tile-rank{font-size:.65rem;color:var(--text-3);margin-top:.2rem}
+
+/* Empty state */
+.sp-empty{text-align:center;padding:5rem 2rem;color:var(--text-3);font-size:.9rem}
+.sp-empty-icon{font-size:3rem;margin-bottom:1rem}
+</style>
+</head>
+<body>
+<div id="scrollProgress"></div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <a class="navbar-brand" href="index.html">
+    <div class="navbar-brand-icon">C</div>
+    <span class="navbar-brand-name">CSDI <span>India</span></span>
+  </a>
+  <div class="navbar-links">
+    <a href="index.html">Overview</a>
+    <a href="index.html#section-top">Rankings</a>
+    <a href="state-profiles.html" class="active">State Profiles</a>
+    <a href="methodology.html">Methodology</a>
+    <a href="csdi_dashboard.html">Dashboard</a>
+  </div>
+  <div class="navbar-actions">
+    <a href="csdi_dashboard.html" style="display:inline-flex;align-items:center;gap:.4rem;padding:.4rem 1rem;border-radius:var(--r);background:var(--accent);color:#fff;font-size:.78rem;font-weight:700;text-decoration:none;">⚡ Dashboard</a>
+    <button class="theme-btn" id="themeBtn" title="Toggle theme">☀️</button>
+  </div>
+</nav>
+
+<!-- State Detail Modal -->
+<div id="spModal" class="sp-modal-backdrop">
+  <div class="sp-modal" id="spModalBox">
+    <button class="sp-modal-close" id="spModalClose" aria-label="Close">✕</button>
+    <div class="sp-modal-hero">
+      <div class="sp-modal-state" id="modalStateName">—</div>
+      <div class="sp-modal-score-row">
+        <div class="sp-modal-score" id="modalScore">—</div>
+        <div class="sp-modal-meta">
+          <div class="sp-modal-rank">Rank <strong id="modalRank">—</strong> of 36</div>
+          <div class="sp-modal-badges" id="modalBadges"></div>
+        </div>
+      </div>
+    </div>
+    <div class="sp-modal-body">
+      <div class="sp-modal-section-title">Score by Year</div>
+      <div class="sp-year-scores" id="modalYearScores"></div>
+      <div class="sp-modal-section-title">All 13 Indicators (2023 normalised score)</div>
+      <div class="sp-ind-grid" id="modalIndGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section class="sp-hero">
+  <div class="sp-eyebrow">
+    <span style="width:6px;height:6px;border-radius:50%;background:var(--accent-2)"></span>
+    State Profiles · 36 States &amp; UTs
+  </div>
+  <h1 class="sp-title">India State<br>Development Profiles</h1>
+  <p class="sp-sub">Detailed CSDI profiles for all 36 Indian States &amp; Union Territories — scores, rankings, indicator breakdowns and year-on-year trends.</p>
+</section>
+
+<!-- Controls -->
+<div class="sp-controls">
+  <div class="sp-search-wrap">
+    <span class="sp-search-icon">🔍</span>
+    <input type="text" class="sp-search" id="spSearch" placeholder="Search states…" autocomplete="off"/>
+  </div>
+  <select class="sp-year-select" id="spYear">
+    <option value="2023">2023</option>
+    <option value="2022">2022</option>
+    <option value="2021">2021</option>
+    <option value="2020">2020</option>
+  </select>
+  <select class="sp-sort-select" id="spSort">
+    <option value="score-desc">Score ↓</option>
+    <option value="score-asc">Score ↑</option>
+    <option value="name">Name A–Z</option>
+    <option value="rank">Rank</option>
+  </select>
+  <button class="sp-filter-btn active" data-filter="all" id="filterAll">All</button>
+  <button class="sp-filter-btn" data-filter="High">High</button>
+  <button class="sp-filter-btn" data-filter="Medium">Medium</button>
+  <button class="sp-filter-btn" data-filter="Low">Low</button>
+  <div class="sp-count" id="spCount"></div>
+</div>
+
+<!-- Grid -->
+<div class="sp-grid" id="spGrid">
+  <div class="sp-empty"><div class="sp-empty-icon">⏳</div>Loading state data…</div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">CSDI</div>
+      <div class="footer-brand-desc">Composite State Development Index — an open research framework for measuring multidimensional development across India's 36 States &amp; UTs.</div>
+    </div>
+    <div>
+      <div class="footer-col-title">Pages</div>
+      <div class="footer-links">
+        <a href="index.html">Landing Page</a>
+        <a href="csdi_dashboard.html">Full Dashboard</a>
+        <a href="state-profiles.html">State Profiles</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="development.csv" download>Download Data</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Data Sources</div>
+      <div class="footer-links">
+        <a href="#">MoSPI</a><a href="#">NFHS-5</a>
+        <a href="#">Govt. of India</a><a href="#">World Bank</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 CSDI Research · 36 States &amp; UTs · 13 Indicators · 2020–2023</span>
+    <span class="footer-bottom-badge">
+      <span style="width:6px;height:6px;border-radius:50%;background:var(--emerald);display:inline-block"></span>
+      Open Research
+    </span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+// ── Embedded CSV data ───────────────────────────────────────────────────────
+const EMBEDDED_CSV = `state,year,education,medical,agriculture,infrastructure,income,literacy,imr,electricity,road_density,gsdp_growth,poverty_ratio,women_workforce,sanitation
+Andaman and Nicobar Islands,2020,77,72,42,68,66,86.4,18.2,96.8,92,4.8,12.6,22.4,90.1
+Andaman and Nicobar Islands,2021,78,73,43,69,67,86.8,17.7,97.2,94,5.6,12.0,22.8,91.0
+Andaman and Nicobar Islands,2022,79,74,44,70,69,87.2,17.1,97.7,96,6.2,11.4,23.2,92.0
+Andaman and Nicobar Islands,2023,80,75,45,71,70,87.6,16.6,98.1,98,6.7,10.9,23.7,93.0
+Andhra Pradesh,2020,74,68,69,71,66,71.5,28.0,95.4,198,5.0,19.5,27.8,83.2
+Andhra Pradesh,2021,75,69,70,72,67,72.0,27.2,96.0,202,6.1,18.7,28.4,85.1
+Andhra Pradesh,2022,76,70,71,73,69,72.6,26.3,96.8,206,6.8,17.8,29.1,87.0
+Andhra Pradesh,2023,77,71,72,74,70,73.2,25.5,97.5,210,7.2,17.0,29.8,88.6
+Arunachal Pradesh,2020,60,55,56,45,46,68.8,26.4,79.5,38,4.5,24.8,19.6,62.0
+Arunachal Pradesh,2021,61,56,57,46,47,69.4,25.6,81.3,40,5.2,23.9,20.2,65.0
+Arunachal Pradesh,2022,62,57,58,48,49,70.0,24.8,83.0,42,5.9,22.8,20.8,68.2
+Arunachal Pradesh,2023,63,58,59,50,51,70.7,24.0,85.1,44,6.4,21.8,21.5,71.0
+Assam,2020,62,57,66,52,50,73.2,31.8,86.4,179,4.8,29.7,18.9,69.5
+Assam,2021,63,58,67,54,52,73.8,30.9,88.1,184,5.5,28.6,19.7,72.1
+Assam,2022,64,59,68,56,54,74.4,29.8,89.7,189,6.1,27.4,20.5,74.8
+Assam,2023,65,60,69,58,56,75.0,28.7,91.2,194,6.8,26.0,21.2,77.0
+Bihar,2020,54,49,64,43,39,67.8,37.5,78.9,154,3.9,33.8,11.4,61.2
+Bihar,2021,55,50,65,45,41,68.6,36.8,81.0,159,4.6,32.7,12.0,64.0
+Bihar,2022,56,51,66,47,43,69.4,35.9,83.4,165,5.4,31.4,12.8,67.1
+Bihar,2023,57,52,67,49,45,70.2,35.0,85.9,171,6.1,30.2,13.6,70.3
+Chandigarh,2020,85,80,22,84,88,90.9,13.8,99.2,620,5.2,7.8,20.5,97.1
+Chandigarh,2021,86,81,23,85,89,91.2,13.3,99.4,626,6.0,7.3,20.9,97.7
+Chandigarh,2022,87,82,24,86,90,91.5,12.9,99.6,632,6.6,6.8,21.3,98.3
+Chandigarh,2023,88,83,25,87,91,91.8,12.4,99.7,638,6.9,6.3,21.7,98.8
+Chhattisgarh,2020,63,58,72,55,48,71.0,34.2,91.5,126,4.6,25.6,24.2,75.0
+Chhattisgarh,2021,64,59,73,56,49,71.5,33.2,92.4,129,5.3,24.7,24.9,77.0
+Chhattisgarh,2022,65,60,74,58,51,72.0,32.3,93.3,132,6.0,23.8,25.6,79.0
+Chhattisgarh,2023,66,61,75,60,53,72.6,31.4,94.1,135,6.6,22.9,26.4,81.0
+Dadra and Nagar Haveli and Daman and Diu,2020,70,64,28,72,71,80.7,20.1,97.6,214,5.1,10.2,25.0,86.8
+Dadra and Nagar Haveli and Daman and Diu,2021,71,65,29,73,72,81.1,19.5,98.0,218,5.9,9.7,25.5,88.0
+Dadra and Nagar Haveli and Daman and Diu,2022,72,66,30,74,73,81.5,18.9,98.4,222,6.5,9.1,26.0,89.1
+Dadra and Nagar Haveli and Daman and Diu,2023,73,67,31,75,75,81.9,18.3,98.7,226,6.9,8.6,26.5,90.2
+Delhi,2020,88,82,18,86,92,89.4,16.0,99.1,1330,4.7,8.2,17.2,95.3
+Delhi,2021,89,83,19,87,93,89.8,15.5,99.3,1338,5.8,7.8,17.7,96.0
+Delhi,2022,90,84,20,88,94,90.2,15.0,99.5,1346,6.4,7.3,18.1,96.7
+Delhi,2023,91,85,21,89,95,90.6,14.4,99.6,1354,6.8,6.9,18.6,97.3
+Goa,2020,84,79,36,78,86,89.1,11.8,98.9,402,4.9,6.8,31.0,96.0
+Goa,2021,85,80,37,79,87,89.4,11.3,99.1,408,6.0,6.4,31.5,96.7
+Goa,2022,86,81,38,80,88,89.8,10.8,99.3,414,6.7,6.0,32.0,97.3
+Goa,2023,87,82,39,81,89,90.2,10.3,99.5,420,7.1,5.6,32.6,97.9
+Gujarat,2020,75,68,60,82,80,83.7,22.1,96.7,288,6.2,18.9,24.6,88.2
+Gujarat,2021,76,69,61,84,82,84.1,21.2,97.2,294,7.0,18.0,25.4,89.6
+Gujarat,2022,77,70,62,86,84,84.5,20.4,97.8,300,7.8,17.1,26.3,91.0
+Gujarat,2023,78,71,63,88,86,84.9,19.7,98.3,307,8.4,16.3,27.0,92.1
+Haryana,2020,76,70,55,79,78,80.4,23.4,97.1,340,5.4,14.4,22.0,89.0
+Haryana,2021,77,71,56,80,79,80.9,22.7,97.6,346,6.1,13.8,22.7,90.4
+Haryana,2022,78,72,57,81,81,81.4,21.9,98.1,352,6.8,13.1,23.4,91.8
+Haryana,2023,79,73,58,82,82,81.9,21.1,98.5,358,7.2,12.5,24.0,93.0
+Himachal Pradesh,2020,78,73,58,67,68,83.4,18.1,95.8,212,4.7,8.7,32.4,91.2
+Himachal Pradesh,2021,79,74,59,68,69,83.8,17.5,96.3,216,5.5,8.2,33.0,92.0
+Himachal Pradesh,2022,80,75,60,69,71,84.2,16.9,96.8,220,6.1,7.6,33.7,92.8
+Himachal Pradesh,2023,81,76,61,70,72,84.6,16.3,97.2,224,6.6,7.1,34.3,93.5
+Jammu and Kashmir,2020,68,62,57,56,54,73.7,25.8,89.0,165,4.4,16.9,23.5,79.0
+Jammu and Kashmir,2021,69,63,58,57,55,74.2,25.1,90.1,169,5.1,16.2,24.1,80.8
+Jammu and Kashmir,2022,70,64,59,58,57,74.8,24.3,91.2,173,5.8,15.4,24.8,82.4
+Jammu and Kashmir,2023,71,65,60,60,59,75.4,23.6,92.3,177,6.3,14.7,25.4,84.0
+Jharkhand,2020,59,53,61,48,44,69.6,35.6,84.7,138,4.2,29.8,18.1,67.5
+Jharkhand,2021,60,54,62,49,45,70.1,34.8,86.2,142,4.9,28.8,18.7,70.0
+Jharkhand,2022,61,55,63,51,47,70.6,33.9,87.8,146,5.6,27.7,19.4,72.6
+Jharkhand,2023,62,56,64,53,49,71.1,33.0,89.4,150,6.1,26.6,20.1,75.1
+Karnataka,2020,79,74,58,79,81,82.3,18.4,97.6,308,5.6,15.2,26.8,90.4
+Karnataka,2021,80,75,59,80,82,82.8,17.8,98.0,314,6.4,14.6,27.4,91.3
+Karnataka,2022,81,76,60,82,84,83.3,17.1,98.5,320,7.1,13.9,28.0,92.2
+Karnataka,2023,82,77,61,83,86,83.9,16.5,98.9,326,7.6,13.3,28.7,93.0
+Kerala,2020,88,85,62,74,82,96.2,7.4,99.4,576,7.1,11.3,31.2,98.8
+Kerala,2021,89,86,63,75,84,96.4,7.1,99.5,583,8.0,10.8,31.9,99.0
+Kerala,2022,90,87,64,77,86,96.6,6.8,99.6,590,8.3,10.1,32.5,99.2
+Kerala,2023,91,88,65,78,88,96.8,6.5,99.7,597,8.6,9.6,33.0,99.4
+Ladakh,2020,66,60,24,50,57,77.1,20.5,91.4,32,4.2,11.8,18.4,74.2
+Ladakh,2021,67,61,25,51,58,77.5,19.9,92.3,34,5.0,11.3,18.8,76.0
+Ladakh,2022,68,62,26,52,60,77.9,19.2,93.1,36,5.7,10.8,19.3,77.8
+Ladakh,2023,69,63,27,54,61,78.3,18.6,94.0,38,6.1,10.2,19.8,79.5
+Lakshadweep,2020,79,74,16,61,63,91.2,10.9,98.4,28,4.6,8.4,18.8,96.5
+Lakshadweep,2021,80,75,17,62,64,91.5,10.4,98.7,29,5.5,8.0,19.2,97.1
+Lakshadweep,2022,81,76,18,63,65,91.8,9.9,99.0,30,6.1,7.6,19.6,97.7
+Lakshadweep,2023,82,77,19,64,66,92.1,9.4,99.2,31,6.5,7.1,20.0,98.2
+Madhya Pradesh,2020,61,56,68,54,47,70.6,38.8,88.6,164,4.3,24.7,23.6,73.0
+Madhya Pradesh,2021,62,57,69,56,49,71.2,37.7,89.8,169,5.1,23.7,24.4,75.2
+Madhya Pradesh,2022,63,58,70,58,51,71.8,36.6,91.0,174,5.8,22.6,25.2,77.4
+Madhya Pradesh,2023,64,59,71,60,53,72.4,35.5,92.2,179,6.4,21.5,26.0,79.5
+Maharashtra,2020,78,72,58,82,82,83.8,19.6,97.0,366,5.7,14.7,26.4,89.8
+Maharashtra,2021,79,73,59,83,83,84.2,18.9,97.4,372,6.5,14.1,27.0,91.0
+Maharashtra,2022,80,74,60,84,85,84.7,18.2,97.9,378,7.2,13.4,27.6,92.2
+Maharashtra,2023,81,75,61,85,87,85.2,17.5,98.3,385,7.7,12.7,28.2,93.4
+Manipur,2020,64,58,55,48,49,79.2,25.4,82.6,112,4.3,24.2,19.8,66.8
+Manipur,2021,65,59,56,50,50,79.7,24.6,84.3,116,5.0,23.3,20.4,69.3
+Manipur,2022,66,60,57,52,52,80.2,23.8,86.0,120,5.7,22.4,21.0,71.8
+Manipur,2023,67,61,58,54,54,80.8,23.0,87.6,124,6.2,21.5,21.7,74.2
+Meghalaya,2020,63,58,58,46,50,74.7,27.2,77.8,86,4.6,22.8,25.5,64.7
+Meghalaya,2021,64,59,59,48,51,75.2,26.4,79.5,89,5.3,22.0,26.1,67.4
+Meghalaya,2022,65,60,60,50,53,75.7,25.6,81.2,92,6.0,21.1,26.7,70.1
+Meghalaya,2023,66,61,61,52,55,76.3,24.8,82.9,95,6.5,20.2,27.3,72.7
+Mizoram,2020,74,68,38,52,58,91.5,16.2,88.2,82,4.8,12.4,22.6,80.5
+Mizoram,2021,75,69,39,54,59,91.8,15.7,89.6,85,5.6,11.9,23.1,82.3
+Mizoram,2022,76,70,40,56,61,92.1,15.2,91.0,88,6.2,11.4,23.7,84.1
+Mizoram,2023,77,71,41,58,63,92.4,14.7,92.4,91,6.7,10.9,24.3,85.9
+Nagaland,2020,68,62,52,44,51,79.6,19.8,86.2,96,4.4,15.2,20.8,71.3
+Nagaland,2021,69,63,53,46,52,80.1,19.2,87.8,99,5.1,14.7,21.4,73.7
+Nagaland,2022,70,64,54,48,54,80.6,18.6,89.4,102,5.8,14.2,22.0,76.1
+Nagaland,2023,71,65,55,50,56,81.2,18.0,91.0,105,6.3,13.7,22.6,78.5
+Odisha,2020,65,60,70,55,50,72.8,34.6,89.4,180,4.5,28.4,18.6,72.1
+Odisha,2021,66,61,71,57,51,73.4,33.6,90.8,185,5.3,27.4,19.3,74.7
+Odisha,2022,67,62,72,59,53,74.0,32.6,92.2,190,6.0,26.4,20.0,77.3
+Odisha,2023,68,63,73,61,55,74.6,31.6,93.5,195,6.6,25.4,20.7,79.8
+Puducherry,2020,80,76,32,72,76,91.8,12.4,98.6,310,5.3,8.8,19.4,94.2
+Puducherry,2021,81,77,33,73,77,92.1,11.9,98.9,316,6.1,8.4,19.8,95.0
+Puducherry,2022,82,78,34,74,79,92.4,11.4,99.1,322,6.7,7.9,20.2,95.8
+Puducherry,2023,83,79,35,76,81,92.7,10.9,99.3,328,7.1,7.4,20.7,96.5
+Punjab,2020,78,73,65,80,76,76.7,22.8,98.2,476,4.6,12.4,24.8,90.5
+Punjab,2021,79,74,66,81,77,77.1,22.2,98.5,482,5.4,11.9,25.3,91.5
+Punjab,2022,80,75,67,82,79,77.5,21.6,98.8,488,6.1,11.3,25.9,92.4
+Punjab,2023,81,76,68,83,80,78.0,21.0,99.0,494,6.6,10.8,26.5,93.3
+Rajasthan,2020,64,59,61,56,52,66.1,30.2,89.4,176,4.7,19.7,20.3,72.2
+Rajasthan,2021,65,60,62,58,53,66.7,29.4,90.6,181,5.5,18.9,21.0,74.6
+Rajasthan,2022,66,61,63,60,55,67.3,28.6,91.8,186,6.2,18.0,21.7,77.0
+Rajasthan,2023,67,62,64,62,57,67.9,27.8,92.9,191,6.7,17.2,22.4,79.3
+Sikkim,2020,72,66,44,54,62,82.1,18.8,94.6,174,5.6,12.8,18.4,84.5
+Sikkim,2021,73,67,45,56,63,82.5,18.2,95.2,178,6.4,12.3,18.9,85.8
+Sikkim,2022,74,68,46,58,65,82.9,17.6,95.8,182,7.0,11.8,19.4,87.1
+Sikkim,2023,75,69,47,60,67,83.3,17.0,96.4,186,7.5,11.3,19.9,88.4
+Tamil Nadu,2020,82,77,62,80,79,82.5,19.2,98.0,374,5.9,14.3,31.8,91.8
+Tamil Nadu,2021,83,78,63,81,81,82.9,18.5,98.3,380,6.7,13.7,32.4,92.8
+Tamil Nadu,2022,84,79,64,82,83,83.3,17.8,98.6,386,7.3,13.1,33.0,93.8
+Tamil Nadu,2023,85,80,65,83,85,83.7,17.1,98.8,392,7.8,12.5,33.6,94.8
+Telangana,2020,76,71,65,74,74,72.8,22.6,96.7,244,6.4,16.4,27.5,86.4
+Telangana,2021,77,72,66,75,76,73.3,21.9,97.2,250,7.2,15.8,28.1,87.8
+Telangana,2022,78,73,67,76,78,73.8,21.2,97.7,256,7.9,15.2,28.7,89.2
+Telangana,2023,79,74,68,77,80,74.3,20.5,98.1,262,8.4,14.6,29.3,90.5
+Tripura,2020,66,60,56,50,51,87.2,22.4,87.0,142,4.8,16.8,21.2,75.2
+Tripura,2021,67,61,57,52,52,87.6,21.7,88.5,146,5.5,16.2,21.8,77.4
+Tripura,2022,68,62,58,54,54,88.0,21.0,90.0,150,6.1,15.6,22.4,79.6
+Tripura,2023,69,63,59,56,56,88.4,20.3,91.4,154,6.6,15.0,23.0,81.7
+Uttar Pradesh,2020,58,52,66,50,43,67.7,40.2,83.4,212,4.1,27.6,15.2,65.0
+Uttar Pradesh,2021,59,53,67,52,45,68.4,39.2,85.1,218,4.9,26.6,15.9,67.8
+Uttar Pradesh,2022,60,54,68,54,47,69.1,38.2,86.8,224,5.6,25.5,16.6,70.6
+Uttar Pradesh,2023,61,55,69,56,49,69.8,37.2,88.5,230,6.2,24.4,17.3,73.3
+Uttarakhand,2020,74,69,54,62,66,78.8,24.2,92.4,218,5.1,13.8,24.0,85.4
+Uttarakhand,2021,75,70,55,63,67,79.2,23.5,93.1,222,5.9,13.3,24.6,86.7
+Uttarakhand,2022,76,71,56,64,69,79.6,22.8,93.8,226,6.5,12.7,25.2,88.0
+Uttarakhand,2023,77,72,57,66,71,80.0,22.1,94.5,230,7.0,12.2,25.8,89.2
+West Bengal,2020,70,64,68,60,58,76.3,27.8,88.2,434,5.2,20.3,21.4,79.5
+West Bengal,2021,71,65,69,61,60,76.8,27.0,89.5,440,6.0,19.5,22.0,81.5
+West Bengal,2022,72,66,70,63,62,77.3,26.2,90.8,446,6.6,18.7,22.6,83.5
+West Bengal,2023,73,67,71,65,64,77.8,25.4,92.0,452,7.1,17.9,23.3,85.4`;
+
+// ── Constants ────────────────────────────────────────────────────────────────
+const INDICATOR_META = [
+  {key:"education",      label:"Education",     icon:"📚", dir:"pos"},
+  {key:"medical",        label:"Medical",       icon:"🏥", dir:"pos"},
+  {key:"agriculture",    label:"Agriculture",   icon:"🌾", dir:"pos"},
+  {key:"infrastructure", label:"Infrastructure",icon:"🏗️",dir:"pos"},
+  {key:"income",         label:"Income",        icon:"💰", dir:"pos"},
+  {key:"literacy",       label:"Literacy",      icon:"📖", dir:"pos"},
+  {key:"imr",            label:"IMR",           icon:"👶", dir:"neg"},
+  {key:"electricity",    label:"Electricity",   icon:"⚡", dir:"pos"},
+  {key:"road_density",   label:"Roads",         icon:"🛣️",dir:"pos"},
+  {key:"gsdp_growth",    label:"GSDP Growth",   icon:"📈", dir:"pos"},
+  {key:"poverty_ratio",  label:"Poverty",       icon:"📉", dir:"neg"},
+  {key:"women_workforce",label:"Women Work",    icon:"👩‍💼",dir:"pos"},
+  {key:"sanitation",     label:"Sanitation",    icon:"🚿", dir:"pos"},
+];
+const INDICATORS = INDICATOR_META.map(m => m.key);
+const YEARS = ["2020","2021","2022","2023"];
+const CLUSTER_COLORS = {High:"#10b981",Medium:"#f59e0b",Low:"#ef4444"};
+const IND_COLORS = {pos:"#818cf8",neg:"#fb7185"};
+
+// ── Parse CSV ─────────────────────────────────────────────────────────────────
+let rawData = {}, stateList = [];
+(function parseCSV() {
+  const lines = EMBEDDED_CSV.trim().split("\n");
+  const headers = lines[0].split(",");
+  for (let i = 1; i < lines.length; i++) {
+    const vals = lines[i].split(",");
+    const row = {};
+    headers.forEach((h, j) => row[h.trim()] = vals[j]?.trim());
+    const s = row.state, y = row.year;
+    if (!s || !y) continue;
+    if (!rawData[s]) { rawData[s] = {}; stateList.push(s); }
+    const cell = {};
+    INDICATORS.forEach(k => { const v = parseFloat(row[k]); cell[k] = isFinite(v) ? v : null; });
+    rawData[s][y] = cell;
+  }
+  stateList.sort();
+})();
+
+// ── Score computation ─────────────────────────────────────────────────────────
+const scoreCache = {};
+function computeScores(year) {
+  if (scoreCache[year]) return scoreCache[year];
+  const raw = {};
+  stateList.forEach(s => {
+    const cell = rawData[s]?.[year]; if (!cell) return;
+    let sc = 0, cnt = 0;
+    INDICATORS.forEach(k => {
+      const v = cell[k]; if (v == null) return;
+      const vals = stateList.map(x => rawData[x]?.[year]?.[k]).filter(n => n != null);
+      const mn = Math.min(...vals), mx = Math.max(...vals), d = (mx - mn) || 1;
+      const isNeg = INDICATOR_META.find(m => m.key === k)?.dir === "neg";
+      sc += isNeg ? 1 - (v - mn) / d : (v - mn) / d;
+      cnt++;
+    });
+    raw[s] = cnt > 0 ? sc / cnt : 0;
+  });
+  const vals = Object.values(raw);
+  const mn = Math.min(...vals), mx = Math.max(...vals), d = (mx - mn) || 1;
+  const s100 = {};
+  Object.keys(raw).forEach(s => s100[s] = Math.round(100 * (raw[s] - mn) / d * 10) / 10);
+  scoreCache[year] = s100;
+  return s100;
+}
+
+function indicatorScore(state, year, key) {
+  const v = rawData[state]?.[year]?.[key]; if (v == null) return null;
+  const vals = stateList.map(s => rawData[s]?.[year]?.[key]).filter(n => n != null);
+  const mn = Math.min(...vals), mx = Math.max(...vals), d = (mx - mn) || 1;
+  const isNeg = INDICATOR_META.find(m => m.key === key)?.dir === "neg";
+  return Math.round((isNeg ? 1 - (v - mn) / d : (v - mn) / d) * 100);
+}
+
+function clusterLabel(score, cuts) {
+  if (score >= cuts.high) return "High";
+  if (score <= cuts.low) return "Low";
+  return "Medium";
+}
+
+function clusterCuts(scores) {
+  const sorted = Object.values(scores).slice().sort((a, b) => b - a);
+  const n = sorted.length;
+  return { high: sorted[Math.floor(n * 0.33)] ?? 0, low: sorted[Math.floor(n * 0.66)] ?? 0 };
+}
+
+function ranked(year) {
+  const s = computeScores(year);
+  return stateList.slice().sort((a, b) => (s[b] ?? 0) - (s[a] ?? 0));
+}
+
+// ── UI state ──────────────────────────────────────────────────────────────────
+let currentYear = "2023", currentFilter = "all", currentSearch = "", currentSort = "score-desc";
+
+function getFilteredStates() {
+  const scores = computeScores(currentYear);
+  const cuts = clusterCuts(scores);
+  let list = stateList.slice();
+
+  // sort
+  if (currentSort === "score-desc") list.sort((a, b) => (scores[b] ?? 0) - (scores[a] ?? 0));
+  else if (currentSort === "score-asc") list.sort((a, b) => (scores[a] ?? 0) - (scores[b] ?? 0));
+  else if (currentSort === "name") list.sort();
+  else if (currentSort === "rank") list.sort((a, b) => (scores[b] ?? 0) - (scores[a] ?? 0));
+
+  // filter by cluster
+  if (currentFilter !== "all") {
+    list = list.filter(s => clusterLabel(scores[s] ?? 0, cuts) === currentFilter);
+  }
+  // search
+  if (currentSearch) {
+    const q = currentSearch.toLowerCase();
+    list = list.filter(s => s.toLowerCase().includes(q));
+  }
+  return { list, scores, cuts };
+}
+
+// ── Render grid ───────────────────────────────────────────────────────────────
+function renderGrid() {
+  const grid = document.getElementById("spGrid");
+  const countEl = document.getElementById("spCount");
+  const { list, scores, cuts } = getFilteredStates();
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="sp-empty" style="grid-column:1/-1"><div class="sp-empty-icon">🔍</div>No states match your search.</div>`;
+    if (countEl) countEl.textContent = "0 results";
+    return;
+  }
+  if (countEl) countEl.textContent = `${list.length} of ${stateList.length} states`;
+
+  const rankedList = ranked(currentYear);
+
+  grid.innerHTML = list.map(state => {
+    const score = scores[state] ?? 0;
+    const cluster = clusterLabel(score, cuts);
+    const rank = rankedList.indexOf(state) + 1;
+    const prevYear = String(parseInt(currentYear) - 1);
+    const prevScores = parseInt(currentYear) > 2020 ? computeScores(prevYear) : null;
+    const delta = prevScores ? (score - (prevScores[state] ?? score)) : null;
+    const trendClass = delta == null ? "trend-nc" : delta > 0.5 ? "trend-up" : delta < -0.5 ? "trend-dn" : "trend-nc";
+    const trendIcon = delta == null ? "—" : delta > 0.5 ? "▲" : delta < -0.5 ? "▼" : "—";
+    const trendStr = delta == null ? "—" : `${trendIcon} ${Math.abs(delta).toFixed(1)}`;
+
+    // bar color by cluster
+    const barGrad = cluster === "High"
+      ? "linear-gradient(90deg,#10b981,#34d399)"
+      : cluster === "Medium"
+      ? "linear-gradient(90deg,#f59e0b,#fbbf24)"
+      : "linear-gradient(90deg,#ef4444,#f87171)";
+
+    const accentBar = cluster === "High"
+      ? "linear-gradient(90deg,#10b981,#34d399)"
+      : cluster === "Medium"
+      ? "linear-gradient(90deg,#f59e0b,#fbbf24)"
+      : "linear-gradient(90deg,#ef4444,#f87171)";
+
+    // ring circumference = 2π×30 = 188.5
+    const ringOffset = 188 - (score / 100) * 188;
+    const ringColor = cluster === "High" ? "#10b981" : cluster === "Medium" ? "#f59e0b" : "#ef4444";
+
+    // top 4 indicators mini
+    const top4 = INDICATOR_META.slice(0, 4).map(ind => {
+      const sc = indicatorScore(state, currentYear, ind.key) ?? 0;
+      const barColor = ind.dir === "neg" ? "#fb7185" : "#818cf8";
+      return `<div class="sc-ind-row">
+        <span class="sc-ind-icon">${ind.icon}</span>
+        <div class="sc-ind-bar-wrap"><div class="sc-ind-bar" style="width:${sc}%;background:${barColor}"></div></div>
+        <span class="sc-ind-val">${sc}</span>
+      </div>`;
+    }).join("");
+
+    return `<div class="state-card" style="--_accent-bar:${accentBar}" onclick="openModal('${state.replace(/'/g,"\\'")}')">
+      <div class="sc-head">
+        <div class="sc-name">${state}</div>
+        <span class="sc-badge ${cluster}">${cluster}</span>
+      </div>
+      <div class="sc-score-row">
+        <div class="sc-ring-wrap">
+          <svg class="sc-ring-svg" width="70" height="70" viewBox="0 0 70 70">
+            <circle class="sc-ring-bg" cx="35" cy="35" r="30"/>
+            <circle class="sc-ring-fill" cx="35" cy="35" r="30"
+              stroke="${ringColor}"
+              style="stroke-dashoffset:${ringOffset}"/>
+          </svg>
+          <div class="sc-ring-label">
+            <div class="sc-ring-value">${score.toFixed(1)}</div>
+            <div class="sc-ring-unit">CSDI</div>
+          </div>
+        </div>
+        <div class="sc-score-info">
+          <div class="sc-rank">Rank <strong>#${rank}</strong> / 36</div>
+          <div class="sc-trend ${trendClass}">
+            <span class="sc-trend-val">${trendStr}</span>
+            ${delta !== null ? `<span style="font-size:.65rem;opacity:.6">vs ${prevYear}</span>` : ""}
+          </div>
+        </div>
+      </div>
+      <div class="sc-bar-wrap">
+        <div class="sc-bar-label"><span>0</span><span>50</span><span>100</span></div>
+        <div class="sc-bar-track"><div class="sc-bar-fill" style="width:${score}%;background:${barGrad}"></div></div>
+      </div>
+      <div class="sc-indicators">${top4}</div>
+    </div>`;
+  }).join("");
+}
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+function openModal(state) {
+  const modal = document.getElementById("spModal");
+  const box = document.getElementById("spModalBox");
+  const scores2023 = computeScores("2023");
+  const cuts = clusterCuts(scores2023);
+  const rankedList = ranked("2023");
+
+  const score = scores2023[state] ?? 0;
+  const cluster = clusterLabel(score, cuts);
+  const rank = rankedList.indexOf(state) + 1;
+
+  document.getElementById("modalStateName").textContent = state;
+  document.getElementById("modalScore").textContent = score.toFixed(1);
+  document.getElementById("modalRank").textContent = `#${rank}`;
+
+  const barGrad = cluster === "High"
+    ? "linear-gradient(90deg,#10b981,#34d399)"
+    : cluster === "Medium" ? "linear-gradient(90deg,#f59e0b,#fbbf24)"
+    : "linear-gradient(90deg,#ef4444,#f87171)";
+  box.style.setProperty("--_modal-bar", barGrad);
+
+  const badgesEl = document.getElementById("modalBadges");
+  badgesEl.innerHTML = `<span class="sc-badge ${cluster}">${cluster}</span>`;
+
+  // Year scores
+  const yearScoresEl = document.getElementById("modalYearScores");
+  const allYearScores = {};
+  YEARS.forEach(y => { allYearScores[y] = computeScores(y)[state] ?? 0; });
+  yearScoresEl.innerHTML = YEARS.map(y => {
+    const ys = allYearScores[y] ?? 0;
+    const yrRanked = ranked(y);
+    return `<div class="sp-yr-tile${y === "2023" ? " current" : ""}">
+      <div class="sp-yr-tile-year">${y}</div>
+      <div class="sp-yr-tile-score">${ys.toFixed(1)}</div>
+      <div class="sp-yr-tile-rank">#${yrRanked.indexOf(state) + 1}</div>
+    </div>`;
+  }).join("");
+
+  // Indicator grid
+  const indEl = document.getElementById("modalIndGrid");
+  indEl.innerHTML = INDICATOR_META.map(ind => {
+    const sc = indicatorScore(state, "2023", ind.key) ?? 0;
+    const raw = rawData[state]?.["2023"]?.[ind.key];
+    const col = ind.dir === "neg" ? "#fb7185" : "#818cf8";
+    return `<div class="sp-ind-item">
+      <div class="sp-ind-item-head">
+        <div class="sp-ind-name">${ind.icon} ${ind.label}</div>
+        <div class="sp-ind-score-val">${sc}</div>
+      </div>
+      <div class="sp-ind-bar-track">
+        <div class="sp-ind-bar-fill" style="width:${sc}%;background:${col}"></div>
+      </div>
+      ${raw != null ? `<div style="font-size:.65rem;color:var(--text-3);margin-top:.25rem">Raw: ${raw}</div>` : ""}
+    </div>`;
+  }).join("");
+
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+  document.getElementById("spModal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+document.getElementById("spModalClose").addEventListener("click", closeModal);
+document.getElementById("spModal").addEventListener("click", e => {
+  if (e.target === document.getElementById("spModal")) closeModal();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+// ── Event listeners ───────────────────────────────────────────────────────────
+document.getElementById("spSearch").addEventListener("input", e => {
+  currentSearch = e.target.value.trim();
+  renderGrid();
+});
+document.getElementById("spYear").addEventListener("change", e => {
+  currentYear = e.target.value;
+  renderGrid();
+});
+document.getElementById("spSort").addEventListener("change", e => {
+  currentSort = e.target.value;
+  renderGrid();
+});
+document.querySelectorAll("[data-filter]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderGrid();
+  });
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+// scroll progress
+window.addEventListener("scroll", () => {
+  const bar = document.getElementById("scrollProgress");
+  const s = document.documentElement.scrollTop, t = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  if (bar) bar.style.width = (t > 0 ? s / t * 100 : 0) + "%";
+}, { passive: true });
+// theme
+document.getElementById("themeBtn")?.addEventListener("click", () => {
+  const r = document.documentElement, b = document.getElementById("themeBtn");
+  r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark";
+  b.textContent = r.dataset.theme === "dark" ? "☀️" : "🌙";
+});
+renderGrid();
+</script>
+</body>
+</html>

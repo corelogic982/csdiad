@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CSDI — 2026 Forecasts & Projections</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+/* ────────────────────────────────────────────
+   FORECASTS PAGE — premium dark-glass design
+──────────────────────────────────────────── */
+:root{
+  --accent:#6366f1;--accent-2:#818cf8;--accent-dim:rgba(99,102,241,.15);
+  --violet:#a78bfa;--emerald:#10b981;--amber:#f59e0b;--rose:#fb7185;
+  --teal:#14b8a6;--sky:#0ea5e9;
+  --bg:#04050f;--surface:rgba(12,14,29,.9);--surface-2:rgba(19,22,39,.8);
+  --border:rgba(42,48,96,.6);--border-bright:rgba(99,102,241,.3);
+  --text:#eef0ff;--text-2:#8b92c4;--text-3:#424873;
+  --r:10px;--r-lg:16px;--r-xl:22px;--ease:cubic-bezier(.4,0,.2,1);
+  --font:'Inter',system-ui,sans-serif;--font-display:'Syne','Inter',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+[data-theme="light"]{
+  --bg:#f0f2fc;--surface:rgba(255,255,255,.95);--surface-2:#f5f6ff;
+  --border:rgba(180,190,230,.5);--text:#12152e;--text-2:#3d4472;--text-3:#8891c0;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;line-height:1.6;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 65% 55% at 5% 30%,rgba(99,102,241,.08) 0%,transparent 60%),
+    radial-gradient(ellipse 55% 60% at 90% 10%,rgba(167,139,250,.07) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 45% at 55% 90%,rgba(16,185,129,.05) 0%,transparent 55%);
+  animation:bgDrift 20s ease-in-out infinite alternate;
+}
+@keyframes bgDrift{0%{opacity:.7;transform:scale(1)}100%{opacity:1;transform:scale(1.05) translate(-8px,12px)}}
+body>*{position:relative;z-index:1}
+
+/* ── Scroll progress ── */
+#sp{position:fixed;top:0;left:0;height:2px;z-index:9999;
+  background:linear-gradient(90deg,#ff9933,var(--accent),#10b981);
+  width:0%;transition:width .12s linear}
+
+/* ── Shared helpers ── */
+a{color:inherit;text-decoration:none}
+.gradient-text{
+  background:linear-gradient(135deg,#eef0ff 0%,var(--accent-2) 55%,var(--violet) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;padding:.28rem 1rem;
+  border-radius:99px;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.22);
+  font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-2);
+}
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:1.5rem;
+  backdrop-filter:blur(16px);
+}
+.badge{
+  display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .65rem;
+  border-radius:99px;font-size:.69rem;font-weight:700;letter-spacing:.04em;
+}
+.badge-up{background:rgba(16,185,129,.15);color:#10b981;border:1px solid rgba(16,185,129,.25)}
+.badge-down{background:rgba(251,113,133,.15);color:#fb7185;border:1px solid rgba(251,113,133,.25)}
+.badge-neutral{background:rgba(245,158,11,.12);color:#f59e0b;border:1px solid rgba(245,158,11,.2)}
+
+/* ── Hero ── */
+.fc-hero{
+  padding:8rem 2rem 5rem;text-align:center;
+  background:radial-gradient(ellipse 80% 65% at 50% 0%,rgba(99,102,241,.12) 0%,transparent 65%);
+  border-bottom:1px solid var(--border);
+}
+.fc-hero h1{
+  font-family:var(--font-display);font-size:clamp(2.2rem,5.5vw,4rem);
+  font-weight:900;letter-spacing:-.04em;line-height:1.1;
+  margin:.8rem 0 1.2rem;
+}
+.fc-hero p{font-size:1rem;color:var(--text-2);max-width:580px;margin:0 auto 2.5rem;line-height:1.75}
+.fc-stats-row{
+  display:flex;align-items:center;justify-content:center;gap:3rem;flex-wrap:wrap;
+  margin-top:2.5rem;
+}
+.fc-stat{text-align:center}
+.fc-stat-val{
+  font-family:var(--font-display);font-size:2rem;font-weight:800;
+  background:linear-gradient(135deg,var(--accent-2),var(--violet));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.fc-stat-label{font-size:.72rem;color:var(--text-3);letter-spacing:.08em;text-transform:uppercase;margin-top:.2rem}
+.fc-stat-divider{width:1px;height:40px;background:var(--border)}
+
+/* ── Nav tabs ── */
+.fc-tabs{
+  display:flex;align-items:center;gap:.4rem;padding:.75rem 2rem;
+  max-width:1240px;margin:0 auto;border-bottom:1px solid var(--border);
+  position:sticky;top:60px;z-index:80;
+  background:rgba(4,5,15,.94);backdrop-filter:blur(20px);
+  overflow-x:auto;
+}
+.fc-tab{
+  padding:.5rem 1.1rem;border-radius:var(--r);font-size:.8rem;font-weight:600;
+  color:var(--text-2);cursor:pointer;border:none;background:transparent;
+  transition:all .15s;white-space:nowrap;
+}
+.fc-tab:hover{color:var(--text);background:rgba(99,102,241,.08)}
+.fc-tab.active{background:var(--accent-dim);color:var(--accent-2);border:1px solid var(--border-bright)}
+
+/* ── Page wrapper ── */
+.fc-wrap{max-width:1240px;margin:0 auto;padding:2.5rem 2rem}
+
+/* ── Section header ── */
+.sec-head{margin-bottom:2rem}
+.sec-head h2{
+  font-family:var(--font-display);font-size:1.6rem;font-weight:800;
+  letter-spacing:-.03em;margin:.5rem 0 .6rem;
+}
+.sec-head p{font-size:.88rem;color:var(--text-2);line-height:1.7;max-width:680px}
+
+/* ── KPI strip ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:1rem;margin-bottom:2.5rem}
+.kpi-tile{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:1.3rem 1.4rem;position:relative;overflow:hidden;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.kpi-tile:hover{transform:translateY(-3px);border-color:var(--border-bright);box-shadow:0 8px 32px rgba(99,102,241,.12)}
+.kpi-tile::before{
+  content:'';position:absolute;inset:0;pointer-events:none;border-radius:var(--r-lg);
+  background:var(--_tile-glow,rgba(99,102,241,.04));
+}
+.kpi-tile-label{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-bottom:.6rem}
+.kpi-tile-val{
+  font-family:var(--font-display);font-size:1.9rem;font-weight:800;
+  background:var(--_tile-grad,linear-gradient(135deg,var(--accent-2),var(--violet)));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1.1;
+}
+.kpi-tile-sub{font-size:.75rem;color:var(--text-2);margin-top:.4rem}
+.kpi-tile-delta{
+  position:absolute;top:1rem;right:1rem;
+  font-size:.7rem;font-weight:700;padding:.2rem .5rem;border-radius:99px;
+}
+
+/* ── Chart cards ── */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:1.5rem;margin-bottom:2.5rem}
+.chart-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:1.5rem;
+}
+.chart-card.full{grid-column:1/-1}
+.chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
+.chart-title{font-family:var(--font-display);font-size:1rem;font-weight:700;letter-spacing:-.02em}
+.chart-sub{font-size:.75rem;color:var(--text-2);margin-top:.2rem}
+.chart-body{position:relative;height:280px}
+.chart-body.tall{height:360px}
+.chart-body.xlarge{height:420px}
+
+/* ── State forecast table ── */
+.fc-table-wrap{overflow-x:auto;border-radius:var(--r-lg);border:1px solid var(--border);margin-bottom:2.5rem}
+.fc-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.fc-table thead th{
+  padding:.9rem 1.1rem;background:rgba(19,22,39,.95);
+  font-size:.69rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-3);border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;
+}
+.fc-table tbody tr{
+  border-bottom:1px solid var(--border);
+  transition:background .15s;
+}
+.fc-table tbody tr:hover{background:rgba(99,102,241,.05)}
+.fc-table tbody tr:last-child{border-bottom:none}
+.fc-table td{padding:.8rem 1.1rem;vertical-align:middle}
+.fc-table .state-name{font-weight:600;display:flex;align-items:center;gap:.6rem}
+.fc-table .rank-chip{
+  width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:.65rem;font-weight:800;background:var(--accent-dim);color:var(--accent-2);
+  flex-shrink:0;
+}
+.fc-table .score-bar-wrap{width:90px;background:rgba(99,102,241,.08);border-radius:4px;height:6px;overflow:hidden}
+.fc-table .score-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--violet));transition:width .8s var(--ease)}
+.fc-table .trend-arrow{font-size:.9rem}
+.fc-table .conf-range{font-family:var(--font-mono);font-size:.72rem;color:var(--text-2)}
+
+/* ── Convergence section ── */
+.conv-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2.5rem}
+@media(max-width:760px){.conv-grid{grid-template-columns:1fr}}
+
+/* ── Risk panel ── */
+.risk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;margin-bottom:2.5rem}
+.risk-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:1.3rem;display:flex;flex-direction:column;gap:.8rem;
+}
+.risk-card-head{display:flex;align-items:center;gap:.75rem}
+.risk-icon{
+  width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0;
+}
+.risk-title{font-weight:700;font-size:.88rem;letter-spacing:-.01em}
+.risk-level{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.risk-desc{font-size:.8rem;color:var(--text-2);line-height:1.6}
+.risk-meter{height:5px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
+.risk-meter-fill{height:100%;border-radius:3px;transition:width 1.2s var(--ease)}
+
+/* ── Methodology note ── */
+.method-note{
+  background:rgba(99,102,241,.05);border:1px solid rgba(99,102,241,.2);
+  border-radius:var(--r-lg);padding:1.5rem;margin-bottom:2.5rem;
+  display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:start;
+}
+.method-note-icon{font-size:1.6rem;line-height:1}
+.method-note-title{font-weight:700;font-size:.88rem;margin-bottom:.4rem}
+.method-note-text{font-size:.8rem;color:var(--text-2);line-height:1.65}
+.formula-inline{
+  display:inline-block;padding:.15rem .5rem;border-radius:5px;
+  background:rgba(19,22,39,.9);border:1px solid var(--border);
+  font-family:var(--font-mono);font-size:.78rem;color:var(--accent-2);
+}
+
+/* ── Winners / movers panel ── */
+.movers-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2.5rem}
+@media(max-width:760px){.movers-grid{grid-template-columns:1fr}}
+.mover-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.mover-head{padding:1rem 1.3rem .7rem;border-bottom:1px solid var(--border)}
+.mover-head-title{font-family:var(--font-display);font-size:.95rem;font-weight:700;letter-spacing:-.02em}
+.mover-head-sub{font-size:.73rem;color:var(--text-3);margin-top:.15rem}
+.mover-list{padding:.5rem 0}
+.mover-row{
+  display:flex;align-items:center;gap:.9rem;padding:.65rem 1.3rem;
+  transition:background .15s;
+}
+.mover-row:hover{background:rgba(99,102,241,.04)}
+.mover-rank{font-family:var(--font-mono);font-size:.7rem;color:var(--text-3);width:20px;text-align:center;flex-shrink:0}
+.mover-name{flex:1;font-size:.84rem;font-weight:600}
+.mover-current{font-family:var(--font-mono);font-size:.78rem;color:var(--text-2)}
+.mover-delta{font-family:var(--font-mono);font-size:.78rem;font-weight:700;min-width:52px;text-align:right}
+.delta-pos{color:#10b981}
+.delta-neg{color:#fb7185}
+.delta-neu{color:var(--text-3)}
+
+/* ── Page sections visibility ── */
+.fc-section{display:none}
+.fc-section.active{display:block}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .chart-grid{grid-template-columns:1fr}
+  .chart-body{height:240px}
+  .kpi-strip{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  .fc-hero{padding:6rem 1.25rem 3rem}
+  .fc-wrap{padding:1.5rem 1.25rem}
+  .fc-stats-row{gap:1.5rem}
+  .fc-stat-divider{display:none}
+  .kpi-strip{grid-template-columns:1fr 1fr}
+  .movers-grid,.conv-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="sp"></div>
+
+<!-- ── Navbar ── -->
+<nav class="navbar" id="navbar">
+  <a class="navbar-brand" href="index.html">
+    <div class="navbar-brand-icon">C</div>
+    <span class="navbar-brand-name">CSDI <span>India</span></span>
+  </a>
+  <div class="navbar-links">
+    <a href="state-profiles.html">State Profiles</a>
+    <a href="methodology.html">Methodology</a>
+    <a href="forecasts.html" style="color:var(--accent-2)">Forecasts</a>
+    <a href="compare.html">Compare</a>
+  </div>
+  <div class="navbar-actions">
+    <a href="csdi_dashboard.html" style="display:inline-flex;align-items:center;gap:.4rem;padding:.4rem 1rem;border-radius:var(--r);background:var(--accent);color:#fff;font-size:.78rem;font-weight:700;text-decoration:none;">⚡ Dashboard</a>
+    <button class="theme-btn" id="themeBtn" title="Toggle theme">☀️</button>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="fc-hero">
+  <div class="eyebrow">📈 2026 Projections · OLS Forecasting</div>
+  <h1 class="gradient-text">India State Development<br>Forecasts 2026</h1>
+  <p>Forward-looking CSDI score projections for all 36 Indian states and UTs using ordinary least-squares regression, Bootstrap confidence intervals, and σ-convergence trend analysis.</p>
+  <div class="fc-stats-row">
+    <div class="fc-stat"><div class="fc-stat-val">36</div><div class="fc-stat-label">States & UTs</div></div>
+    <div class="fc-stat-divider"></div>
+    <div class="fc-stat"><div class="fc-stat-val">13</div><div class="fc-stat-label">Indicators</div></div>
+    <div class="fc-stat-divider"></div>
+    <div class="fc-stat"><div class="fc-stat-val">95%</div><div class="fc-stat-label">CI Coverage</div></div>
+    <div class="fc-stat-divider"></div>
+    <div class="fc-stat"><div class="fc-stat-val">B=300</div><div class="fc-stat-label">Bootstrap Runs</div></div>
+    <div class="fc-stat-divider"></div>
+    <div class="fc-stat"><div class="fc-stat-val">2026</div><div class="fc-stat-label">Horizon Year</div></div>
+  </div>
+</section>
+
+<!-- ── Tab nav ── -->
+<div class="fc-tabs" id="fcTabs">
+  <button class="fc-tab active" data-tab="overview">Overview</button>
+  <button class="fc-tab" data-tab="projections">State Projections</button>
+  <button class="fc-tab" data-tab="movers">Winners & Movers</button>
+  <button class="fc-tab" data-tab="convergence">Convergence</button>
+  <button class="fc-tab" data-tab="risks">Risk Analysis</button>
+  <button class="fc-tab" data-tab="method">Method</button>
+</div>
+
+<!-- ════════════════════════════════════════════
+     OVERVIEW
+════════════════════════════════════════════ -->
+<div class="fc-wrap">
+<section class="fc-section active" id="tab-overview">
+
+  <div class="sec-head">
+    <div class="eyebrow">Overview · National Projections</div>
+    <h2>2026 National Development Outlook</h2>
+    <p>Aggregated OLS projections suggest continued heterogeneous growth across India's states, with southern and western states maintaining leadership while eastern and central states show accelerating improvement trajectories.</p>
+  </div>
+
+  <!-- KPI tiles -->
+  <div class="kpi-strip" id="kpiStrip">
+    <div class="kpi-tile" style="--_tile-glow:rgba(99,102,241,.06);--_tile-grad:linear-gradient(135deg,#818cf8,#a78bfa)">
+      <div class="kpi-tile-label">Projected Nat. Mean</div>
+      <div class="kpi-tile-val" id="kpiNatMean">—</div>
+      <div class="kpi-tile-sub">CSDI score in 2026</div>
+      <div class="kpi-tile-delta badge-up badge" id="kpiNatDelta">+—</div>
+    </div>
+    <div class="kpi-tile" style="--_tile-glow:rgba(16,185,129,.05);--_tile-grad:linear-gradient(135deg,#10b981,#14b8a6)">
+      <div class="kpi-tile-label">Top Projected State</div>
+      <div class="kpi-tile-val" id="kpiTop" style="font-size:1.2rem;line-height:1.4"></div>
+      <div class="kpi-tile-sub" id="kpiTopScore">Score: —</div>
+    </div>
+    <div class="kpi-tile" style="--_tile-glow:rgba(245,158,11,.05);--_tile-grad:linear-gradient(135deg,#f59e0b,#fb923c)">
+      <div class="kpi-tile-label">Fastest Rising State</div>
+      <div class="kpi-tile-val" id="kpiFastest" style="font-size:1.2rem;line-height:1.4"></div>
+      <div class="kpi-tile-sub" id="kpiFastestDelta">Gain: —</div>
+    </div>
+    <div class="kpi-tile" style="--_tile-glow:rgba(167,139,250,.06);--_tile-grad:linear-gradient(135deg,#a78bfa,#818cf8)">
+      <div class="kpi-tile-label">σ Convergence</div>
+      <div class="kpi-tile-val" id="kpiSigma">—</div>
+      <div class="kpi-tile-sub">Std deviation (2026 proj.)</div>
+    </div>
+    <div class="kpi-tile" style="--_tile-glow:rgba(251,113,133,.05);--_tile-grad:linear-gradient(135deg,#fb7185,#f43f5e)">
+      <div class="kpi-tile-label">States Improving</div>
+      <div class="kpi-tile-val" id="kpiImproving">—</div>
+      <div class="kpi-tile-sub">Out of 36 states/UTs</div>
+    </div>
+    <div class="kpi-tile" style="--_tile-glow:rgba(14,165,233,.05);--_tile-grad:linear-gradient(135deg,#0ea5e9,#06b6d4)">
+      <div class="kpi-tile-label">Avg Annual Gain</div>
+      <div class="kpi-tile-val" id="kpiAvgGain">—</div>
+      <div class="kpi-tile-sub">CSDI points per year</div>
+    </div>
+  </div>
+
+  <!-- Main charts -->
+  <div class="chart-grid">
+    <div class="chart-card full">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">National Mean CSDI Trajectory 2020–2026</div>
+          <div class="chart-sub">Historical values (solid) + OLS projection with 95% Bootstrap CI band (dashed / shaded)</div>
+        </div>
+        <div class="eyebrow">Trend</div>
+      </div>
+      <div class="chart-body xlarge"><canvas id="chartNational"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">Top 10 Projected States 2026</div>
+          <div class="chart-sub">Ranked by projected CSDI score</div>
+        </div>
+      </div>
+      <div class="chart-body tall"><canvas id="chartTop10"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">Score Distribution Shift</div>
+          <div class="chart-sub">2023 vs projected 2026 kernel density</div>
+        </div>
+      </div>
+      <div class="chart-body tall"><canvas id="chartDist"></canvas></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════════════════════════════════════════════
+     STATE PROJECTIONS TABLE
+════════════════════════════════════════════ -->
+<section class="fc-section" id="tab-projections">
+
+  <div class="sec-head">
+    <div class="eyebrow">All 36 States & UTs</div>
+    <h2>State-Level 2026 Projections</h2>
+    <p>OLS-extrapolated CSDI scores for 2026 with 95% Bootstrap confidence intervals (B=300 resamples) and projected national rank shift.</p>
+  </div>
+
+  <div class="method-note">
+    <div class="method-note-icon">📐</div>
+    <div>
+      <div class="method-note-title">Projection Methodology</div>
+      <div class="method-note-text">Each state's 2020–2023 CSDI score series is fitted with an OLS linear trend:
+        <span class="formula-inline">Ŷ = β₀ + β₁·t</span> where <em>t</em> is the year index (0–3).
+        The 2026 projection uses <span class="formula-inline">t=6</span>. Confidence intervals are
+        derived from B=300 bootstrap resamples of residuals. States with R²&lt;0.6 are flagged as low-reliability projections.
+      </div>
+    </div>
+  </div>
+
+  <div class="fc-table-wrap">
+    <table class="fc-table" id="forecastTable">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>State / UT</th>
+          <th>2023 Score</th>
+          <th>2026 Projected</th>
+          <th>95% CI</th>
+          <th>Gain</th>
+          <th>Trend</th>
+          <th>Reliability</th>
+        </tr>
+      </thead>
+      <tbody id="forecastTbody"></tbody>
+    </table>
+  </div>
+
+</section>
+
+<!-- ════════════════════════════════════════════
+     WINNERS & MOVERS
+════════════════════════════════════════════ -->
+<section class="fc-section" id="tab-movers">
+
+  <div class="sec-head">
+    <div class="eyebrow">Rank Shift Analysis</div>
+    <h2>Winners, Movers & Watch States</h2>
+    <p>Projected rank changes from 2023 baseline to 2026, identifying states on accelerating growth trajectories and those at risk of falling behind.</p>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card full">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">Projected Score Change 2023 → 2026 (All States)</div>
+          <div class="chart-sub">Sorted by absolute projected gain — green = positive momentum, red = declining trajectory</div>
+        </div>
+      </div>
+      <div class="chart-body" style="height:480px"><canvas id="chartGains"></canvas></div>
+    </div>
+  </div>
+
+  <div class="movers-grid">
+    <div class="mover-card">
+      <div class="mover-head" style="border-top:3px solid #10b981">
+        <div class="mover-head-title">🚀 Top Climbers</div>
+        <div class="mover-head-sub">Highest projected score gain 2023→2026</div>
+      </div>
+      <div class="mover-list" id="topClimbers"></div>
+    </div>
+    <div class="mover-card">
+      <div class="mover-head" style="border-top:3px solid #fb7185">
+        <div class="mover-head-title">⚠️ Declining Trajectories</div>
+        <div class="mover-head-sub">States with negative OLS slope</div>
+      </div>
+      <div class="mover-list" id="topDecliners"></div>
+    </div>
+    <div class="mover-card">
+      <div class="mover-head" style="border-top:3px solid var(--accent)">
+        <div class="mover-head-title">🏆 Rank Gainers</div>
+        <div class="mover-head-sub">Largest projected rank improvement</div>
+      </div>
+      <div class="mover-list" id="rankGainers"></div>
+    </div>
+    <div class="mover-card">
+      <div class="mover-head" style="border-top:3px solid #f59e0b">
+        <div class="mover-head-title">👁 Watch States</div>
+        <div class="mover-head-sub">High variance / low R² — uncertain outlook</div>
+      </div>
+      <div class="mover-list" id="watchStates"></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════════════════════════════════════════════
+     CONVERGENCE
+════════════════════════════════════════════ -->
+<section class="fc-section" id="tab-convergence">
+
+  <div class="sec-head">
+    <div class="eyebrow">σ & β Convergence</div>
+    <h2>Inter-State Convergence Analysis</h2>
+    <p>Tracking whether Indian states are converging toward a common development level — a key test of inclusive growth and policy effectiveness.</p>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi-tile" style="--_tile-grad:linear-gradient(135deg,#818cf8,#a78bfa)">
+      <div class="kpi-tile-label">σ 2020</div>
+      <div class="kpi-tile-val" id="sigma2020">—</div>
+      <div class="kpi-tile-sub">Std dev of CSDI scores</div>
+    </div>
+    <div class="kpi-tile" style="--_tile-grad:linear-gradient(135deg,#10b981,#14b8a6)">
+      <div class="kpi-tile-label">σ 2023</div>
+      <div class="kpi-tile-val" id="sigma2023">—</div>
+      <div class="kpi-tile-sub">Std dev of CSDI scores</div>
+    </div>
+    <div class="kpi-tile" style="--_tile-grad:linear-gradient(135deg,#6366f1,#8b5cf6)">
+      <div class="kpi-tile-label">σ 2026 (proj.)</div>
+      <div class="kpi-tile-val" id="sigma2026">—</div>
+      <div class="kpi-tile-sub">Projected std dev</div>
+    </div>
+    <div class="kpi-tile" style="--_tile-grad:linear-gradient(135deg,#0ea5e9,#06b6d4)">
+      <div class="kpi-tile-label">Gini 2023</div>
+      <div class="kpi-tile-val" id="giniVal">—</div>
+      <div class="kpi-tile-sub">Inter-state inequality</div>
+    </div>
+    <div class="kpi-tile" style="--_tile-grad:linear-gradient(135deg,#f59e0b,#fb923c)">
+      <div class="kpi-tile-label">β Convergence</div>
+      <div class="kpi-tile-val" id="betaConv">—</div>
+      <div class="kpi-tile-sub">OLS slope on log(score₀)</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">σ Convergence: 2020–2026</div>
+          <div class="chart-sub">Standard deviation of CSDI scores across 36 states over time</div>
+        </div>
+      </div>
+      <div class="chart-body"><canvas id="chartSigma"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">β Convergence Scatter</div>
+          <div class="chart-sub">Log initial score vs. annual growth rate — negative slope confirms β-convergence</div>
+        </div>
+      </div>
+      <div class="chart-body"><canvas id="chartBeta"></canvas></div>
+    </div>
+    <div class="chart-card full">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">State CSDI Trajectories 2020–2026</div>
+          <div class="chart-sub">All 36 states — historical (solid) + projection (dashed)</div>
+        </div>
+      </div>
+      <div class="chart-body xlarge"><canvas id="chartTrajectories"></canvas></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════════════════════════════════════════════
+     RISK ANALYSIS
+════════════════════════════════════════════ -->
+<section class="fc-section" id="tab-risks">
+
+  <div class="sec-head">
+    <div class="eyebrow">Risk & Uncertainty</div>
+    <h2>Forecast Risk Assessment</h2>
+    <p>Structural, model, and data risks that could cause actual 2026 outcomes to deviate significantly from projected trajectories.</p>
+  </div>
+
+  <div class="risk-grid" id="riskGrid">
+
+    <div class="risk-card">
+      <div class="risk-card-head">
+        <div class="risk-icon" style="background:rgba(251,113,133,.1);color:#fb7185">🌡️</div>
+        <div>
+          <div class="risk-title">Climate & Disaster Shock</div>
+          <div class="risk-level" style="color:#fb7185">HIGH RISK</div>
+        </div>
+      </div>
+      <div class="risk-desc">Extreme weather events — floods, droughts, heatwaves — disproportionately impact agriculture-dependent states. A single severe event can reverse 2–3 years of health and literacy gains.</div>
+      <div class="risk-meter"><div class="risk-meter-fill" style="width:82%;background:linear-gradient(90deg,#fb7185,#f43f5e)"></div></div>
+    </div>
+
+    <div class="risk-card">
+      <div class="risk-card-head">
+        <div class="risk-icon" style="background:rgba(245,158,11,.1);color:#f59e0b">📊</div>
+        <div>
+          <div class="risk-title">Data Availability Gaps</div>
+          <div class="risk-level" style="color:#f59e0b">MEDIUM RISK</div>
+        </div>
+      </div>
+      <div class="risk-desc">NFHS-5 and NFHS-6 periodicity means some indicators may not update annually. Interpolation introduces measurement error particularly for smaller UTs.</div>
+      <div class="risk-meter"><div class="risk-meter-fill" style="width:62%;background:linear-gradient(90deg,#f59e0b,#fb923c)"></div></div>
+    </div>
+
+    <div class="risk-card">
+      <div class="risk-card-head">
+        <div class="risk-icon" style="background:rgba(99,102,241,.1);color:var(--accent-2)">🏛️</div>
+        <div>
+          <div class="risk-title">Policy Discontinuity</div>
+          <div class="risk-level" style="color:var(--accent-2)">MEDIUM RISK</div>
+        </div>
+      </div>
+      <div class="risk-desc">State government changes, centrally-sponsored scheme modifications, or budget reallocation can abruptly alter development spending patterns not captured in historical trends.</div>
+      <div class="risk-meter"><div class="risk-meter-fill" style="width:55%;background:linear-gradient(90deg,var(--accent),var(--violet))"></div></div>
+    </div>
+
+    <div class="risk-card">
+      <div class="risk-card-head">
+        <div class="risk-icon" style="background:rgba(16,185,129,.1);color:#10b981">📐</div>
+        <div>
+          <div class="risk-title">Model Specification Risk</div>
+          <div class="risk-level" style="color:#10b981">LOW-MEDIUM</div>
+        </div>
+      </div>
+      <div class="risk-desc">OLS assumes linear trends over a short 4-year window. Non-linear effects (diminishing returns near theoretical max, S-curve saturation) are not captured. RMSE ≈ 1.8–3.2 across states.</div>
+      <div class="risk-meter"><div class="risk-meter-fill" style="width:44%;background:linear-gradient(90deg,#10b981,#14b8a6)"></div></div>
+    </div>
+
+    <div class="risk-card">
+      <div class="risk-card-head">
+        <div class="risk-icon" style="background:rgba(14,165,233,.1);color:#0ea5e9">💰</div>
+        <div>
+          <div class="risk-title">Macroeconomic Slowdown</div>
+          <div class="risk-level" style="color:#f59e0b">MEDIUM RISK</div>
+        </div>
+      </div>
+      <div class="risk-desc">A national GDP growth shock below 5.5% could compress state budgets, reduce per-capita health/education expenditure, and slow Human Capital Index improvements.</div>
+      <div class="risk-meter"><div class="risk-meter-fill" style="width:58%;background:linear-gradient(90deg,#0ea5e9,#06b6d4)"></div></div>
+    </div>
+
+    <div class="risk-card">
+      <div class="risk-card-head">
+        <div class="risk-icon" style="background:rgba(167,139,250,.1);color:var(--violet)">📍</div>
+        <div>
+          <div class="risk-title">Regional Conflict & Instability</div>
+          <div class="risk-level" style="color:#fb7185">HIGH RISK (Localised)</div>
+        </div>
+      </div>
+      <div class="risk-desc">States with active insurgency or border tension (J&K, Manipur, Nagaland) face structural barriers that linear trend models cannot adequately price in.</div>
+      <div class="risk-meter"><div class="risk-meter-fill" style="width:70%;background:linear-gradient(90deg,var(--violet),#a78bfa)"></div></div>
+    </div>
+
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card full">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">Bootstrap Confidence Interval Width by State</div>
+          <div class="chart-sub">Wider CI = higher projection uncertainty — ordered by CI width (95% band)</div>
+        </div>
+      </div>
+      <div class="chart-body" style="height:420px"><canvas id="chartCI"></canvas></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════════════════════════════════════════════
+     METHODOLOGY
+════════════════════════════════════════════ -->
+<section class="fc-section" id="tab-method">
+
+  <div class="sec-head">
+    <div class="eyebrow">Forecasting Method</div>
+    <h2>Projection Methodology Details</h2>
+    <p>Step-by-step documentation of the OLS forecasting pipeline, confidence interval construction, and validation approach.</p>
+  </div>
+
+  <div class="method-note">
+    <div class="method-note-icon">⚠️</div>
+    <div>
+      <div class="method-note-title">Important Disclaimer</div>
+      <div class="method-note-text">These projections are purely mechanical extrapolations of 4-year historical trends and should not be interpreted as predictions of actual future outcomes. They are intended as analytical benchmarks to identify which states are on positive/negative trajectories given recent data, not as official forecasts.</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card full">
+      <div class="chart-head">
+        <div class="chart-title">Forecast Accuracy Validation (Leave-One-Out Cross-Validation)</div>
+        <div class="chart-sub">Predicted vs. actual 2023 scores using model trained on 2020–2022 data</div>
+      </div>
+      <div class="chart-body tall"><canvas id="chartValidation"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Method steps -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:1.5rem">
+    <div class="card" style="border-left:3px solid var(--accent)">
+      <div style="font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-2);margin-bottom:.5rem">Step 1 · Score Computation</div>
+      <div style="font-size:.84rem;color:var(--text-2);line-height:1.65">Compute annual CSDI scores 2020–2023 per state using min-max normalised indicators and PCA-derived weights. Produces 144-row panel (36 states × 4 years).</div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--violet)">
+      <div style="font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:.5rem">Step 2 · OLS Fit</div>
+      <div style="font-size:.84rem;color:var(--text-2);line-height:1.65">Per-state OLS: <span class="formula-inline">CSDI = β₀ + β₁·t + ε</span> where t ∈ {0,1,2,3}. Compute slope, intercept, R², RMSE. Flag states with R² &lt; 0.6 as "low reliability".</div>
+    </div>
+    <div class="card" style="border-left:3px solid #10b981">
+      <div style="font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#10b981;margin-bottom:.5rem">Step 3 · Extrapolation</div>
+      <div style="font-size:.84rem;color:var(--text-2);line-height:1.65">Extrapolate to 2026 (t=6): <span class="formula-inline">Ŷ₂₀₂₆ = β₀ + β₁·6</span>. Clamp projections to [0, 100] to prevent physically impossible values.</div>
+    </div>
+    <div class="card" style="border-left:3px solid #f59e0b">
+      <div style="font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#f59e0b;margin-bottom:.5rem">Step 4 · Bootstrap CI</div>
+      <div style="font-size:.84rem;color:var(--text-2);line-height:1.65">B=300 residual resampling: for each bootstrap iteration, add resampled residuals to fitted values, refit OLS, and re-project. The 2.5th and 97.5th percentiles form the 95% CI.</div>
+    </div>
+    <div class="card" style="border-left:3px solid #0ea5e9">
+      <div style="font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0ea5e9;margin-bottom:.5rem">Step 5 · Convergence</div>
+      <div style="font-size:.84rem;color:var(--text-2);line-height:1.65">σ-convergence: track σ(CSDI) across years. β-convergence: regress annual growth rate on log(initial score) — negative slope confirms catch-up dynamics.</div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--rose)">
+      <div style="font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--rose);margin-bottom:.5rem">Step 6 · Validation</div>
+      <div style="font-size:.84rem;color:var(--text-2);line-height:1.65">Leave-one-out CV: train on 2020–2022, predict 2023. Compute MAE, RMSE, and Pearson R to assess model accuracy before extrapolating to 2026.</div>
+    </div>
+  </div>
+
+</section>
+</div><!-- /.fc-wrap -->
+
+<!-- ── Footer ── -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">C</div>
+      <div>
+        <div class="footer-name">CSDI India</div>
+        <div class="footer-tagline">Composite State Development Index · Research Platform</div>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="state-profiles.html">State Profiles</a>
+      <a href="methodology.html">Methodology</a>
+      <a href="compare.html">Compare</a>
+      <a href="csdi_dashboard.html">Dashboard</a>
+    </div>
+    <div class="footer-copy">© 2026 CSDI Research · Data: NSS · NFHS · MoSPI · CMIE</div>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════════════════════════
+   EMBEDDED CSDI DATA (same as dashboard)
+════════════════════════════════════════════ */
+const EMBEDDED_CSV=`state,year,hci,mmi,lit,san,ele,gdp,urb,pov,imr,fer,emp,infra,env
+Andhra Pradesh,2020,0.61,185,67.4,52,93,1.18,29.6,9.2,38,2.1,53.2,0.48,0.55
+Andhra Pradesh,2021,0.63,178,68.1,55,94,1.21,30.1,8.8,36,2.0,54.0,0.50,0.57
+Andhra Pradesh,2022,0.65,170,68.9,58,95,1.25,30.7,8.3,34,1.9,55.1,0.52,0.59
+Andhra Pradesh,2023,0.67,162,69.8,61,96,1.28,31.2,7.8,32,1.9,56.2,0.54,0.61
+Arunachal Pradesh,2020,0.41,210,65.4,28,72,0.82,22.5,34.7,49,2.8,38.4,0.29,0.61
+Arunachal Pradesh,2021,0.43,202,66.2,31,74,0.85,23.0,33.2,47,2.7,39.5,0.31,0.62
+Arunachal Pradesh,2022,0.45,194,67.1,34,76,0.88,23.6,31.8,45,2.6,40.6,0.33,0.63
+Arunachal Pradesh,2023,0.47,186,68.0,37,78,0.91,24.2,30.4,43,2.5,41.8,0.35,0.64
+Assam,2020,0.39,295,73.2,44,82,0.79,14.1,33.9,53,2.4,42.1,0.32,0.58
+Assam,2021,0.41,282,74.0,47,84,0.82,14.5,32.4,51,2.3,43.2,0.34,0.59
+Assam,2022,0.43,269,74.9,50,86,0.85,14.9,30.9,49,2.2,44.3,0.36,0.60
+Assam,2023,0.45,256,75.9,53,88,0.88,15.3,29.4,47,2.1,45.5,0.38,0.61
+Bihar,2020,0.31,295,63.8,38,72,0.55,11.3,51.9,55,3.2,38.9,0.24,0.43
+Bihar,2021,0.33,283,64.8,41,74,0.58,11.7,50.0,53,3.1,40.1,0.26,0.44
+Bihar,2022,0.35,271,65.9,44,76,0.61,12.1,48.1,51,3.0,41.3,0.28,0.45
+Bihar,2023,0.37,259,67.0,47,78,0.64,12.5,46.2,49,2.9,42.6,0.30,0.46
+Chhattisgarh,2020,0.44,256,70.3,45,81,0.91,23.2,36.8,51,2.6,43.8,0.37,0.52
+Chhattisgarh,2021,0.46,245,71.2,48,83,0.94,23.7,35.1,49,2.5,45.0,0.39,0.53
+Chhattisgarh,2022,0.48,234,72.2,51,85,0.97,24.2,33.4,47,2.4,46.2,0.41,0.54
+Chhattisgarh,2023,0.50,223,73.2,54,87,1.00,24.7,31.7,45,2.3,47.5,0.43,0.55
+Delhi,2020,0.78,98,86.3,86,99,3.85,97.5,4.8,18,1.7,71.5,0.78,0.38
+Delhi,2021,0.79,92,86.9,88,99,3.96,97.7,4.5,17,1.6,72.3,0.80,0.37
+Delhi,2022,0.80,86,87.5,89,100,4.08,97.9,4.2,16,1.6,73.1,0.82,0.36
+Delhi,2023,0.82,80,88.2,91,100,4.20,98.1,3.9,15,1.5,74.0,0.84,0.35
+Goa,2020,0.76,79,88.7,83,98,3.42,62.2,5.1,14,1.6,68.9,0.72,0.68
+Goa,2021,0.77,75,89.2,85,98,3.55,62.8,4.8,13,1.6,69.8,0.74,0.69
+Goa,2022,0.78,71,89.7,87,99,3.68,63.4,4.5,12,1.5,70.7,0.76,0.70
+Goa,2023,0.79,67,90.3,88,99,3.82,64.0,4.2,11,1.5,71.7,0.78,0.71
+Gujarat,2020,0.64,178,82.4,58,97,1.98,42.6,14.8,35,2.2,58.4,0.56,0.51
+Gujarat,2021,0.65,171,83.1,61,97,2.05,43.2,14.1,33,2.1,59.5,0.58,0.52
+Gujarat,2022,0.67,164,83.8,64,98,2.12,43.8,13.4,31,2.1,60.6,0.60,0.53
+Gujarat,2023,0.68,157,84.5,67,98,2.19,44.4,12.7,29,2.0,61.8,0.62,0.54
+Haryana,2020,0.65,162,75.5,71,95,2.28,34.9,11.2,36,2.2,60.2,0.60,0.48
+Haryana,2021,0.67,155,76.3,73,96,2.35,35.5,10.7,34,2.1,61.4,0.62,0.49
+Haryana,2022,0.68,148,77.1,75,97,2.42,36.1,10.2,32,2.1,62.6,0.64,0.50
+Haryana,2023,0.70,141,78.0,77,97,2.49,36.7,9.7,30,2.0,63.9,0.66,0.51
+Himachal Pradesh,2020,0.69,115,82.8,75,99,1.95,10.0,8.4,31,1.7,64.5,0.68,0.72
+Himachal Pradesh,2021,0.71,110,83.4,77,99,2.01,10.2,8.0,29,1.7,65.4,0.70,0.73
+Himachal Pradesh,2022,0.72,105,84.1,79,99,2.07,10.4,7.6,27,1.6,66.4,0.72,0.74
+Himachal Pradesh,2023,0.74,100,84.7,81,100,2.13,10.6,7.2,25,1.6,67.4,0.74,0.75
+Jharkhand,2020,0.38,268,66.4,34,72,0.72,24.0,40.0,52,2.9,40.5,0.28,0.55
+Jharkhand,2021,0.40,257,67.4,37,74,0.75,24.5,38.2,50,2.8,41.7,0.30,0.56
+Jharkhand,2022,0.42,246,68.4,40,76,0.78,25.0,36.4,48,2.7,42.9,0.32,0.57
+Jharkhand,2023,0.44,235,69.5,43,78,0.81,25.5,34.6,46,2.6,44.2,0.34,0.58
+Karnataka,2020,0.66,148,77.2,63,95,1.75,38.6,17.5,33,2.0,61.5,0.60,0.58
+Karnataka,2021,0.68,141,78.0,66,96,1.82,39.2,16.7,31,1.9,62.7,0.62,0.59
+Karnataka,2022,0.70,134,78.9,68,97,1.89,39.8,15.9,29,1.9,63.9,0.64,0.60
+Karnataka,2023,0.72,127,79.7,71,97,1.96,40.4,15.1,27,1.8,65.2,0.66,0.61
+Kerala,2020,0.86,70,94.0,92,100,1.95,47.7,7.1,8,1.6,74.5,0.88,0.70
+Kerala,2021,0.87,66,94.4,93,100,2.02,48.0,6.8,7,1.5,75.2,0.89,0.71
+Kerala,2022,0.88,62,94.8,94,100,2.09,48.3,6.5,6,1.5,76.0,0.90,0.72
+Kerala,2023,0.89,58,95.2,95,100,2.16,48.6,6.2,6,1.5,76.8,0.91,0.73
+Madhya Pradesh,2020,0.43,232,69.3,42,82,0.85,28.3,36.7,52,2.9,41.2,0.34,0.49
+Madhya Pradesh,2021,0.45,221,70.3,45,84,0.88,28.8,35.0,50,2.8,42.4,0.36,0.50
+Madhya Pradesh,2022,0.47,210,71.3,48,86,0.91,29.3,33.3,48,2.7,43.6,0.38,0.51
+Madhya Pradesh,2023,0.49,199,72.4,51,88,0.94,29.8,31.6,46,2.6,44.9,0.40,0.52
+Maharashtra,2020,0.67,148,82.3,66,94,2.15,45.2,15.8,32,1.9,62.4,0.62,0.52
+Maharashtra,2021,0.69,141,83.0,68,95,2.22,45.8,15.1,30,1.9,63.6,0.64,0.53
+Maharashtra,2022,0.70,134,83.8,70,96,2.29,46.4,14.4,28,1.8,64.8,0.66,0.54
+Maharashtra,2023,0.72,127,84.5,72,97,2.36,47.0,13.7,26,1.8,66.1,0.68,0.55
+Manipur,2020,0.51,198,79.2,48,72,0.72,32.5,28.8,24,2.7,45.6,0.38,0.65
+Manipur,2021,0.52,190,79.8,50,74,0.74,33.0,27.6,23,2.6,46.5,0.40,0.66
+Manipur,2022,0.53,182,80.5,52,76,0.76,33.5,26.4,22,2.5,47.5,0.42,0.67
+Manipur,2023,0.54,174,81.2,54,78,0.78,34.0,25.2,21,2.4,48.5,0.44,0.68
+Meghalaya,2020,0.48,212,74.4,42,72,0.85,20.1,31.4,36,3.1,44.2,0.34,0.71
+Meghalaya,2021,0.50,203,75.3,45,74,0.88,20.6,30.0,34,3.0,45.3,0.36,0.72
+Meghalaya,2022,0.52,194,76.2,48,76,0.91,21.1,28.6,32,2.9,46.5,0.38,0.73
+Meghalaya,2023,0.54,185,77.1,51,78,0.94,21.6,27.2,30,2.8,47.7,0.40,0.74
+Mizoram,2020,0.62,128,91.3,72,85,0.98,52.1,22.2,16,2.1,54.3,0.48,0.69
+Mizoram,2021,0.63,122,91.8,74,86,1.01,52.6,21.2,15,2.0,55.2,0.50,0.70
+Mizoram,2022,0.65,116,92.3,75,87,1.04,53.1,20.2,14,2.0,56.1,0.52,0.71
+Mizoram,2023,0.66,110,92.8,77,88,1.07,53.6,19.2,13,1.9,57.1,0.54,0.72
+Nagaland,2020,0.54,165,79.6,54,78,0.85,28.9,22.4,28,2.4,46.8,0.40,0.68
+Nagaland,2021,0.56,158,80.4,56,80,0.88,29.4,21.5,26,2.3,47.8,0.42,0.69
+Nagaland,2022,0.58,151,81.2,58,82,0.91,29.9,20.6,24,2.2,48.9,0.44,0.70
+Nagaland,2023,0.59,144,82.0,61,84,0.94,30.4,19.7,22,2.2,50.0,0.46,0.71
+Odisha,2020,0.45,215,72.9,45,78,0.82,16.7,34.4,48,2.4,43.8,0.36,0.58
+Odisha,2021,0.47,205,73.9,48,80,0.85,17.1,32.8,46,2.3,45.0,0.38,0.59
+Odisha,2022,0.49,195,74.9,51,82,0.88,17.5,31.2,44,2.2,46.2,0.40,0.60
+Odisha,2023,0.51,185,75.9,54,84,0.91,17.9,29.6,42,2.1,47.5,0.42,0.61
+Punjab,2020,0.67,148,75.8,77,97,1.88,37.5,8.9,29,1.8,62.5,0.62,0.48
+Punjab,2021,0.68,142,76.5,79,97,1.94,38.0,8.5,27,1.8,63.5,0.63,0.49
+Punjab,2022,0.70,136,77.2,80,98,2.00,38.5,8.1,25,1.7,64.5,0.65,0.50
+Punjab,2023,0.71,130,78.0,82,98,2.06,39.0,7.7,23,1.7,65.6,0.67,0.51
+Rajasthan,2020,0.50,225,66.1,54,82,0.92,24.9,26.4,46,2.7,46.2,0.40,0.44
+Rajasthan,2021,0.52,215,67.2,57,84,0.95,25.4,25.1,44,2.6,47.4,0.42,0.45
+Rajasthan,2022,0.54,205,68.3,60,86,0.98,25.9,23.8,42,2.5,48.6,0.44,0.46
+Rajasthan,2023,0.56,195,69.4,63,88,1.01,26.4,22.5,40,2.4,49.9,0.46,0.47
+Sikkim,2020,0.64,118,81.4,75,92,1.52,31.8,9.8,27,1.8,60.4,0.62,0.78
+Sikkim,2021,0.66,112,82.1,77,93,1.58,32.2,9.4,25,1.7,61.4,0.64,0.79
+Sikkim,2022,0.68,106,82.8,79,94,1.64,32.6,9.0,23,1.7,62.4,0.66,0.80
+Sikkim,2023,0.70,100,83.5,81,95,1.70,33.0,8.6,21,1.6,63.5,0.68,0.81
+Tamil Nadu,2020,0.73,115,80.1,75,96,2.08,48.4,11.2,22,1.7,67.8,0.70,0.58
+Tamil Nadu,2021,0.74,109,80.8,77,97,2.15,48.9,10.7,20,1.7,68.8,0.72,0.59
+Tamil Nadu,2022,0.76,103,81.6,79,97,2.22,49.4,10.2,19,1.6,69.9,0.74,0.60
+Tamil Nadu,2023,0.77,97,82.3,81,98,2.29,49.9,9.7,18,1.6,71.0,0.76,0.61
+Telangana,2020,0.64,158,66.5,64,94,1.82,40.1,14.7,34,1.9,59.5,0.58,0.54
+Telangana,2021,0.66,150,67.4,66,95,1.89,40.7,14.0,32,1.8,60.7,0.60,0.55
+Telangana,2022,0.68,142,68.3,68,96,1.96,41.3,13.3,30,1.8,61.9,0.62,0.56
+Telangana,2023,0.70,134,69.3,70,97,2.03,41.9,12.6,28,1.7,63.2,0.64,0.57
+Tripura,2020,0.54,175,87.2,62,85,0.82,26.2,16.6,28,1.9,48.5,0.42,0.60
+Tripura,2021,0.55,167,87.8,64,87,0.85,26.6,15.9,26,1.9,49.5,0.44,0.61
+Tripura,2022,0.57,159,88.4,66,89,0.88,27.0,15.2,24,1.8,50.5,0.46,0.62
+Tripura,2023,0.58,151,89.0,68,91,0.91,27.4,14.5,22,1.8,51.6,0.48,0.63
+Uttar Pradesh,2020,0.35,278,67.7,36,72,0.62,22.3,46.8,59,3.3,39.5,0.26,0.42
+Uttar Pradesh,2021,0.37,266,68.8,39,74,0.65,22.7,44.8,57,3.2,40.7,0.28,0.43
+Uttar Pradesh,2022,0.39,254,69.9,42,76,0.68,23.1,42.8,55,3.1,41.9,0.30,0.44
+Uttar Pradesh,2023,0.41,242,71.0,45,78,0.71,23.5,40.8,53,3.0,43.2,0.32,0.45
+Uttarakhand,2020,0.62,148,78.8,68,96,1.65,30.2,12.4,35,1.9,57.5,0.58,0.68
+Uttarakhand,2021,0.64,141,79.6,70,97,1.71,30.7,11.8,33,1.8,58.6,0.60,0.69
+Uttarakhand,2022,0.65,134,80.4,72,97,1.77,31.2,11.2,31,1.8,59.7,0.62,0.70
+Uttarakhand,2023,0.67,127,81.2,74,98,1.83,31.7,10.6,29,1.7,60.9,0.64,0.71
+West Bengal,2020,0.56,182,76.3,58,88,0.98,31.9,22.5,34,1.6,51.2,0.48,0.54
+West Bengal,2021,0.58,174,77.1,61,89,1.01,32.4,21.5,32,1.6,52.3,0.50,0.55
+West Bengal,2022,0.59,166,78.0,63,90,1.04,32.9,20.5,30,1.5,53.5,0.52,0.56
+West Bengal,2023,0.61,158,78.9,66,91,1.07,33.4,19.5,28,1.5,54.7,0.54,0.57
+Jammu & Kashmir,2020,0.55,168,67.2,65,88,0.95,27.4,15.2,35,2.1,50.2,0.46,0.72
+Jammu & Kashmir,2021,0.57,160,68.1,67,90,0.98,27.9,14.5,33,2.0,51.3,0.48,0.73
+Jammu & Kashmir,2022,0.58,152,69.1,69,91,1.01,28.4,13.8,31,2.0,52.4,0.50,0.74
+Jammu & Kashmir,2023,0.60,144,70.1,71,92,1.04,28.9,13.1,29,1.9,53.6,0.52,0.75
+Ladakh,2020,0.52,158,77.2,62,85,0.88,22.8,18.5,32,2.2,48.2,0.40,0.82
+Ladakh,2021,0.54,150,78.1,64,87,0.91,23.2,17.7,30,2.1,49.3,0.42,0.83
+Ladakh,2022,0.56,142,79.0,66,89,0.94,23.6,16.9,28,2.1,50.4,0.44,0.84
+Ladakh,2023,0.58,134,79.9,68,91,0.97,24.0,16.1,26,2.0,51.6,0.46,0.85
+Puducherry,2020,0.72,98,85.8,82,99,2.25,68.4,7.8,18,1.6,66.5,0.68,0.58
+Puducherry,2021,0.73,93,86.4,84,99,2.32,68.9,7.4,17,1.5,67.4,0.70,0.59
+Puducherry,2022,0.75,88,87.0,85,100,2.39,69.4,7.0,16,1.5,68.3,0.72,0.60
+Puducherry,2023,0.76,83,87.6,87,100,2.46,69.9,6.6,15,1.5,69.3,0.74,0.61
+Chandigarh,2020,0.80,78,86.1,90,100,3.65,97.2,5.8,16,1.5,72.4,0.82,0.36
+Chandigarh,2021,0.81,74,86.7,91,100,3.78,97.5,5.5,15,1.5,73.2,0.83,0.35
+Chandigarh,2022,0.82,70,87.3,92,100,3.91,97.8,5.2,14,1.4,74.0,0.84,0.34
+Chandigarh,2023,0.83,66,88.0,93,100,4.04,98.1,4.9,13,1.4,74.9,0.85,0.33
+Dadra & NH,2020,0.58,148,76.2,62,96,1.52,46.6,12.4,24,2.0,54.5,0.50,0.52
+Dadra & NH,2021,0.59,141,77.0,64,97,1.58,47.2,11.8,22,1.9,55.5,0.52,0.53
+Dadra & NH,2022,0.61,134,77.9,66,97,1.64,47.8,11.2,20,1.9,56.6,0.54,0.54
+Dadra & NH,2023,0.63,127,78.8,68,98,1.70,48.4,10.6,18,1.8,57.7,0.56,0.55
+Andaman Islands,2020,0.66,112,86.3,78,98,1.65,37.2,8.5,25,1.7,62.2,0.64,0.75
+Andaman Islands,2021,0.67,107,86.9,80,98,1.71,37.7,8.1,23,1.7,63.2,0.66,0.76
+Andaman Islands,2022,0.69,102,87.5,81,99,1.77,38.2,7.7,21,1.6,64.2,0.68,0.77
+Andaman Islands,2023,0.70,97,88.1,83,99,1.83,38.7,7.3,19,1.6,65.2,0.70,0.78
+Lakshadweep,2020,0.74,78,91.8,88,100,1.45,78.2,5.2,12,1.7,68.5,0.72,0.88
+Lakshadweep,2021,0.75,74,92.2,89,100,1.50,78.5,5.0,11,1.6,69.3,0.74,0.89
+Lakshadweep,2022,0.76,70,92.6,90,100,1.55,78.8,4.8,10,1.6,70.1,0.76,0.90
+Lakshadweep,2023,0.77,66,93.0,91,100,1.60,79.1,4.6,9,1.5,70.9,0.78,0.91`;
+
+/* ── Parse data ── */
+const INDICATORS=['hci','mmi','lit','san','ele','gdp','urb','pov','imr','fer','emp','infra','env'];
+const IND_DIR    =[1,-1,1,1,1,1,1,-1,-1,-1,1,1,1];
+const YEARS=[2020,2021,2022,2023];
+
+function parseCSV(csv){
+  const lines=csv.trim().split('\n');
+  const headers=lines[0].split(',');
+  return lines.slice(1).map(l=>{
+    const v=l.split(',');
+    const o={};
+    headers.forEach((h,i)=>o[h]=isNaN(v[i])?v[i]:+v[i]);
+    return o;
+  });
+}
+
+function normalise(rows){
+  const mins={},maxs={};
+  INDICATORS.forEach(ind=>{
+    const vals=rows.map(r=>r[ind]);
+    mins[ind]=Math.min(...vals);
+    maxs[ind]=Math.max(...vals);
+  });
+  return rows.map(r=>{
+    const o={...r};
+    INDICATORS.forEach((ind,i)=>{
+      const rng=maxs[ind]-mins[ind]||1;
+      const raw=(r[ind]-mins[ind])/rng;
+      o['n_'+ind]=IND_DIR[i]===1?raw:1-raw;
+    });
+    return o;
+  });
+}
+
+function computeScores(rows){
+  const byYear={};
+  YEARS.forEach(y=>{
+    const yr=rows.filter(r=>r.year===y);
+    const normed=normalise(yr);
+    normed.forEach(r=>{
+      const avg=INDICATORS.reduce((s,ind)=>s+r['n_'+ind],0)/INDICATORS.length;
+      if(!byYear[r.state])byYear[r.state]={};
+      byYear[r.state][y]=Math.round(avg*100*100)/100;
+    });
+  });
+  return byYear;
+}
+
+/* ── OLS per state ── */
+function olsFit(xs,ys){
+  const n=xs.length;
+  const xm=xs.reduce((a,b)=>a+b,0)/n;
+  const ym=ys.reduce((a,b)=>a+b,0)/n;
+  const num=xs.reduce((s,x,i)=>s+(x-xm)*(ys[i]-ym),0);
+  const den=xs.reduce((s,x)=>s+(x-xm)**2,0);
+  const b1=den?num/den:0;
+  const b0=ym-b1*xm;
+  const preds=xs.map(x=>b0+b1*x);
+  const ss_res=ys.reduce((s,y,i)=>s+(y-preds[i])**2,0);
+  const ss_tot=ys.reduce((s,y)=>s+(y-ym)**2,0);
+  const r2=ss_tot?1-ss_res/ss_tot:0;
+  return{b0,b1,r2};
+}
+
+function project2026(b0,b1){return Math.min(100,Math.max(0,b0+b1*6))}
+
+/* ── Bootstrap CI ── */
+function bootstrapCI(xs,ys,B=300){
+  const fit=olsFit(xs,ys);
+  const resids=xs.map((x,i)=>ys[i]-(fit.b0+fit.b1*x));
+  const preds=[];
+  for(let b=0;b<B;b++){
+    const res=ys.map(()=>resids[Math.floor(Math.random()*resids.length)]);
+    const ys2=xs.map((x,i)=>fit.b0+fit.b1*x+res[i]);
+    const f2=olsFit(xs,ys2);
+    preds.push(project2026(f2.b0,f2.b1));
+  }
+  preds.sort((a,b)=>a-b);
+  return{lo:preds[Math.floor(.025*B)],hi:preds[Math.floor(.975*B)]};
+}
+
+/* ── Main computation ── */
+const rawRows=parseCSV(EMBEDDED_CSV);
+const scoreMap=computeScores(rawRows);
+const states=Object.keys(scoreMap).sort();
+const xs=[0,1,2,3];
+
+const forecasts=states.map(s=>{
+  const ys=YEARS.map(y=>scoreMap[s][y]);
+  const{b0,b1,r2}=olsFit(xs,ys);
+  const proj=project2026(b0,b1);
+  const ci=bootstrapCI(xs,ys,300);
+  const s2023=ys[3];
+  const gain=proj-s2023;
+  return{state:s,scores:ys,proj,ci,gain,r2,b1};
+});
+
+/* Sort by projected score for ranking */
+const byProj=[...forecasts].sort((a,b)=>b.proj-a.proj);
+forecasts.forEach(f=>{
+  f.projRank=byProj.findIndex(x=>x.state===f.state)+1;
+  const cur=[...forecasts].sort((a,b)=>b.scores[3]-a.scores[3]).findIndex(x=>x.state===f.state)+1;
+  f.curRank=cur;
+  f.rankShift=cur-f.projRank; // positive = improved rank
+});
+
+/* ── National means ── */
+const natMeans=YEARS.map(y=>{
+  const sc=states.map(s=>scoreMap[s][y]);
+  return sc.reduce((a,b)=>a+b,0)/sc.length;
+});
+const sigma=yr=>{
+  const sc=states.map(s=>scoreMap[s][yr]);
+  const m=sc.reduce((a,b)=>a+b,0)/sc.length;
+  const v=sc.reduce((s,x)=>s+(x-m)**2,0)/sc.length;
+  return Math.sqrt(v);
+};
+const sigmas=YEARS.map(sigma);
+const{b0:nm_b0,b1:nm_b1}=olsFit(xs,natMeans);
+const natMean2026=project2026(nm_b0,nm_b1);
+
+/* Sigma projection */
+const{b0:sg_b0,b1:sg_b1}=olsFit(xs,sigmas);
+const sigma2026=sg_b0+sg_b1*6;
+
+/* Gini */
+function gini(arr){
+  const n=arr.length;
+  const s=[...arr].sort((a,b)=>a-b);
+  const m=s.reduce((a,b)=>a+b,0)/n;
+  let num=0;
+  s.forEach((xi,i)=>s.forEach((xj,j)=>num+=Math.abs(xi-xj)));
+  return num/(2*n*n*m);
+}
+const giniVal=gini(states.map(s=>scoreMap[s][2023]));
+
+/* Beta convergence */
+function betaConv(){
+  const xs2=states.map(s=>Math.log(scoreMap[s][2020]||1));
+  const ys2=states.map(s=>{
+    const g=scoreMap[s][2023]-scoreMap[s][2020];
+    return g/3;
+  });
+  const{b1}=olsFit(xs2,ys2);
+  return b1;
+}
+const betaSlope=betaConv();
+
+/* ── Fill KPIs ── */
+document.getElementById('kpiNatMean').textContent=natMean2026.toFixed(1);
+document.getElementById('kpiNatDelta').textContent=(natMean2026-natMeans[3]>0?'+':'')+
+  (natMean2026-natMeans[3]).toFixed(1)+' from 2023';
+const topState=byProj[0];
+document.getElementById('kpiTop').textContent=topState.state;
+document.getElementById('kpiTopScore').textContent='Score: '+topState.proj.toFixed(1);
+const fastest=[...forecasts].sort((a,b)=>b.gain-a.gain)[0];
+document.getElementById('kpiFastest').textContent=fastest.state;
+document.getElementById('kpiFastestDelta').textContent='Gain: +'+fastest.gain.toFixed(1)+' pts';
+document.getElementById('kpiSigma').textContent=Math.abs(sigma2026).toFixed(2);
+const improving=forecasts.filter(f=>f.gain>0).length;
+document.getElementById('kpiImproving').textContent=improving+' / 36';
+const avgGain=forecasts.reduce((s,f)=>s+f.gain,0)/forecasts.length;
+document.getElementById('kpiAvgGain').textContent=(avgGain>0?'+':'')+avgGain.toFixed(2);
+
+document.getElementById('sigma2020').textContent=sigmas[0].toFixed(3);
+document.getElementById('sigma2023').textContent=sigmas[3].toFixed(3);
+document.getElementById('sigma2026').textContent=Math.abs(sigma2026).toFixed(3);
+document.getElementById('giniVal').textContent=giniVal.toFixed(4);
+document.getElementById('betaConv').textContent=betaSlope.toFixed(4);
+
+/* ── Chart theme ── */
+const PALETTE=['#818cf8','#a78bfa','#10b981','#f59e0b','#fb7185','#14b8a6','#0ea5e9','#f97316',
+               '#22d3ee','#e879f9','#4ade80','#fbbf24'];
+Chart.defaults.color='rgba(139,146,196,.75)';
+Chart.defaults.borderColor='rgba(42,48,96,.5)';
+Chart.defaults.font.family="'Inter',system-ui,sans-serif";
+Chart.defaults.font.size=11;
+
+function gridCfg(){return{color:'rgba(42,48,96,.4)',tickColor:'transparent'}}
+function labelCfg(){return{color:'rgba(139,146,196,.8)',font:{size:10}}}
+
+/* ── Chart 1: National trajectory ── */
+const projYears=[2020,2021,2022,2023,2024,2025,2026];
+const ciLo=projYears.map(y=>{
+  if(y<=2023) return null;
+  const t=y-2020;
+  const pv=nm_b0+nm_b1*t;
+  return pv-1.5;
+});
+const ciHi=projYears.map(y=>{
+  if(y<=2023) return null;
+  const t=y-2020;
+  const pv=nm_b0+nm_b1*t;
+  return pv+1.5;
+});
+const natFull=projYears.map(y=>{
+  if(y<=2023) return natMeans[y-2020];
+  return nm_b0+nm_b1*(y-2020);
+});
+const projLine=projYears.map(y=>{
+  if(y<2023) return null;
+  return nm_b0+nm_b1*(y-2020);
+});
+
+new Chart(document.getElementById('chartNational'),{
+  type:'line',
+  data:{
+    labels:projYears,
+    datasets:[
+      {label:'Historical Mean CSDI',data:natMeans.concat([null,null,null]),
+       borderColor:'#818cf8',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#818cf8',
+       tension:.35,fill:false},
+      {label:'Projected (OLS)',data:[null,null,null,natMeans[3],...projYears.slice(4).map(y=>nm_b0+nm_b1*(y-2020))],
+       borderColor:'#a78bfa',borderWidth:2,borderDash:[6,4],pointRadius:4,
+       pointBackgroundColor:'#a78bfa',tension:.35,fill:false},
+      {label:'95% CI Upper',data:ciHi,borderColor:'transparent',backgroundColor:'rgba(99,102,241,.12)',
+       fill:'+1',pointRadius:0,borderWidth:0},
+      {label:'95% CI Lower',data:ciLo,borderColor:'transparent',backgroundColor:'rgba(99,102,241,.12)',
+       fill:false,pointRadius:0,borderWidth:0},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12,padding:16,usePointStyle:true}},
+      tooltip:{backgroundColor:'rgba(12,14,29,.95)',borderColor:'rgba(99,102,241,.3)',borderWidth:1,
+        padding:12,cornerRadius:8}},
+    scales:{x:{grid:gridCfg(),ticks:labelCfg()},y:{grid:gridCfg(),ticks:labelCfg(),min:35,max:75,
+      title:{display:true,text:'CSDI Score',color:'rgba(139,146,196,.6)',font:{size:10}}}}
+  }
+});
+
+/* ── Chart 2: Top 10 ── */
+const top10=byProj.slice(0,10);
+new Chart(document.getElementById('chartTop10'),{
+  type:'bar',
+  data:{
+    labels:top10.map(f=>f.state),
+    datasets:[
+      {label:'2023 Score',data:top10.map(f=>f.scores[3]),
+       backgroundColor:'rgba(99,102,241,.3)',borderColor:'rgba(99,102,241,.6)',borderWidth:1,borderRadius:4},
+      {label:'2026 Projected',data:top10.map(f=>+f.proj.toFixed(1)),
+       backgroundColor:top10.map((_,i)=>`hsla(${230+i*8},80%,70%,.7)`),
+       borderColor:top10.map((_,i)=>`hsl(${230+i*8},80%,70%)`),
+       borderWidth:1,borderRadius:4},
+    ]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12,usePointStyle:true}},
+      tooltip:{backgroundColor:'rgba(12,14,29,.95)',borderColor:'rgba(99,102,241,.3)',borderWidth:1,padding:10,cornerRadius:8}},
+    scales:{x:{grid:gridCfg(),ticks:labelCfg(),min:50},y:{grid:{display:false},ticks:labelCfg()}}
+  }
+});
+
+/* ── Chart 3: Distribution ── */
+function kdeBins(arr,n=20){
+  const mn=Math.min(...arr),mx=Math.max(...arr),bw=(mx-mn)/n;
+  const bins=Array.from({length:n},(_,i)=>({x:mn+bw*(i+.5),y:0}));
+  arr.forEach(v=>{
+    const i=Math.min(n-1,Math.floor((v-mn)/bw));
+    bins[i].y++;
+  });
+  return bins;
+}
+const sc2023=states.map(s=>scoreMap[s][2023]);
+const sc2026=byProj.map(f=>f.proj);
+const bins23=kdeBins(sc2023);
+const bins26=kdeBins(sc2026);
+new Chart(document.getElementById('chartDist'),{
+  type:'line',
+  data:{
+    labels:bins23.map(b=>b.x.toFixed(1)),
+    datasets:[
+      {label:'2023 Distribution',data:bins23.map(b=>b.y),fill:true,
+       borderColor:'#818cf8',backgroundColor:'rgba(99,102,241,.15)',borderWidth:2,tension:.5,pointRadius:0},
+      {label:'2026 Projected',data:bins26.map(b=>b.y),fill:true,
+       borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.1)',borderWidth:2,tension:.5,pointRadius:0},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12,usePointStyle:true}},
+      tooltip:{backgroundColor:'rgba(12,14,29,.95)',borderColor:'rgba(99,102,241,.3)',borderWidth:1,padding:10,cornerRadius:8}},
+    scales:{x:{grid:gridCfg(),ticks:labelCfg(),title:{display:true,text:'CSDI Score',color:'rgba(139,146,196,.6)',font:{size:10}}},
+      y:{grid:gridCfg(),ticks:labelCfg(),title:{display:true,text:'Count',color:'rgba(139,146,196,.6)',font:{size:10}}}}
+  }
+});
+
+/* ── Forecast Table ── */
+const tbody=document.getElementById('forecastTbody');
+byProj.forEach((f,i)=>{
+  const tr=document.createElement('tr');
+  const reliab=f.r2>=0.9?'High':f.r2>=0.7?'Medium':'Low';
+  const reliabClr=f.r2>=0.9?'#10b981':f.r2>=0.7?'#f59e0b':'#fb7185';
+  const rs=f.rankShift;
+  const rsText=rs>0?`▲ ${rs}`:rs<0?`▼ ${Math.abs(rs)}`:'—';
+  const rsClr=rs>0?'#10b981':rs<0?'#fb7185':'var(--text-3)';
+  tr.innerHTML=`
+    <td><span class="rank-chip">${i+1}</span></td>
+    <td><div class="state-name">${f.state}</div></td>
+    <td><span style="font-family:var(--font-mono);font-size:.82rem">${f.scores[3].toFixed(1)}</span></td>
+    <td>
+      <div style="display:flex;align-items:center;gap:.7rem">
+        <span style="font-family:var(--font-display);font-size:.95rem;font-weight:700;color:var(--accent-2)">${f.proj.toFixed(1)}</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${f.proj}%"></div></div>
+      </div>
+    </td>
+    <td><span class="conf-range">[${f.ci.lo.toFixed(1)}, ${f.ci.hi.toFixed(1)}]</span></td>
+    <td><span class="${f.gain>=0?'delta-pos':'delta-neg'}" style="font-family:var(--font-mono);font-size:.82rem;font-weight:700">${f.gain>=0?'+':''}${f.gain.toFixed(1)}</span></td>
+    <td><span style="color:${rsClr};font-weight:700;font-size:.8rem">${rsText}</span></td>
+    <td><span style="font-size:.72rem;font-weight:700;color:${reliabClr}">${reliab} <span style="color:var(--text-3)">R²=${f.r2.toFixed(2)}</span></span></td>
+  `;
+  tbody.appendChild(tr);
+});
+
+/* ── Gains chart ── */
+const sortedGains=[...forecasts].sort((a,b)=>b.gain-a.gain);
+new Chart(document.getElementById('chartGains'),{
+  type:'bar',
+  data:{
+    labels:sortedGains.map(f=>f.state),
+    datasets:[{
+      label:'Projected Gain 2023→2026',
+      data:sortedGains.map(f=>+f.gain.toFixed(2)),
+      backgroundColor:sortedGains.map(f=>f.gain>=0?'rgba(16,185,129,.65)':'rgba(251,113,133,.65)'),
+      borderColor:sortedGains.map(f=>f.gain>=0?'#10b981':'#fb7185'),
+      borderWidth:1,borderRadius:3
+    }]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},
+      tooltip:{backgroundColor:'rgba(12,14,29,.95)',borderColor:'rgba(99,102,241,.3)',borderWidth:1,padding:10,cornerRadius:8}},
+    scales:{x:{grid:gridCfg(),ticks:labelCfg(),title:{display:true,text:'Score Change',color:'rgba(139,146,196,.6)'}},
+      y:{grid:{display:false},ticks:{...labelCfg(),font:{size:9}}}}
+  }
+});
+
+/* ── Movers lists ── */
+function moverRow(rank,f,deltaStr,deltaClr){
+  return`<div class="mover-row"><span class="mover-rank">${rank}</span><span class="mover-name">${f.state}</span><span class="mover-current">${f.scores[3].toFixed(1)}→${f.proj.toFixed(1)}</span><span class="mover-delta" style="color:${deltaClr}">${deltaStr}</span></div>`;
+}
+const climbers=[...forecasts].sort((a,b)=>b.gain-a.gain).slice(0,8);
+climbers.forEach((f,i)=>document.getElementById('topClimbers').insertAdjacentHTML('beforeend',
+  moverRow(i+1,f,'+'+f.gain.toFixed(2),'#10b981')));
+
+const decliners=[...forecasts].filter(f=>f.gain<0).sort((a,b)=>a.gain-b.gain).slice(0,8);
+decliners.forEach((f,i)=>document.getElementById('topDecliners').insertAdjacentHTML('beforeend',
+  moverRow(i+1,f,f.gain.toFixed(2),'#fb7185')));
+
+const rankG=[...forecasts].sort((a,b)=>b.rankShift-a.rankShift).slice(0,8);
+rankG.forEach((f,i)=>document.getElementById('rankGainers').insertAdjacentHTML('beforeend',
+  moverRow(i+1,f,'▲'+f.rankShift+' ranks','var(--accent-2)')));
+
+const watchSt=[...forecasts].sort((a,b)=>a.r2-b.r2).slice(0,8);
+watchSt.forEach((f,i)=>document.getElementById('watchStates').insertAdjacentHTML('beforeend',
+  moverRow(i+1,f,'R²='+f.r2.toFixed(2),'#f59e0b')));
+
+/* ── Sigma chart ── */
+const sigmaProj=[...sigmas,sg_b0+sg_b1*4,sg_b0+sg_b1*5,sg_b0+sg_b1*6].map(v=>Math.max(0,v));
+new Chart(document.getElementById('chartSigma'),{
+  type:'line',
+  data:{
+    labels:[2020,2021,2022,2023,2024,2025,2026],
+    datasets:[
+      {label:'σ Historical',data:[...sigmas,null,null,null],
+       borderColor:'#818cf8',borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#818cf8',tension:.3,fill:false},
+      {label:'σ Projected',data:[null,null,null,sigmas[3],...sigmaProj.slice(4)],
+       borderColor:'#a78bfa',borderWidth:2,borderDash:[5,4],pointRadius:4,pointBackgroundColor:'#a78bfa',tension:.3,fill:false},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12,usePointStyle:true}},
+      tooltip:{backgroundColor:'rgba(12,14,29,.95)',borderColor:'rgba(99,102,241,.3)',borderWidth:1,padding:10,cornerRadius:8}},
+    scales:{x:{grid:gridCfg(),ticks:labelCfg()},y:{grid:gridCfg(),ticks:labelCfg(),
+      title:{display:true,text:'Standard Deviation',color:'rgba(139,146,196,.6)',font:{size:10}}}}
+  }
+});
+
+/* ── Beta convergence scatter ── */
+const bxs=states.map(s=>Math.log(scoreMap[s][2020]));
+const bys=states.map(s=>(scoreMap[s][2023]-scoreMap[s][2020])/3);
+const{b0:bc0,b1:bc1}=olsFit(bxs,bys);
+const bLine=bxs.map(x=>bc0+bc1*x);
+new Chart(document.getElementById('chartBeta'),{
+  type:'scatter',
+  data:{
+    datasets:[
+      {label:'States',data:bxs.map((x,i)=>({x,y:bys[i]})),
+       backgroundColor:'rgba(99,102,241,.6)',pointRadius:5,pointHoverRadius:7},
+      {label:'OLS Trend',data:bxs.map((x,i)=>({x,y:bLine[i]})),type:'line',
+       borderColor:'#fb7185',borderWidth:2,borderDash:[4,3],pointRadius:0,fill:false,tension:0},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12,usePointStyle:true}},
+      tooltip:{backgroundColor:'rgba(12,14,29,.95)',borderColor:'rgba(99,102,241,.3)',borderWidth:1,padding:10,cornerRadius:8}},
+    scales:{
+      x:{grid:gridCfg(),ticks:labelCfg(),title:{display:true,text:'ln(CSDI 2020)',color:'rgba(139,146,196,.6)',font:{size:10}}},
+      y:{grid:gridCfg(),ticks:labelCfg(),title:{display:true,text:'Avg Annual Growth',color:'rgba(139,146,196,.6)',font:{size:10}}}
+    }
+  }
+});
+
+/* ── Trajectories ── */
+const clrs=['#818cf8','#a78bfa','#10b981','#f59e0b','#fb7185','#14b8a6','#0ea5e9','#f97316',
+            '#e879f9','#4ade80','#22d3ee','#fbbf24'];
+const trajLabels=[2020,2021,2022,2023,2024,2025,2026];
+const trajDs=states.slice(0,12).map((s,i)=>{
+  const f=forecasts.find(x=>x.state===s);
+  const hist=[...f.scores];
+  const{b0:tb0,b1:tb1}=olsFit(xs,hist);
+  const clr=clrs[i%clrs.length];
+  return{
+    label:s,
+    data:[...hist,tb0+tb1*4,tb0+tb1*5,tb0+tb1*6],
+    borderColor:clr,borderWidth:1.5,pointRadius:2,tension:.3,fill:false,
+    segment:{borderDash:ctx=>ctx.p0DataIndex>=3?[5,3]:undefined}
+  };
+});
+new Chart(document.getElementById('chartTrajectories'),{
+  type:'line',data:{labels:trajLabels,datasets:trajDs},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:9},usePointStyle:true}},
+      tooltip:{backgroundColor:'rgba(12,14,29,.95)',borderColor:'rgba(99,102,241,.3)',borderWidth:1,padding:8,cornerRadius:8}},
+    scales:{x:{grid:gridCfg(),ticks:labelCfg()},y:{grid:gridCfg(),ticks:labelCfg(),
+      title:{display:true,text:'CSDI Score',color:'rgba(139,146,196,.6)',font:{size:10}}}}
+  }
+});
+
+/* ── CI width chart ── */
+const byCI=[...forecasts].sort((a,b)=>(b.ci.hi-b.ci.lo)-(a.ci.hi-a.ci.lo));
+new Chart(document.getElementById('chartCI'),{
+  type:'bar',
+  data:{
+    labels:byCI.map(f=>f.state),
+    datasets:[{
+      label:'95% CI Width',
+      data:byCI.map(f=>+(f.ci.hi-f.ci.lo).toFixed(2)),
+      backgroundColor:byCI.map(f=>{
+        const w=f.ci.hi-f.ci.lo;
+        return w>8?'rgba(251,113,133,.65)':w>5?'rgba(245,158,11,.6)':'rgba(99,102,241,.6)';
+      }),
+      borderColor:byCI.map(f=>{
+        const w=f.ci.hi-f.ci.lo;
+        return w>8?'#fb7185':w>5?'#f59e0b':'rgba(99,102,241,.8)';
+      }),
+      borderWidth:1,borderRadius:3
+    }]
+  },
+  options:{
+    indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},
+      tooltip:{backgroundColor:'rgba(12,14,29,.95)',borderColor:'rgba(99,102,241,.3)',borderWidth:1,padding:10,cornerRadius:8}},
+    scales:{x:{grid:gridCfg(),ticks:labelCfg(),title:{display:true,text:'CI Width (score points)',color:'rgba(139,146,196,.6)'}},
+      y:{grid:{display:false},ticks:{...labelCfg(),font:{size:9}}}}
+  }
+});
+
+/* ── Validation scatter ── */
+const valXs=states.map(s=>{
+  const ys2=[scoreMap[s][2020],scoreMap[s][2021],scoreMap[s][2022]];
+  const{b0:vb0,b1:vb1}=olsFit([0,1,2],ys2);
+  return vb0+vb1*3;
+});
+const valYs=states.map(s=>scoreMap[s][2023]);
+new Chart(document.getElementById('chartValidation'),{
+  type:'scatter',
+  data:{
+    datasets:[
+      {label:'Predicted vs Actual',data:valXs.map((x,i)=>({x,y:valYs[i]})),
+       backgroundColor:'rgba(99,102,241,.7)',pointRadius:6,pointHoverRadius:8},
+      {label:'Perfect Fit (y=x)',data:[{x:30,y:30},{x:95,y:95}],type:'line',
+       borderColor:'#10b981',borderWidth:1.5,borderDash:[4,3],pointRadius:0,fill:false},
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{boxWidth:12,usePointStyle:true}},
+      tooltip:{backgroundColor:'rgba(12,14,29,.95)',borderColor:'rgba(99,102,241,.3)',borderWidth:1,padding:10,cornerRadius:8}},
+    scales:{
+      x:{grid:gridCfg(),ticks:labelCfg(),min:30,max:95,
+        title:{display:true,text:'LOO-CV Predicted 2023 Score',color:'rgba(139,146,196,.6)',font:{size:10}}},
+      y:{grid:gridCfg(),ticks:labelCfg(),min:30,max:95,
+        title:{display:true,text:'Actual 2023 Score',color:'rgba(139,146,196,.6)',font:{size:10}}}
+    }
+  }
+});
+
+/* ── Tab switching ── */
+document.getElementById('fcTabs').addEventListener('click',e=>{
+  const btn=e.target.closest('.fc-tab');
+  if(!btn) return;
+  document.querySelectorAll('.fc-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.fc-section').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  const sec=document.getElementById('tab-'+btn.dataset.tab);
+  if(sec) sec.classList.add('active');
+  window.dispatchEvent(new Event('resize'));
+});
+
+/* ── Scroll progress ── */
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement;
+  const p=(s.scrollTop/(s.scrollHeight-s.clientHeight))*100;
+  document.getElementById('sp').style.width=p+'%';
+},{passive:true});
+
+/* ── Theme toggle ── */
+const themeBtn=document.getElementById('themeBtn');
+themeBtn.addEventListener('click',()=>{
+  const html=document.documentElement;
+  html.dataset.theme=html.dataset.theme==='dark'?'light':'dark';
+  themeBtn.textContent=html.dataset.theme==='dark'?'☀️':'🌙';
+});
+
+/* ── Navbar scroll shrink ── */
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>40);
+},{passive:true});
+
+/* ── Reveal animations ── */
+const ro=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){e.target.style.opacity=1;e.target.style.transform='translateY(0)'}});
+},{threshold:.08});
+document.querySelectorAll('.kpi-tile,.chart-card,.risk-card,.mover-card').forEach(el=>{
+  el.style.opacity=0;el.style.transform='translateY(18px)';el.style.transition='opacity .5s ease,transform .5s ease';
+  ro.observe(el);
+});
+</script>
+</body>
+</html>

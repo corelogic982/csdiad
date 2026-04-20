@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CSDI — Composite State Development Index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ── Full-page particle canvas (fixed, behind everything) ── -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- Scroll progress -->
+<div id="scrollProgress"></div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <a class="navbar-brand" href="#">
+    <div class="navbar-brand-icon">C</div>
+    <span class="navbar-brand-name">CSDI <span>India</span></span>
+  </a>
+  <div class="navbar-links">
+    <a href="#section-top">Rankings</a>
+    <a href="#section-trends">Trends</a>
+    <a href="#section-compare">Compare</a>
+    <a href="#section-indicators">Indicators</a>
+    <a href="#section-methods">Methods</a>
+    <a href="state-profiles.html">State Profiles</a>
+    <a href="methodology.html">Methodology</a>
+  </div>
+  <div class="navbar-actions">
+    <a href="csdi_dashboard.html" style="display:inline-flex;align-items:center;gap:.4rem;padding:.4rem 1rem;border-radius:var(--r);background:var(--accent);color:#fff;font-size:.78rem;font-weight:700;text-decoration:none;border:none;cursor:pointer;transition:all .2s var(--ease);">⚡ Dashboard</a>
+    <button class="theme-btn" id="themeBtn" title="Toggle theme">☀️</button>
+  </div>
+</nav>
+
+<!-- State Modal -->
+<div class="modal-backdrop" id="stateModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modalStateName">—</div>
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-hero">
+      <div class="modal-score" id="modalScore">—</div>
+      <div class="modal-meta" id="modalMeta">—</div>
+      <div class="modal-bar"><div class="modal-bar-fill" id="modalBarFill" style="width:0%"></div></div>
+    </div>
+    <div class="modal-ind-list" id="modalIndList"></div>
+  </div>
+</div>
+
+<!-- Floating action button -->
+<a href="csdi_dashboard.html" class="fab">
+  <span class="fab-icon">⚡</span> Full Dashboard
+</a>
+
+<!-- Back to top -->
+<button id="backTop" aria-label="Back to top">↑</button>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="hero" id="section-hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span class="hero-eyebrow-dot"></span>
+      India Development Research · 2020–2023
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line-1">Composite State</span>
+      <span class="line-2">Development Index</span>
+    </h1>
+
+    <div class="tricolor-divider">
+      <span></span><span></span><span></span>
+    </div>
+
+    <p class="hero-sub">
+      A multi-dimensional framework measuring development across
+      <strong>36 Indian States &amp; UTs</strong> through
+      <strong>13 evidence-based indicators</strong> — spanning education,
+      health, infrastructure, income &amp; agriculture.
+    </p>
+
+    <div class="hero-chips">
+      <span class="chip accent">2020–2023 Data</span>
+      <span class="chip">36 States &amp; UTs</span>
+      <span class="chip">13 Indicators</span>
+      <span class="chip accent">PCA Weights</span>
+      <span class="chip">Bootstrap CI</span>
+      <span class="chip">Spearman ρ</span>
+      <span class="chip accent">Gini Coefficient</span>
+      <span class="chip">OLS Forecasting</span>
+    </div>
+
+    <div class="hero-cta">
+      <a href="csdi_dashboard.html" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2Zm0 4h2v-2H3v2Zm0-8h2V7H3v2Zm4 4h14v-2H7v2Zm0 4h14v-2H7v2ZM7 7v2h14V7H7Z"/></svg>
+        Open Full Dashboard
+      </a>
+      <a href="development.csv" download class="btn-outline">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7ZM5 18v2h14v-2H5Z"/></svg>
+        Download CSV
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats pills -->
+  <div class="stats-band" id="statsRow">
+    <div class="stat-pill">
+      <span class="stat-pill-icon">🗺️</span>
+      <div class="stat-pill-body">
+        <div class="stat-num" id="sTotal">36</div>
+        <div class="stat-lbl">States &amp; UTs</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-icon">📅</span>
+      <div class="stat-pill-body">
+        <div class="stat-num" id="sYears">4</div>
+        <div class="stat-lbl">Years Tracked</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-icon">📊</span>
+      <div class="stat-pill-body">
+        <div class="stat-num" id="sIndicators">13</div>
+        <div class="stat-lbl">Indicators</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-icon">🥇</span>
+      <div class="stat-pill-body">
+        <div class="stat-num" id="sTopScore">—</div>
+        <div class="stat-lbl">Top CSDI Score</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-icon">🏅</span>
+      <div class="stat-pill-body">
+        <div class="stat-num" id="sTopState" style="font-size:1rem">—</div>
+        <div class="stat-lbl">Top State (2023)</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-icon">⚖️</span>
+      <div class="stat-pill-body">
+        <div class="stat-num" id="sGini">—</div>
+        <div class="stat-lbl">Gini (2023)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span class="scroll-hint-label">Scroll</span>
+    <div class="scroll-hint-line"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ RANKINGS ═══════════════════ -->
+<section class="section reveal" id="section-top">
+  <div class="section-head">
+    <div class="section-label">Rankings</div>
+    <div class="section-title">Top 10 States</div>
+    <div class="section-sub">Ranked by composite CSDI score — click any state for full indicator breakdown</div>
+  </div>
+  <div class="rank-controls">
+    <div style="font-size:.8rem;color:var(--text-3)">Showing top 10 · all 36 states &amp; UTs in full dashboard</div>
+    <div class="year-tabs" id="yearTabs">
+      <button class="year-tab" data-y="2020">2020</button>
+      <button class="year-tab" data-y="2021">2021</button>
+      <button class="year-tab" data-y="2022">2022</button>
+      <button class="year-tab active" data-y="2023">2023</button>
+    </div>
+  </div>
+  <div class="rank-list" id="topStatesGrid">
+    <div id="loadingMsg" style="padding:3rem;text-align:center;font-size:.9rem;color:var(--text-3)">Computing rankings…</div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ TRENDS ═══════════════════ -->
+<section class="section reveal" id="section-trends">
+  <div class="section-head">
+    <div class="section-label">Trends</div>
+    <div class="section-title">National Trajectory</div>
+    <div class="section-sub">How India's average CSDI score evolved and how states are distributed</div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-card-title">
+        <span class="chart-card-title-dot" style="background:#818cf8;box-shadow:0 0 6px rgba(129,140,248,.5)"></span>
+        National Average CSDI — 2020 to 2023
+      </div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">
+        <span class="chart-card-title-dot" style="background:#a78bfa;box-shadow:0 0 6px rgba(167,139,250,.5)"></span>
+        Score Distribution — 2023
+      </div>
+      <div class="chart-wrap"><canvas id="distChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ COMPARE ═══════════════════ -->
+<section class="section reveal" id="section-compare">
+  <div class="section-head">
+    <div class="section-label">Head to Head</div>
+    <div class="section-title">Compare Any Two States</div>
+    <div class="section-sub">Select two states to compare composite scores and all 13 indicators</div>
+  </div>
+  <div class="compare-shell">
+    <div class="compare-top">
+      <!-- State A -->
+      <div class="compare-profile">
+        <div class="cmp-select-wrap">
+          <select class="cmp-select" id="cmpA"></select>
+        </div>
+        <div class="cmp-score cmp-score-a" id="cmpScoreA">—</div>
+        <div class="cmp-score-label">CSDI Score</div>
+      </div>
+      <!-- VS -->
+      <div class="vs-col">
+        <div class="vs-badge">VS</div>
+      </div>
+      <!-- State B -->
+      <div class="compare-profile">
+        <div class="cmp-select-wrap">
+          <select class="cmp-select" id="cmpB"></select>
+        </div>
+        <div class="cmp-score cmp-score-b" id="cmpScoreB">—</div>
+        <div class="cmp-score-label">CSDI Score</div>
+      </div>
+    </div>
+    <div class="year-select-wrap">
+      <select class="cmp-select" id="cmpYear" style="max-width:120px">
+        <option value="2023">2023</option>
+        <option value="2022">2022</option>
+        <option value="2021">2021</option>
+        <option value="2020">2020</option>
+      </select>
+    </div>
+    <div class="compare-body">
+      <div class="radar-wrap"><canvas id="radarChart"></canvas></div>
+      <div class="compare-grid" id="compareGrid">
+        <div style="color:var(--text-3);font-size:.85rem;padding:1rem;text-align:center">Loading…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ INDICATORS ═══════════════════ -->
+<section class="section reveal" id="section-indicators">
+  <div class="section-head">
+    <div class="section-label">Dimensions</div>
+    <div class="section-title">13 Development Indicators</div>
+    <div class="section-sub">Every dimension that goes into the CSDI composite score</div>
+  </div>
+  <div class="indicators-list" id="indicatorsGrid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ METHODS ═══════════════════ -->
+<section class="section reveal" id="section-methods">
+  <div class="section-head">
+    <div class="section-label">Methodology</div>
+    <div class="section-title">Statistical Rigour</div>
+    <div class="section-sub">Every technique used to compute, validate, and interpret the index</div>
+  </div>
+  <div class="method-grid">
+    <div class="method-card">
+      <div class="method-num">01 / Normalisation</div>
+      <div class="method-icon">⚖️</div>
+      <div class="method-title">Min-Max &amp; Z-Score</div>
+      <div class="method-desc">Each indicator is rescaled to a 0–1 range before compositing. Z-score standardisation is offered as an alternative for outlier-robust analysis.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">02 / Weighting</div>
+      <div class="method-icon">🧮</div>
+      <div class="method-title">PCA-Derived Weights</div>
+      <div class="method-desc">Principal Component Analysis via power iteration assigns data-driven weights based on the first principal component's loadings.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">03 / Uncertainty</div>
+      <div class="method-icon">📉</div>
+      <div class="method-title">Bootstrap 95% CI (B=300)</div>
+      <div class="method-desc">Uncertainty bands are computed by resampling indicator weights 300 times, giving the 2.5th–97.5th percentile interval around each score.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">04 / Correlation</div>
+      <div class="method-icon">🔗</div>
+      <div class="method-title">Spearman Rank Correlation</div>
+      <div class="method-desc">Non-parametric rank-based correlation across all 13 indicators, robust to outliers and non-normal distributions.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">05 / Forecasting</div>
+      <div class="method-icon">📐</div>
+      <div class="method-title">OLS Regression Forecast</div>
+      <div class="method-desc">Each indicator is projected to 2026 using ordinary least-squares regression on 2020–2023 values with leave-last-year-out CV.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">06 / Inequality</div>
+      <div class="method-icon">🎯</div>
+      <div class="method-title">Gini &amp; Sigma Convergence</div>
+      <div class="method-desc">Inter-state inequality is tracked via the Gini coefficient. Sigma convergence tests whether score dispersion is narrowing over time.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">07 / Outliers</div>
+      <div class="method-icon">🚨</div>
+      <div class="method-title">MAD Outlier Detection</div>
+      <div class="method-desc">Robust outlier flags use the Modified Z-score based on Median Absolute Deviation. States with |score| ≥ 3.5 σ are flagged.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-num">08 / Classification</div>
+      <div class="method-icon">🏷️</div>
+      <div class="method-title">Quantile Clustering</div>
+      <div class="method-desc">States are classified into High (top 33%), Medium (middle 34%), and Low (bottom 33%) clusters by composite score each year.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════ CTA BANNER ═══════════════════ -->
+<section class="section reveal" style="padding-bottom:2rem">
+  <div class="cta-banner">
+    <div class="cta-banner-title">Ready to go deeper?</div>
+    <div class="cta-banner-sub">Explore 144 data points, 13 heatmaps, individual state profiles, detailed methodology and 2026 forecasts.</div>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;position:relative;z-index:1;">
+      <a href="csdi_dashboard.html" class="btn-primary" style="font-size:.95rem;padding:.9rem 2rem;">
+        ⚡ Full Research Dashboard
+      </a>
+      <a href="state-profiles.html" class="btn-outline" style="font-size:.95rem;padding:.9rem 2rem;">
+        🗺️ State Profiles
+      </a>
+      <a href="methodology.html" class="btn-outline" style="font-size:.95rem;padding:.9rem 2rem;">
+        📐 Methodology
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">CSDI</div>
+      <div class="footer-brand-desc">Composite State Development Index — an open research framework for measuring multidimensional development across India's 36 States &amp; UTs.</div>
+    </div>
+    <div>
+      <div class="footer-col-title">Pages</div>
+      <div class="footer-links">
+        <a href="#">Landing Page</a>
+        <a href="csdi_dashboard.html">Full Dashboard</a>
+        <a href="state-profiles.html">State Profiles</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="MAP.HTML">India Map</a>
+        <a href="development.csv" download>Download Data</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Data Sources</div>
+      <div class="footer-links">
+        <a href="#">MoSPI</a>
+        <a href="#">NFHS-5</a>
+        <a href="#">Govt. of India</a>
+        <a href="#">World Bank</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 CSDI Research · 36 States &amp; UTs · 13 Indicators · 2020–2023</span>
+    <span class="footer-bottom-badge">
+      <span style="width:6px;height:6px;border-radius:50%;background:var(--emerald);display:inline-block"></span>
+      Open Research
+    </span>
+  </div>
+</footer>
+
+<script src="landing.js"></script>
+</body>
+</html>

@@ -1,0 +1,2892 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CSDI — India State Development Index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+
+/* ═══════════════════════════════════════════════════════════════
+   CSDI ELITE DASHBOARD v4 — PREMIUM UI
+   Design system: Syne display · deep blacks · vivid accents ·
+   real glassmorphism · glowing rings · gradient medals
+═══════════════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;scroll-behavior:smooth}
+:root{
+  --saffron:#FF9933;--india-green:#138808;--tri-white:#f0f4ff;
+  /* Deeper, richer darks */
+  --bg-base:#04050f;--bg-surface:#080a18;--bg-card:#0c0e1d;
+  --bg-elevated:#131627;--bg-hover:#1a1e36;
+  /* Vivid accent palette */
+  --accent:#6366f1;--accent-2:#818cf8;--accent-dim:#4f52cc;
+  --accent-glow:rgba(99,102,241,0.22);--accent-glow-lg:rgba(99,102,241,0.12);
+  --violet:#a78bfa;--violet-glow:rgba(167,139,250,.18);
+  --emerald:#10b981;--emerald-glow:rgba(16,185,129,.15);
+  --amber:#f59e0b;--amber-glow:rgba(245,158,11,.15);
+  --rose:#fb7185;--rose-glow:rgba(251,113,133,.15);
+  --teal:#14b8a6;--sky:#0ea5e9;--cyan:#06b6d4;
+  --red:#fb7185;--green:#10b981;--danger:#ef4444;
+  --text-primary:#eef0ff;--text-secondary:#8b92c4;--text-muted:#424873;
+  --border:#141830;--border-light:#1e2244;--border-bright:#2a3060;
+  --shadow-sm:0 2px 12px rgba(0,0,0,.6);
+  --shadow-md:0 8px 32px rgba(0,0,0,.7);
+  --shadow-lg:0 16px 60px rgba(0,0,0,.8);
+  --shadow-glow:0 0 32px rgba(99,102,241,.15);
+  --radius-sm:7px;--radius:12px;--radius-lg:18px;--radius-xl:26px;
+  --font-sans:'Inter',system-ui,sans-serif;
+  --font-display:'Syne','Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --sidebar-w:265px;--sidebar-collapsed:58px;--topbar-h:58px;--scrubber-h:54px;
+  --card:var(--bg-card);--muted:var(--text-muted);--text:var(--text-primary);
+  --surface-raised:var(--bg-card);--sidebar:rgba(6,7,18,.97);
+  --transition:.18s ease;
+}
+[data-theme="light"]{
+  --bg-base:#f0f2fc;--bg-surface:#e8eaf8;--bg-card:#fff;
+  --bg-elevated:#f5f6ff;--bg-hover:#eceffe;
+  --text-primary:#12152e;--text-secondary:#3d4472;--text-muted:#8891c0;
+  --border:#dde2f5;--border-light:#ccd3f0;--border-bright:#b8c4ee;
+  --shadow-sm:0 2px 8px rgba(0,0,0,.07);--shadow-md:0 6px 24px rgba(0,0,0,.1);
+  --accent-glow:rgba(99,102,241,.14);--accent-glow-lg:rgba(99,102,241,.07);
+  --sidebar:rgba(240,242,252,.97);
+}
+body{font-family:var(--font-sans);background:var(--bg-base);color:var(--text-primary);min-height:100vh;overflow-x:hidden;line-height:1.5}
+
+/* ── Gradient mesh background ── */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 55% at 10% 40%,rgba(255,153,51,.07) 0%,transparent 65%),
+    radial-gradient(ellipse 60% 65% at 85% 15%,rgba(99,102,241,.09) 0%,transparent 60%),
+    radial-gradient(ellipse 55% 50% at 60% 88%,rgba(16,185,129,.055) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 45% at 40% 55%,rgba(167,139,250,.055) 0%,transparent 50%),
+    radial-gradient(ellipse 35% 35% at 72% 50%,rgba(14,165,233,.04) 0%,transparent 60%);
+  animation:meshDrift 24s ease-in-out infinite alternate}
+/* Subtle noise grain overlay */
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size:180px 180px;opacity:.025}
+@keyframes meshDrift{
+  0%{opacity:.6;transform:scale(1) translate(0,0)}
+  33%{opacity:.9;transform:scale(1.04) translate(-10px,14px)}
+  66%{opacity:.75;transform:scale(1.02) translate(14px,-8px)}
+  100%{opacity:1;transform:scale(1.06) translate(-6px,10px)}}
+body>*{position:relative;z-index:1}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(99,102,241,.25);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(99,102,241,.45)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* ── Loading overlay ── */
+#loadingOverlay{position:fixed;inset:0;z-index:9999;background:var(--bg-base);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  transition:opacity .6s ease}
+#loadingOverlay.hide{opacity:0;pointer-events:none}
+.lo-flag{font-size:60px;animation:flagPulse 2s ease-in-out infinite}
+.lo-ring{width:44px;height:44px;border:3px solid var(--border-light);
+  border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+.lo-text{font-size:12px;letter-spacing:.1em;color:var(--text-muted)}
+@keyframes flagPulse{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.1) rotate(2deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ── App Shell ── */
+.app-shell{display:flex;align-items:stretch;min-height:100vh}
+
+/* ── Topbar ── */
+.topbar{
+  position:sticky;top:0;z-index:200;
+  background:rgba(4,5,15,.94);backdrop-filter:blur(28px) saturate(200%);
+  border-bottom:1px solid var(--border-light);
+  display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+  min-height:var(--topbar-h);margin:-18px -20px 0;
+  box-shadow:0 1px 0 var(--border),0 4px 24px rgba(0,0,0,.5)}
+/* India tricolor accent bar — tapered gradient to match branding */
+.topbar::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;
+  background:linear-gradient(90deg,var(--saffron) 0% 33.33%,rgba(255,255,255,.85) 33.33% 66.66%,var(--india-green) 66.66% 100%);
+  box-shadow:0 1px 12px rgba(99,102,241,.4)}
+/* Subtle inner glow at bottom of topbar */
+.topbar::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent 0%,var(--accent) 40%,var(--violet) 60%,transparent 100%);
+  opacity:.35}
+.brand{display:flex;align-items:center;gap:12px;cursor:default}
+.brand-icon{font-size:26px;filter:drop-shadow(0 0 8px rgba(255,153,51,.4))}
+.brand-name{font-size:16px;font-weight:800;letter-spacing:-.03em;font-family:var(--font-display);
+  background:linear-gradient(135deg,var(--saffron) 0%,var(--accent-2) 50%,var(--emerald) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand-sub{font-size:9.5px;color:var(--text-muted);letter-spacing:.08em;margin-top:1px;text-transform:uppercase}
+.topbar-chips{display:flex;gap:5px;flex-wrap:wrap}
+.topbar-right{display:flex;align-items:center;gap:7px}
+.t-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;
+  border-radius:var(--radius-sm);background:rgba(255,255,255,.04);border:1px solid var(--border-bright);
+  color:var(--text-secondary);font-size:11.5px;cursor:pointer;
+  transition:all var(--transition);white-space:nowrap}
+.t-btn:hover{background:var(--bg-elevated);border-color:var(--accent);color:var(--text-primary);
+  box-shadow:0 0 12px var(--accent-glow)}
+.t-btn svg{flex-shrink:0}
+
+/* ── Body layout ── */
+.body-layout{display:flex;min-height:calc(100vh - var(--topbar-h))}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);flex-shrink:0;
+  background:rgba(5,6,16,.97);backdrop-filter:blur(24px) saturate(180%);
+  border-right:1px solid var(--border-light);
+  overflow-y:auto;overflow-x:hidden;
+  position:sticky;top:0;
+  height:100vh;
+  display:flex;flex-direction:column;
+  box-shadow:4px 0 32px rgba(0,0,0,.4);
+  transition:width .25s cubic-bezier(.4,0,.2,1),min-width .25s cubic-bezier(.4,0,.2,1)}
+.sidebar.collapsed{width:var(--sidebar-collapsed);min-width:var(--sidebar-collapsed)}
+.sidebar-collapse-btn{
+  display:flex;align-items:center;justify-content:flex-end;
+  padding:10px 14px 8px;border-bottom:1px solid var(--border);flex-shrink:0}
+.collapse-toggle{
+  width:26px;height:26px;border-radius:var(--radius-sm);
+  background:var(--bg-elevated);border:1px solid var(--border);
+  color:var(--text-muted);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all var(--transition);font-size:12px}
+.collapse-toggle:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.sidebar-inner{padding:14px 0;flex:1;overflow-x:hidden}
+.sidebar.collapsed .sidebar-inner{overflow:hidden}
+.sidebar-section{padding:0 14px 14px;border-bottom:1px solid var(--border)}
+.sidebar-section:last-child{border-bottom:none;flex:1}
+.section-hd{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-muted);padding:10px 0 6px;display:flex;align-items:center;gap:6px}
+.section-hd-icon{font-size:13px;flex-shrink:0}
+.sidebar.collapsed .section-hd-text{display:none}
+.sidebar.collapsed .section-hd{justify-content:center;padding:10px 0 6px}
+.sidebar.collapsed .sidebar-section{padding:0 8px 8px}
+
+/* Icon nav in collapsed mode */
+.icon-nav{display:none;flex-direction:column;gap:4px;align-items:center;padding:8px}
+.sidebar.collapsed .icon-nav{display:flex}
+.sidebar.collapsed .ctrl-body{display:none}
+.icon-nav-btn{
+  width:38px;height:38px;border-radius:var(--radius-sm);
+  background:transparent;border:1px solid transparent;
+  color:var(--text-muted);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all var(--transition);font-size:16px;
+  position:relative}
+.icon-nav-btn:hover{background:var(--bg-elevated);border-color:var(--border);color:var(--text-primary)}
+.icon-nav-btn.active{background:var(--accent-glow);border-color:var(--accent);color:var(--accent)}
+.icon-nav-btn .tooltip-text{
+  position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);
+  background:var(--bg-elevated);border:1px solid var(--border-light);
+  padding:4px 10px;border-radius:var(--radius-sm);font-size:11px;
+  white-space:nowrap;color:var(--text-primary);pointer-events:none;
+  opacity:0;transition:opacity var(--transition);z-index:100}
+.icon-nav-btn:hover .tooltip-text{opacity:1}
+
+/* Sidebar controls */
+.ctrl{margin-bottom:10px}
+.ctrl label{display:block;font-size:11px;color:var(--text-secondary);margin-bottom:3px;font-weight:500}
+.ctrl select,.ctrl input[type=range]{width:100%;background:var(--bg-elevated);
+  border:1px solid var(--border-light);color:var(--text-primary);
+  border-radius:var(--radius-sm);padding:6px 8px;font-size:12px;outline:none;
+  transition:border-color var(--transition)}
+.ctrl select:focus,.ctrl input:focus{border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;
+  border-radius:var(--radius-sm);background:rgba(255,255,255,.04);
+  border:1px solid var(--border-bright);color:var(--text-primary);
+  font-size:12px;font-weight:500;cursor:pointer;transition:all var(--transition)}
+.btn:hover{background:var(--bg-hover);border-color:var(--accent);color:var(--accent);
+  box-shadow:0 0 10px var(--accent-glow)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-dim));
+  border-color:var(--accent);color:#fff;box-shadow:0 2px 12px rgba(99,102,241,.3)}
+.btn.primary:hover{background:linear-gradient(135deg,var(--accent-2),var(--accent));
+  box-shadow:0 4px 20px rgba(99,102,241,.45)}
+.btn.ghost{background:transparent;border:none;color:var(--text-secondary);padding:4px 8px;font-size:11.5px}
+.btn.ghost:hover{color:var(--text-primary);background:var(--bg-elevated)}
+.btn-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+
+/* cluster badges — pill style with border */
+.clusterBadge,.chip-high,.chip-medium,.chip-med,.chip-low{
+  padding:2px 9px;border-radius:20px;font-size:9px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.08em;flex-shrink:0}
+.clusterBadge.High,.chip-high{
+  background:rgba(16,185,129,.12);color:var(--emerald);
+  border:1px solid rgba(16,185,129,.28);
+  box-shadow:0 0 8px rgba(16,185,129,.1)}
+.clusterBadge.Medium,.chip-medium,.chip-med{
+  background:rgba(245,158,11,.12);color:var(--amber);
+  border:1px solid rgba(245,158,11,.28);
+  box-shadow:0 0 8px rgba(245,158,11,.1)}
+.clusterBadge.Low,.chip-low{
+  background:rgba(251,113,133,.12);color:var(--rose);
+  border:1px solid rgba(251,113,133,.28);
+  box-shadow:0 0 8px rgba(251,113,133,.1)}
+
+/* ── Cards ── */
+.card{background:var(--bg-card);border:1px solid var(--border-light);
+  border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm);
+  transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:var(--border-bright);box-shadow:var(--shadow-md),0 0 0 1px rgba(99,102,241,.08)}
+.card.accent-left-accent{border-left:3px solid var(--accent)}
+.card.accent-left-violet{border-left:3px solid var(--violet)}
+.card.accent-left-emerald{border-left:3px solid var(--emerald)}
+.card.accent-left-amber{border-left:3px solid var(--amber)}
+.card.accent-left-teal{border-left:3px solid var(--teal)}
+.card.accent-left-rose{border-left:3px solid var(--rose)}
+.card.accent-left-sky{border-left:3px solid var(--sky)}
+.chart-wrap{position:relative;height:280px;padding:16px 20px 20px}
+.chart-wrap.sm{height:220px;padding:12px 16px 16px}
+.chart-wrap.tall{height:360px;padding:16px 20px 20px}
+.note{font-size:10.5px;color:var(--text-muted);padding:10px 18px;
+  border-top:1px solid var(--border);line-height:1.5}
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;
+  font-size:10.5px;font-weight:600;background:var(--bg-elevated);
+  border:1px solid var(--border);color:var(--text-muted)}
+.chip.subtle{background:transparent;border:none;font-size:10.5px;color:var(--text-muted);padding:2px 4px}
+
+/* ── 2-col splits ── */
+.split-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split-32{display:grid;grid-template-columns:3fr 2fr;gap:14px}
+.split-23{display:grid;grid-template-columns:2fr 3fr;gap:14px}
+
+/* ── Heatmap ── */
+.hm-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 16px;background:var(--bg-elevated)}
+.hm-tab{padding:10px 14px;font-size:12px;font-weight:600;background:transparent;
+  border:none;border-bottom:2px solid transparent;color:var(--text-muted);cursor:pointer;
+  transition:all var(--transition);margin-bottom:-1px}
+.hm-tab.active,.hm-tab:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.hm-panel{display:none;overflow-x:auto;min-height:180px;padding:14px}
+.hm-panel.active{display:block}
+
+/* ── Ranking table — premium ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{background:rgba(255,255,255,.03);backdrop-filter:blur(8px)}
+th{padding:11px 14px;text-align:left;font-size:9.5px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border-light);
+  white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.035);color:var(--text-primary);
+  vertical-align:middle}
+.rank-row{cursor:pointer;transition:background .15s,transform .15s}
+.rank-row:hover{background:rgba(99,102,241,.07);transform:translateX(2px)}
+.rank-row.outlier-row{background:rgba(245,158,11,.04)}
+/* Top-3 premium halos with real gradients */
+.rank-row.gold-halo .rank-num{
+  font-size:13px;
+  background:linear-gradient(135deg,#FFD700,#FFA500);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rank-row.gold-halo{
+  background:linear-gradient(90deg,rgba(255,184,0,.1) 0%,rgba(255,140,0,.04) 30%,transparent 60%);
+  border-left:2px solid rgba(255,184,0,.5)}
+.rank-row.silver-halo .rank-num{
+  background:linear-gradient(135deg,#E8E8E8,#A8A8A8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rank-row.silver-halo{
+  background:linear-gradient(90deg,rgba(200,200,200,.08) 0%,transparent 50%);
+  border-left:2px solid rgba(200,200,200,.3)}
+.rank-row.bronze-halo .rank-num{
+  background:linear-gradient(135deg,#CD9B6E,#A0522D);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.rank-row.bronze-halo{
+  background:linear-gradient(90deg,rgba(205,127,50,.08) 0%,transparent 50%);
+  border-left:2px solid rgba(205,127,50,.3)}
+.rankMedal{margin-right:4px;font-size:14px}
+.rank-num{font-weight:800;font-family:var(--font-mono);font-size:12px}
+.score-bar-cell{display:flex;align-items:center;gap:8px}
+.score-bar{width:64px;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;flex-shrink:0}
+.scoreBarFill{height:100%;background:linear-gradient(90deg,var(--accent),var(--violet));
+  border-radius:3px;transition:width .6s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 0 6px rgba(99,102,241,.4)}
+.table-search{padding:7px 12px;border-radius:var(--radius-sm);
+  background:var(--bg-elevated);border:1px solid var(--border-light);
+  color:var(--text-primary);font-size:12px;width:150px;
+  transition:border-color .2s,box-shadow .2s}
+.table-search:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+.text-emerald{color:var(--emerald)}.text-red{color:var(--rose)}.text-muted{color:var(--text-muted)}
+.ranking-count{color:var(--text-muted);font-size:11px}
+
+/* ── Convergence / Analysis ── */
+.conv-grid{display:grid;grid-template-columns:1fr 220px;gap:0}
+.conv-panel{padding:18px;border-left:1px solid var(--border);display:flex;flex-direction:column;gap:16px}
+
+/* ── Simulator ── */
+.sim-grid{padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ── Insights list — premium ── */
+.insights-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.insight-item{
+  display:flex;gap:10px;align-items:flex-start;padding:12px 14px;
+  border-radius:var(--radius);
+  background:linear-gradient(135deg,rgba(255,255,255,.03) 0%,rgba(99,102,241,.04) 100%);
+  border:1px solid var(--border-light);
+  font-size:11.5px;line-height:1.65;color:var(--text-secondary);
+  transition:border-color .2s,background .2s}
+.insight-item:hover{border-color:var(--border-bright);background:rgba(99,102,241,.06)}
+.insight-icon{font-size:16px;flex-shrink:0;margin-top:0;
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.04);border-radius:8px;border:1px solid var(--border-light)}
+.insight-item strong{color:var(--text-primary);font-weight:700}
+
+/* ── Floating Year Scrubber — premium ── */
+.year-scrubber{
+  position:fixed;bottom:0;left:var(--sidebar-w);right:0;z-index:300;
+  height:var(--scrubber-h);
+  background:rgba(4,5,16,.97);
+  backdrop-filter:blur(24px) saturate(200%);
+  border-top:1px solid var(--border-light);
+  display:flex;align-items:center;
+  justify-content:center;gap:0;padding:0 24px;
+  box-shadow:0 -4px 24px rgba(0,0,0,.5),0 -1px 0 rgba(99,102,241,.15);
+  transition:left .25s cubic-bezier(.4,0,.2,1)}
+.scrubber-inner{display:flex;align-items:center;gap:20px}
+.scrubber-label{font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--text-muted);flex-shrink:0}
+.year-track{display:flex;align-items:center;gap:0;position:relative}
+.year-track::before{content:'';position:absolute;top:50%;left:0;right:0;
+  height:2px;background:var(--border-light);transform:translateY(-50%);z-index:0}
+.yr-tick{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
+  gap:6px;background:none;border:none;cursor:pointer;padding:0 24px;
+  transition:all var(--transition)}
+.yr-dot{width:13px;height:13px;border-radius:50%;
+  background:var(--bg-elevated);border:2px solid var(--border-bright);
+  transition:all .22s;flex-shrink:0}
+.yr-tick.active .yr-dot{background:var(--accent);border-color:var(--accent-2);
+  box-shadow:0 0 14px rgba(99,102,241,.7),0 0 4px rgba(99,102,241,.9);
+  transform:scale(1.4)}
+.yr-tick:hover .yr-dot{border-color:var(--accent);box-shadow:0 0 8px rgba(99,102,241,.35)}
+.yr-tick-lbl{font-size:11px;font-weight:700;font-family:var(--font-mono);
+  color:var(--text-muted);transition:color .2s}
+.yr-tick.active .yr-tick-lbl{color:var(--accent)}
+.yr-tick:hover .yr-tick-lbl{color:var(--text-primary)}
+.scrubber-year-display{font-family:var(--font-mono);font-weight:800;font-size:14px;
+  color:var(--text-primary);min-width:44px;text-align:center}
+
+/* ── Command Palette — premium spotlight ── */
+.cmd-overlay{position:fixed;inset:0;z-index:800;background:rgba(0,0,6,.75);
+  backdrop-filter:blur(8px) saturate(160%);
+  display:none;align-items:flex-start;justify-content:center;
+  padding-top:72px}
+.cmd-overlay.open{display:flex;animation:fadeIn .15s ease}
+.cmd-palette{
+  background:linear-gradient(145deg,rgba(19,22,39,.99) 0%,rgba(12,14,29,.99) 100%);
+  border:1px solid var(--border-bright);
+  border-radius:var(--radius-xl);width:580px;max-width:92vw;
+  box-shadow:0 28px 80px rgba(0,0,0,.85),0 0 0 1px rgba(99,102,241,.1);
+  overflow:hidden;animation:slideUp .2s cubic-bezier(.22,1,.36,1)}
+.cmd-input-wrap{display:flex;align-items:center;gap:12px;padding:16px 20px;
+  border-bottom:1px solid var(--border-light);background:rgba(255,255,255,.02)}
+.cmd-icon{font-size:18px;color:var(--accent);flex-shrink:0;
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.cmd-input{flex:1;background:none;border:none;color:var(--text-primary);
+  font-size:15px;outline:none;font-family:var(--font-sans);font-weight:500}
+.cmd-input::placeholder{color:var(--text-muted)}
+.cmd-hint{font-size:11px;color:var(--text-muted);white-space:nowrap;font-family:var(--font-mono)}
+.cmd-results{max-height:360px;overflow-y:auto;padding:8px 0}
+.cmd-section-hd{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-muted);padding:10px 20px 5px}
+.cmd-item{display:flex;align-items:center;gap:12px;padding:11px 20px;cursor:pointer;
+  transition:background var(--transition);font-size:13px;font-weight:600;color:var(--text-primary)}
+.cmd-item:hover,.cmd-item.focused,.cmd-item.active{
+  background:rgba(99,102,241,.1);color:var(--accent-2);
+  border-left:2px solid var(--accent)}
+.cmd-footer{padding:8px 18px;border-top:1px solid var(--border);display:flex;gap:16px;
+  font-size:10.5px;color:var(--text-muted)}
+.cmd-key{display:inline-flex;align-items:center;gap:4px}
+kbd{display:inline-block;padding:2px 5px;border:1px solid var(--border-light);
+  border-radius:4px;font-size:10px;font-family:var(--font-mono);background:var(--bg-elevated)}
+.cmd-trigger-btn{
+  display:flex;align-items:center;gap:6px;padding:5px 10px;
+  border-radius:var(--radius-sm);background:var(--bg-elevated);
+  border:1px solid var(--border-light);color:var(--text-muted);font-size:11px;cursor:pointer;
+  transition:all var(--transition)}
+.cmd-trigger-btn:hover{border-color:var(--accent);color:var(--text-primary);background:var(--bg-hover)}
+
+/* ── Modals — premium glass ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,6,.7);
+  backdrop-filter:blur(8px) saturate(160%);z-index:700;
+  display:none;align-items:center;justify-content:center;padding:24px}
+.modal-overlay.open{display:flex;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-overlay .modal{
+  background:linear-gradient(145deg,var(--bg-card) 0%,rgba(19,22,39,.98) 100%);
+  border:1px solid var(--border-light);
+  border-radius:var(--radius-xl);width:min(900px,92vw);max-height:87vh;
+  overflow:auto;box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.03);
+  animation:slideUp .22s cubic-bezier(.22,1,.36,1)}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;
+  padding:18px 20px;border-bottom:1px solid var(--border-light);
+  background:rgba(255,255,255,.025);
+  position:sticky;top:0;z-index:1;backdrop-filter:blur(12px)}
+.modal-body{padding:20px}
+
+/* ── Drill Panel — premium side sheet ── */
+.drill-panel{
+  position:fixed;right:0;top:0;bottom:0;width:368px;z-index:400;
+  background:linear-gradient(180deg,var(--bg-card) 0%,rgba(8,10,24,1) 100%);
+  border-left:1px solid var(--border-light);
+  box-shadow:-8px 0 40px rgba(0,0,0,.7),0 0 0 1px rgba(99,102,241,.06);
+  transform:translateX(100%);
+  transition:transform .28s cubic-bezier(.22,1,.36,1);overflow-y:auto}
+.drill-panel.open{transform:none}
+.drill-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  padding:16px 18px;border-bottom:1px solid var(--border-light);
+  background:rgba(255,255,255,.025);
+  position:sticky;top:0;z-index:1;backdrop-filter:blur(16px)}
+/* Top accent gradient on drill panel */
+.drill-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--violet));opacity:.7}
+.drill-title{font-size:15px;font-weight:800;font-family:var(--font-display);letter-spacing:-.02em}
+.drill-content{padding:18px}
+.drill-stats{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drill-stat{
+  background:linear-gradient(135deg,rgba(255,255,255,.03) 0%,rgba(99,102,241,.04) 100%);
+  border:1px solid var(--border-light);
+  border-radius:var(--radius);padding:12px 14px;
+  transition:border-color .2s}
+.drill-stat:hover{border-color:var(--border-bright)}
+.drill-stat-lbl{font-size:9px;font-weight:800;text-transform:uppercase;
+  color:var(--text-muted);letter-spacing:.1em;margin-bottom:5px}
+.drill-stat-val{font-size:20px;font-weight:800;font-family:var(--font-mono);
+  color:var(--accent);letter-spacing:-.03em}
+.drill-overlay{position:fixed;inset:0;z-index:399;background:rgba(0,0,0,.3);
+  opacity:0;pointer-events:none;transition:opacity var(--transition)}
+.drill-overlay.show{opacity:1;pointer-events:all}
+
+/* ── Pinned bar ── */
+.pinned-bar{background:var(--bg-elevated);border-top:1px solid var(--border);
+  padding:7px 18px;display:flex;align-items:center;gap:10px;margin-top:8px;
+  border-radius:var(--radius);flex-wrap:wrap}
+.pinChip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;
+  background:var(--bg-card);border:1px solid var(--accent);color:var(--accent);font-size:11px}
+.pinChip button{background:none;border:none;color:var(--text-muted);cursor:pointer}
+.pinChip button:hover{color:var(--rose)}
+
+/* ── Toast ── */
+/* FIX: added toast-host class */
+.toast-host{position:fixed;bottom:calc(var(--scrubber-h) + 16px);right:20px;
+  z-index:9000;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{padding:10px 16px;border-radius:var(--radius);background:var(--bg-elevated);
+  border:1px solid var(--border-light);color:var(--text-primary);font-size:12px;
+  box-shadow:var(--shadow-md);opacity:0;transform:translateX(12px);
+  transition:all .2s;max-width:300px}
+.toast.show{opacity:1;transform:none}
+
+/* ── Range inputs ── */
+input[type=range]{-webkit-appearance:none;height:4px;border-radius:2px;
+  background:var(--border-light);outline:none;padding:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;
+  border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg-card)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
+  background:var(--accent);cursor:pointer;border:2px solid var(--bg-card)}
+
+/* ── Footer — premium ── */
+.footer{
+  padding:18px 24px;font-size:10.5px;color:var(--text-muted);
+  border-top:1px solid var(--border-light);margin-top:8px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  background:rgba(4,5,16,.6);backdrop-filter:blur(12px)}
+.footer-brand{font-family:var(--font-display);font-weight:800;font-size:.9rem;
+  background:linear-gradient(135deg,var(--saffron),var(--accent-2),var(--emerald));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.footer-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;
+  border-radius:20px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);
+  font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--emerald)}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .app-shell{display:block}
+  .sidebar{display:flex;position:fixed;top:0;left:0;bottom:0;height:100vh;transform:translateX(-100%);z-index:260}
+  .sidebar.open{transform:translateX(0)}
+  .split-2,.split-32,.split-23,.map-rank-row{grid-template-columns:1fr}
+  .year-scrubber{left:0!important}
+  .topbar{margin:-16px -16px 0}
+  .main-content{padding:16px 16px 96px}}
+
+
+/* ── V3 layout additions ── */
+.india-map-section{display:flex;gap:24px;align-items:flex-start;margin-bottom:24px;}
+.india-map-card{
+  background:linear-gradient(145deg,var(--bg-card) 0%,rgba(19,22,39,.95) 100%);
+  border:1px solid var(--border-light);border-radius:20px;padding:20px;
+  flex:0 0 316px;position:relative;
+  box-shadow:var(--shadow-sm),inset 0 1px 0 rgba(255,255,255,.04);}
+.india-map-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--saffron),var(--accent),var(--india-green));
+  border-radius:20px 20px 0 0;opacity:.7}
+.india-map-card h3{margin:0 0 12px;font-size:.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:center;gap:6px;}
+#india-map-svg{width:100%;height:340px;background:radial-gradient(ellipse at center,rgba(59,130,246,.06) 0%,transparent 70%);border-radius:10px;}
+.india-outline{fill:rgba(99,102,241,.12);stroke:rgba(99,102,241,.35);stroke-width:1.2;}
+.state-bubble{cursor:pointer;transition:opacity .2s,r .2s;opacity:.82;}
+.state-bubble:hover{opacity:1;filter:brightness(1.3);}
+.bubble-label{font-size:7px;fill:var(--text);opacity:.65;pointer-events:none;}
+.state-tooltip{position:fixed;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:.8rem;color:var(--text);pointer-events:none;z-index:9999;display:none;box-shadow:0 8px 28px rgba(0,0,0,.35);}
+.map-legend{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.map-legend-bar{flex:1;height:7px;border-radius:4px;background:linear-gradient(to right,#d73027,#fee08b,#1a9850);}
+.map-legend-labels{display:flex;justify-content:space-between;font-size:.62rem;color:var(--muted);margin-top:2px;}
+
+/* KPI rings — premium glow version */
+.kpi-grid-v3{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;flex:1;}
+.kpi-card-v3{
+  background:linear-gradient(145deg,var(--bg-card) 0%,rgba(19,22,39,.95) 100%);
+  border:1px solid var(--border-light);border-radius:18px;padding:18px 14px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  position:relative;overflow:hidden;
+  transition:border-color .25s,transform .25s,box-shadow .25s;
+  box-shadow:var(--shadow-sm),inset 0 1px 0 rgba(255,255,255,.04)}
+.kpi-card-v3:hover{
+  border-color:var(--border-bright);
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-md),0 0 28px var(--_glow,var(--accent-glow))}
+/* Top gradient accent bar */
+.kpi-card-v3::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;
+  background:var(--acg,linear-gradient(90deg,#6366f1,#8b5cf6));border-radius:3px 3px 0 0;}
+/* Subtle background glow blob */
+.kpi-card-v3::after{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);
+  width:120px;height:100px;border-radius:50%;
+  background:var(--_blob,rgba(99,102,241,.08));filter:blur(24px);pointer-events:none}
+.kpi-ring-wrap{position:relative;width:100px;height:100px;flex-shrink:0}
+.kpi-ring-svg{transform:rotate(-90deg);}
+.kpi-ring-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:8;}
+.kpi-ring-fill{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;
+  transition:stroke-dashoffset 1.4s cubic-bezier(.22,1,.36,1);
+  filter:drop-shadow(0 0 6px var(--_stroke,#6366f1))}
+.kpi-ring-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.kpi-ring-value{font-size:1.35rem;font-weight:800;color:var(--text);font-family:var(--font-display);letter-spacing:-.02em}
+.kpi-ring-sub{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:1px}
+.kpi-card-title{font-size:.68rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.1em;}
+.kpi-card-detail{font-size:.78rem;color:var(--text-secondary);text-align:center;font-weight:500}
+
+/* Icon nav */
+.icon-nav{display:none;flex-direction:column;align-items:center;gap:8px;padding:8px 0;}
+.sidebar.collapsed .icon-nav{display:flex;}
+.sidebar.collapsed .ctrl-body{display:none;}
+.icon-nav-btn{width:38px;height:38px;border-radius:9px;background:rgba(255,255,255,.06);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--text);transition:.2s;}
+.icon-nav-btn:hover{background:rgba(99,102,241,.3);}
+
+/* Per-card accent left borders */
+.accent-left-violet{border-left:3px solid #8b5cf6!important;}
+.accent-left-cyan{border-left:3px solid #06b6d4!important;}
+.accent-left-green{border-left:3px solid #22c55e!important;}
+.accent-left-orange{border-left:3px solid #f97316!important;}
+.accent-left-pink{border-left:3px solid #ec4899!important;}
+.accent-left-yellow{border-left:3px solid #eab308!important;}
+
+/* Animate-in stagger — smoother */
+.animate-in{opacity:0;transform:translateY(20px);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1);}
+.animate-in.visible{opacity:1;transform:none;}
+
+/* Section anchors */
+.section-anchor{scroll-margin-top:72px;}
+.main-content{padding-bottom:64px!important;}
+
+/* Sparkline */
+.sparkline-svg{vertical-align:middle;overflow:visible;}
+
+.sidebar-header{padding:18px 18px 16px;border-bottom:1px solid var(--border-light);background:rgba(255,255,255,.025);
+  position:relative}
+.sidebar-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.3}
+.ctrl-body{padding:14px 14px calc(var(--scrubber-h) + 18px)}
+.ctrl-section{display:flex;flex-direction:column;gap:8px;padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.ctrl-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.ctrl-label{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.ctrl-select{width:100%;background:var(--bg-elevated);border:1px solid var(--border-light);color:var(--text-primary);border-radius:var(--radius-sm);padding:8px 10px;font-size:12px;outline:none}
+.ctrl-select:focus{border-color:var(--accent)}
+.range-slider{width:100%}
+.range-display{display:flex;justify-content:flex-end;font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--accent)}
+#stateSelect.ctrl-select[multiple]{min-height:124px;padding:6px}
+.btn-secondary{background:var(--bg-elevated);border-color:var(--border-light);color:var(--text-primary)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-sm{padding:7px 10px;font-size:12px}
+.section-title{font-size:1.05rem;font-weight:800;letter-spacing:-.02em;font-family:var(--font-display)}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity var(--transition);z-index:250}
+.sidebar-overlay.show{opacity:1;pointer-events:auto}
+
+.heatmap-panel{min-height:180px}
+
+/* card-title (used in trend cards) */
+.card-title{font-size:.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+
+/* ── Unified Chart Control Bar — premium ── */
+.ch-ctrl-bar{padding:12px 16px 10px;border-bottom:1px solid var(--border-light);
+  display:flex;flex-direction:column;gap:6px;
+  background:rgba(255,255,255,.02);}
+.ch-ctrl-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+.ch-ctrl-title{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--text-secondary);font-family:var(--font-display);}
+.ch-ctrl-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+
+/* Type toggle group */
+.ctype-group,.cmode-group{display:flex;border:1px solid var(--border-light);border-radius:var(--radius-sm);overflow:hidden;}
+.ctype-btn,.cmode-btn{padding:4px 9px;font-size:11px;font-weight:600;background:transparent;border:none;
+  color:var(--text-muted);cursor:pointer;transition:all var(--transition);white-space:nowrap;}
+.ctype-btn:hover,.cmode-btn:hover{background:var(--bg-elevated);color:var(--text-primary);}
+.ctype-btn.active{background:var(--accent);color:#fff;}
+.cmode-btn.active{background:var(--accent-dim);color:#fff;}
+
+/* State selector row (inside ctrl bar) */
+.ch-state-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:4px;}
+.ch-state-search{padding:5px 10px 5px 26px;border-radius:var(--radius-sm);background:var(--bg-elevated);
+  border:1px solid var(--border-light);color:var(--text-primary);font-size:12px;width:170px;outline:none;}
+.ch-state-search:focus{border-color:var(--accent);}
+.ch-state-wrap{position:relative;}
+.ch-state-icon{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:11px;opacity:.4;pointer-events:none;}
+.std-dropdown{display:none;position:absolute;top:calc(100% + 3px);left:0;right:0;z-index:60;
+  background:var(--bg-elevated);border:1px solid var(--border-light);border-radius:var(--radius-sm);
+  max-height:190px;overflow-y:auto;box-shadow:var(--shadow-md);}
+.ch-chips{display:flex;gap:4px;flex-wrap:wrap;}
+
+/* Trend chip */
+.trend-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;
+  font-size:11px;font-weight:600;background:var(--bg-elevated);border:1px solid var(--border-light);color:var(--text-primary);}
+.trend-chip button{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:10px;padding:0;line-height:1;}
+.trend-chip button:hover{color:var(--rose);}
+.chip-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* Dropdown items */
+.std-item{padding:7px 12px;cursor:pointer;font-size:12px;color:var(--text-primary);
+  display:flex;align-items:center;justify-content:space-between;transition:background var(--transition);}
+.std-item:hover{background:var(--accent-glow);}
+.std-item.selected{color:var(--accent);}
+.std-item .std-score{font-size:10px;font-weight:700;font-family:var(--font-mono);color:var(--text-muted);}
+.std-empty{padding:10px 12px;font-size:11px;color:var(--text-muted);text-align:center;}
+
+/* scoreBarCell */
+.scoreBarCell{display:flex;align-items:center;gap:8px}
+
+/* ═══════════════════════════════════════════════════════════
+   PREMIUM VISUAL LAYER v4 — Glows · Gradients · Micro-interactions
+═══════════════════════════════════════════════════════════ */
+
+/* Tooltip upgrade */
+.state-tooltip{
+  background:linear-gradient(145deg,var(--bg-elevated) 0%,rgba(19,22,39,.99) 100%) !important;
+  border:1px solid var(--border-bright) !important;
+  border-radius:12px !important;
+  padding:10px 14px !important;
+  box-shadow:0 12px 32px rgba(0,0,0,.6),0 0 0 1px rgba(99,102,241,.12) !important;
+  font-family:var(--font-sans) !important}
+
+/* Loading overlay ring */
+#loadingOverlay{transition:opacity .7s cubic-bezier(.22,1,.36,1)}
+#loadingOverlay.hide{opacity:0;pointer-events:none}
+
+/* Range input premium */
+input[type=range]::-webkit-slider-thumb{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 0 8px rgba(99,102,241,.5)}
+
+/* Premium select focus glow */
+.ctrl-select:focus{
+  border-color:var(--accent) !important;
+  box-shadow:0 0 0 3px rgba(99,102,241,.12) !important;
+  outline:none}
+
+/* Chart card inner glow on hover */
+.ch-card{transition:border-color .2s,box-shadow .2s}
+.ch-card:hover{border-color:var(--border-bright) !important;
+  box-shadow:var(--shadow-md),0 0 24px rgba(99,102,241,.07) !important}
+
+/* Pinned chip premium */
+.pinChip{
+  background:rgba(99,102,241,.08);
+  border:1px solid rgba(99,102,241,.3);
+  color:var(--accent-2)}
+
+/* Toast premium */
+.toast{
+  background:linear-gradient(135deg,var(--bg-elevated),rgba(19,22,39,.99));
+  border:1px solid var(--border-bright);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-md),0 0 0 1px rgba(99,102,241,.1)}
+.toast.show{box-shadow:var(--shadow-lg),0 0 16px rgba(99,102,241,.12)}
+
+/* Map legend bar — vibrant gradient */
+.map-legend-bar{
+  background:linear-gradient(to right,#fb7185,#f59e0b,#10b981) !important;
+  height:6px !important;border-radius:4px !important;
+  box-shadow:0 1px 8px rgba(0,0,0,.3)}
+
+/* India map SVG glow */
+#india-map-svg{
+  background:radial-gradient(ellipse at center,rgba(99,102,241,.07) 0%,transparent 70%) !important;
+  border-radius:12px}
+
+/* Heatmap tab active */
+[data-heatmap-tab].active{
+  background:linear-gradient(135deg,var(--accent),var(--accent-dim)) !important;
+  color:#fff !important;border-color:var(--accent) !important;
+  box-shadow:0 2px 10px rgba(99,102,241,.3) !important}
+
+/* Back to top / FAB style override for dashboard context */
+#backTop{
+  position:fixed;bottom:calc(var(--scrubber-h) + 16px);right:76px;z-index:290;
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent-dim));
+  border:none;color:#fff;font-size:14px;cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(99,102,241,.4);
+  transition:transform .2s,box-shadow .2s}
+#backTop.show{display:flex}
+#backTop:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(99,102,241,.55)}
+
+/* Section divider glow line */
+.section-anchor + .section-anchor::before{content:none}
+section.section-anchor{
+  padding-top:8px;
+  border-top:1px solid rgba(255,255,255,.04)}
+
+/* Ctrl label premium */
+.ctrl-label{
+  font-size:9.5px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text-secondary);
+  margin-bottom:5px;display:block}
+
+/* Sidebar section heading */
+.section-hd{
+  font-size:8.5px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--text-muted);
+  padding:12px 0 6px;display:flex;align-items:center;gap:6px}
+
+/* Buttons — secondary is consistent */
+.btn-secondary,.btn.btn-secondary{
+  background:rgba(255,255,255,.04);
+  border-color:var(--border-bright)}
+.btn-secondary:hover,.btn.btn-secondary:hover{
+  background:rgba(99,102,241,.1);
+  border-color:var(--accent);color:var(--accent-2)}
+
+/* Convergence summary text */
+#convergenceSummary{
+  background:rgba(99,102,241,.06);border-top:1px solid var(--border-light);
+  padding:8px 16px;font-size:.72rem;color:var(--text-secondary);
+  border-radius:0 0 var(--radius-lg) var(--radius-lg)}
+
+/* Heatmap tab bar */
+.hm-tabs{background:rgba(255,255,255,.02) !important;border-bottom:1px solid var(--border-light) !important}
+.hm-tab.active{color:var(--accent-2) !important;border-bottom-color:var(--accent) !important}
+
+/* Sparklines glow */
+.sparkline-svg polyline,.sparkline-svg path{filter:drop-shadow(0 1px 4px rgba(99,102,241,.3))}
+</style>
+</head>
+<body>
+<!-- FIX 1: Added missing toastHost div -->
+<div id="toastHost" class="toast-host"></div>
+
+<!-- Loading overlay — premium redesign -->
+<div id="loadingOverlay" style="position:fixed;inset:0;background:var(--bg-base);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;">
+  <!-- Background mesh on loader -->
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 40%,rgba(99,102,241,.1) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 20% 70%,rgba(255,153,51,.07) 0%,transparent 60%);pointer-events:none;"></div>
+  <!-- Tricolor ring -->
+  <div style="position:relative;width:80px;height:80px;margin-bottom:4px;">
+    <div style="position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#FF9933;border-right-color:rgba(255,255,255,.3);border-bottom-color:#138808;animation:spin 1.2s linear infinite;"></div>
+    <div style="position:absolute;inset:8px;border-radius:50%;border:2px solid rgba(99,102,241,.3);border-top-color:#6366f1;animation:spin .8s linear infinite reverse;"></div>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.8rem;">🇮🇳</div>
+  </div>
+  <div style="font-size:1.4rem;font-weight:800;color:#eef0ff;letter-spacing:-.02em;font-family:'Syne','Inter',sans-serif;background:linear-gradient(135deg,#FF9933,#818cf8,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">CSDI Dashboard</div>
+  <div id="loadingStatus" style="font-size:.82rem;color:#424873;letter-spacing:.04em;">Loading data…</div>
+  <!-- Tricolor progress bar -->
+  <div style="width:220px;height:3px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;position:relative;">
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,#FF9933 0%,#6366f1 50%,#10b981 100%);background-size:200% 100%;animation:shimmer 1.4s ease-in-out infinite;border-radius:3px;"></div>
+  </div>
+  <div style="font-size:.7rem;color:#2a3060;letter-spacing:.12em;text-transform:uppercase;">India Development Research · 2020–2023</div>
+</div>
+
+<!-- Command Palette -->
+<div class="cmd-overlay" id="cmd-overlay">
+  <div class="cmd-palette">
+    <div class="cmd-input-wrap">
+      <span class="cmd-icon">⌘</span>
+      <input id="cmd-input" type="text" placeholder="Search sections, states, actions…" autocomplete="off"/>
+      <span class="cmd-hint">ESC to close</span>
+    </div>
+    <div id="cmd-list" class="cmd-results"></div>
+    <div class="cmd-footer">
+      <span class="cmd-key"><kbd>↑↓</kbd> navigate</span>
+      <span class="cmd-key"><kbd>↵</kbd> select</span>
+      <span class="cmd-key"><kbd>Esc</kbd> close</span>
+    </div>
+  </div>
+</div>
+
+<!-- Map tooltip -->
+<div class="state-tooltip" id="map-tooltip"></div>
+
+<!-- Sidebar overlay (mobile) -->
+<div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+<!-- App shell -->
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="mainSidebar">
+    <div class="sidebar-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+        <div>
+          <h1 style="font-size:1.05rem;font-weight:800;margin:0;letter-spacing:-.02em;font-family:'Syne','Inter',sans-serif;background:linear-gradient(135deg,#FF9933,#818cf8,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">CSDI</h1>
+          <p style="font-size:.65rem;color:var(--text-secondary);margin:2px 0 0;letter-spacing:.08em;text-transform:uppercase;">India Dev Index</p>
+        </div>
+        <button id="sidebar-collapse-btn" style="background:none;border:none;cursor:pointer;padding:5px 7px;color:var(--muted);font-size:.85rem;border-radius:6px;transition:.2s;" title="Collapse sidebar">
+          <span class="collapse-icon">«</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Icon nav shown when collapsed -->
+    <div class="icon-nav">
+      <button class="icon-nav-btn" title="Overview" onclick="document.getElementById('section-overview')?.scrollIntoView({behavior:'smooth'})">📊</button>
+      <button class="icon-nav-btn" title="Rankings" onclick="document.getElementById('section-ranking')?.scrollIntoView({behavior:'smooth'})">🏆</button>
+      <button class="icon-nav-btn" title="Trends" onclick="document.getElementById('section-trends')?.scrollIntoView({behavior:'smooth'})">📈</button>
+      <button class="icon-nav-btn" title="Heatmaps" onclick="document.getElementById('section-heatmap')?.scrollIntoView({behavior:'smooth'})">🔥</button>
+      <button class="icon-nav-btn" title="Simulator" onclick="document.getElementById('section-simulator')?.scrollIntoView({behavior:'smooth'})">🧪</button>
+    </div>
+
+    <!-- Full controls -->
+    <div class="ctrl-body">
+      <div class="ctrl-section">
+        <label class="ctrl-label">Analysis Year</label>
+        <input type="range" id="yearSlider" min="2020" max="2023" value="2023" step="1" class="range-slider"/>
+        <div class="range-display"><span id="yearDisplay">2023</span></div>
+      </div>
+      <div class="ctrl-section">
+        <label class="ctrl-label">Normalisation</label>
+        <select id="normMode" class="ctrl-select">
+          <option value="minmax">Min-Max</option>
+          <option value="zscore">Z-Score</option>
+          <option value="rank">Rank</option>
+        </select>
+      </div>
+      <div class="ctrl-section">
+        <label class="ctrl-label">Weights</label>
+        <select id="weightMode" class="ctrl-select">
+          <option value="equal">Equal</option>
+          <option value="pca">PCA</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div id="weightControls" class="ctrl-section" style="display:none;"></div>
+      <div class="ctrl-section">
+        <label class="ctrl-label">Chart Type</label>
+        <select id="chartType" class="ctrl-select">
+          <option value="bar">Bar</option>
+          <option value="line">Line</option>
+          <option value="area">Area</option>
+          <option value="scatter">Scatter</option>
+          <option value="heatmapAlt">Heatmap</option>
+        </select>
+      </div>
+      <div class="ctrl-section">
+        <label class="ctrl-label">State Filter</label>
+        <select id="stateSelect" class="ctrl-select" multiple size="5"></select>
+      </div>
+      <div class="ctrl-section" style="display:flex;flex-direction:column;gap:8px;">
+        <button id="openCompareBtn" class="btn btn-secondary btn-sm">Compare States</button>
+        <button id="exportRankCsvBtn" class="btn btn-secondary btn-sm">Export CSV</button>
+        <button id="exportPdfBtn" class="btn btn-primary btn-sm">Export PDF</button>
+      </div>
+      <div class="ctrl-section">
+        <button id="themeToggle" class="btn btn-secondary btn-sm" style="width:100%;">🌙 Toggle Theme</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="mainContent" style="flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:18px;min-width:0;">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="drawerToggle" class="btn btn-secondary btn-sm">☰</button>
+        <h2 style="font-size:1rem;font-weight:800;margin:0;font-family:'Syne','Inter',sans-serif;letter-spacing:-.02em;background:linear-gradient(135deg,#eef0ff 0%,#a5b4fc 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Composite State Development Index</h2>
+        <span id="datasetLabel" style="font-size:.65rem;padding:2px 10px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:20px;color:#818cf8;font-weight:700;letter-spacing:.06em;text-transform:uppercase;">Embedded</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button class="cmd-trigger-btn" id="cmd-trigger">⌘ Search <kbd>K</kbd></button>
+        <span id="statusBar" style="font-size:.72rem;color:var(--muted);">Ready</span>
+        <!-- FIX: added table search input here for ranking -->
+        <input type="text" id="rankSearch" class="table-search" placeholder="Search states…" style="width:120px;"/>
+        <button id="downloadCsvBtn" class="btn btn-secondary btn-sm">⬇ CSV</button>
+        <button id="openSheetsBtn" class="btn btn-secondary btn-sm">📊 Sheets</button>
+        <button id="shareBtn" class="btn btn-secondary btn-sm">🔗 Share</button>
+        <button id="embedBtn" class="btn btn-secondary btn-sm">⟨/⟩ Embed</button>
+        <button id="fullscreenBtn" class="btn btn-secondary btn-sm">⛶</button>
+        <input type="file" id="csvUpload" accept=".csv" style="display:none"/>
+        <label for="csvUpload" class="btn btn-secondary btn-sm">📂 Upload CSV</label>
+        <button id="resetSettingsBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- ── OVERVIEW: Map + KPI Rings ── -->
+    <section id="section-overview" class="section-anchor">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-2);">Overview</span>
+        <h2 class="section-title">National Snapshot</h2>
+      </div>
+      <div class="india-map-section">
+        <div class="india-map-card animate-in">
+          <h3>📍 State Score Map <span style="font-size:.65rem;font-weight:400;opacity:.5;">bubble size = score</span></h3>
+          <svg id="india-map-svg" viewBox="0 0 300 360" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="map-legend">
+            <span style="font-size:.62rem;color:var(--muted);">Low</span>
+            <div class="map-legend-bar"></div>
+            <span style="font-size:.62rem;color:var(--muted);">High</span>
+          </div>
+          <div class="map-legend-labels"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+        </div>
+
+        <div class="kpi-grid-v3">
+          <div class="kpi-card-v3 animate-in" style="--acg:linear-gradient(90deg,#6366f1,#8b5cf6);--_glow:rgba(99,102,241,.2);--_blob:rgba(99,102,241,.1);--_stroke:#6366f1">
+            <div class="kpi-ring-wrap">
+              <svg class="kpi-ring-svg" width="100" height="100" viewBox="0 0 100 100">
+                <circle class="kpi-ring-bg" cx="50" cy="50" r="42"/>
+                <circle class="kpi-ring-fill" id="ring-avg" cx="50" cy="50" r="42" stroke="#818cf8"/>
+              </svg>
+              <div class="kpi-ring-label"><div class="kpi-ring-value" id="kpiAvgScore">—</div><div class="kpi-ring-sub">Avg</div></div>
+            </div>
+            <div class="kpi-card-title">National Avg</div>
+          </div>
+
+          <div class="kpi-card-v3 animate-in" style="--acg:linear-gradient(90deg,#f59e0b,#fbbf24);--_glow:rgba(245,158,11,.2);--_blob:rgba(245,158,11,.1);--_stroke:#f59e0b">
+            <div class="kpi-ring-wrap">
+              <svg class="kpi-ring-svg" width="100" height="100" viewBox="0 0 100 100">
+                <circle class="kpi-ring-bg" cx="50" cy="50" r="42"/>
+                <circle class="kpi-ring-fill" id="ring-top" cx="50" cy="50" r="42" stroke="#f59e0b"/>
+              </svg>
+              <div class="kpi-ring-label"><div class="kpi-ring-value" id="kpiTopScore">—</div><div class="kpi-ring-sub">Best</div></div>
+            </div>
+            <div class="kpi-card-title">Top Score</div>
+            <div class="kpi-card-detail" id="kpiTopState">—</div>
+          </div>
+
+          <div class="kpi-card-v3 animate-in" style="--acg:linear-gradient(90deg,#10b981,#34d399);--_glow:rgba(16,185,129,.2);--_blob:rgba(16,185,129,.09);--_stroke:#10b981">
+            <div class="kpi-ring-wrap">
+              <svg class="kpi-ring-svg" width="100" height="100" viewBox="0 0 100 100">
+                <circle class="kpi-ring-bg" cx="50" cy="50" r="42"/>
+                <circle class="kpi-ring-fill" id="ring-gini" cx="50" cy="50" r="42" stroke="#10b981"/>
+              </svg>
+              <div class="kpi-ring-label"><div class="kpi-ring-value" id="kpiGini">—</div><div class="kpi-ring-sub">Gini</div></div>
+            </div>
+            <div class="kpi-card-title">Equality Index</div>
+          </div>
+
+          <div class="kpi-card-v3 animate-in" style="--acg:linear-gradient(90deg,#fb7185,#f43f5e);--_glow:rgba(251,113,133,.2);--_blob:rgba(251,113,133,.09);--_stroke:#fb7185">
+            <div class="kpi-ring-wrap">
+              <svg class="kpi-ring-svg" width="100" height="100" viewBox="0 0 100 100">
+                <circle class="kpi-ring-bg" cx="50" cy="50" r="42"/>
+                <circle class="kpi-ring-fill" id="ring-outliers" cx="50" cy="50" r="42" stroke="#fb7185"/>
+              </svg>
+              <div class="kpi-ring-label"><div class="kpi-ring-value" id="kpiOutliers">—</div><div class="kpi-ring-sub">/ 36</div></div>
+            </div>
+            <div class="kpi-card-title">Outliers</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TRENDS ── -->
+    <section id="section-trends" class="section-anchor" style="margin-top:28px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-2);">Analysis</span>
+          <h2 class="section-title">Trends &amp; Analysis</h2>
+        </div>
+        <button id="downloadChartBtn" class="btn btn-secondary btn-sm">⬇ Chart</button>
+      </div>
+      <div id="trendsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;">
+
+        <!-- Each card: skeleton only — JS fills the control bar -->
+        <div class="card animate-in accent-left-violet ch-card" id="card-barChart" style="padding:0;">
+          <div class="ch-ctrl-bar" id="ctrl-barChart"></div>
+          <div style="padding:0 16px 16px;height:268px;position:relative;"><canvas id="barChart"></canvas></div>
+        </div>
+
+        <div class="card animate-in accent-left-cyan ch-card" id="card-convergenceChart" style="padding:0;">
+          <div class="ch-ctrl-bar" id="ctrl-convergenceChart"></div>
+          <div style="padding:0 16px 14px;height:250px;position:relative;"><canvas id="convergenceChart"></canvas></div>
+          <div id="convergenceSummary" style="min-height:14px;"></div>
+        </div>
+
+        <div class="card animate-in accent-left-green ch-card" id="card-distChart" style="padding:0;">
+          <div class="ch-ctrl-bar" id="ctrl-distChart"></div>
+          <div style="padding:0 16px 16px;height:268px;position:relative;"><canvas id="distChart"></canvas></div>
+        </div>
+
+        <div class="card animate-in accent-left-orange ch-card" id="card-radarChart" style="padding:0;">
+          <div class="ch-ctrl-bar" id="ctrl-radarChart"></div>
+          <div style="padding:0 16px 16px;height:268px;position:relative;"><canvas id="radarChart"></canvas></div>
+        </div>
+
+        <div class="card animate-in accent-left-pink ch-card" id="card-giniTrendCanvas" style="padding:0;">
+          <div class="ch-ctrl-bar" id="ctrl-giniTrendCanvas"></div>
+          <div style="padding:0 16px 16px;height:268px;position:relative;"><canvas id="giniTrendCanvas"></canvas></div>
+        </div>
+
+        <div class="card animate-in accent-left-yellow ch-card" id="card-scatterChart" style="padding:0;">
+          <div class="ch-ctrl-bar" id="ctrl-scatterChart"></div>
+          <div style="padding:0 16px 16px;height:268px;position:relative;"><canvas id="scatterChart"></canvas></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── RANKINGS ── -->
+    <section id="section-ranking" class="section-anchor" style="margin-top:28px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);">Rankings</span>
+        <h2 class="section-title">State Rankings</h2>
+        <span style="font-size:.72rem;color:var(--muted);">Click a row for details · Sparklines show 2020→2023</span>
+        <span id="rankingCount" class="ranking-count" style="margin-left:auto;"></span>
+      </div>
+      <div class="card animate-in" style="overflow:hidden;padding:0;">
+        <div id="rankingTable" style="overflow-x:auto;"></div>
+      </div>
+      <!-- Pinned compare bar -->
+      <div id="pinnedBar" style="display:none;margin-top:8px;"></div>
+    </section>
+
+    <!-- ── HEATMAPS ── -->
+    <section id="section-heatmap" class="section-anchor" style="margin-top:28px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.25);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rose);">Heatmaps</span>
+        <h2 class="section-title">Indicator Matrix</h2>
+      </div>
+      <div class="card animate-in" style="padding:18px;">
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <button data-heatmap-tab="composite" class="btn btn-secondary btn-sm active">Composite</button>
+          <button data-heatmap-tab="sector" class="btn btn-secondary btn-sm">Sector</button>
+          <button data-heatmap-tab="correlation" class="btn btn-secondary btn-sm">Correlation</button>
+        </div>
+        <div id="heatmap-panel-composite" class="heatmap-panel"><div id="heatmap1Container" style="overflow-x:auto;"></div></div>
+        <div id="heatmap-panel-sector" class="heatmap-panel" style="display:none;"><div id="sectorHeatmapContainer" style="overflow-x:auto;"></div></div>
+        <div id="heatmap-panel-correlation" class="heatmap-panel" style="display:none;"><div id="correlationHeatmapContainer" style="overflow-x:auto;"></div></div>
+      </div>
+    </section>
+
+    <!-- ── DECOMPOSITION ── -->
+    <section id="section-decomp" class="section-anchor" style="margin-top:28px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.25);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);">Decomposition</span>
+        <h2 class="section-title">Score Decomposition</h2>
+      </div>
+      <div class="card animate-in accent-left-violet" style="padding:18px;">
+        <div style="height:280px;position:relative;"><canvas id="decompositionCanvas"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ── SIMULATOR ── -->
+    <section id="section-simulator" class="section-anchor" style="margin-top:28px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.25);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);">Simulator</span>
+        <h2 class="section-title">Policy Simulator</h2>
+      </div>
+      <div class="card animate-in accent-left-cyan" style="padding:18px;">
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+          <div><label class="ctrl-label">State</label><select id="simStateSelect" class="ctrl-select" style="min-width:170px;"></select></div>
+          <button id="runSimBtn" class="btn btn-primary">▶ Run</button>
+          <button id="resetSimBtn" class="btn btn-secondary">↺ Reset</button>
+        </div>
+        <div id="simControls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px;"></div>
+        <div id="simResults" style="display:none;">
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--border);">
+            <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;">
+              <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);">Simulated Score</div>
+              <div id="simScore" style="font-size:22px;font-weight:800;font-family:var(--font-mono);color:var(--accent);margin-top:2px;">—</div>
+            </div>
+            <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;">
+              <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);">Δ vs. Baseline</div>
+              <div id="simDelta" style="font-size:22px;font-weight:800;font-family:var(--font-mono);margin-top:2px;">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── INSIGHTS ── -->
+    <section id="section-insights" class="section-anchor" style="margin-top:28px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--emerald);">Insights</span>
+        <h2 class="section-title">Key Insights</h2>
+      </div>
+      <div class="card animate-in accent-left-green" style="padding:18px;">
+        <!-- FIX 5: proper <ul> wrapper for insights list -->
+        <ul id="insightsPanel" class="insights-list">
+          <li class="insight-item"><span class="insight-icon">⏳</span><span>Loading insights…</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Citation & Provenance -->
+    <section id="section-citation" class="section-anchor" style="margin-top:28px;margin-bottom:80px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-2);">Research</span>
+        <h2 class="section-title">Citation &amp; Provenance</h2>
+      </div>
+      <div class="card animate-in accent-left-violet" style="padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+        <div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:8px;">Citation Style</div>
+          <select id="citationStyleSel" class="ctrl-select" style="margin-bottom:10px;">
+            <option value="apa">APA</option>
+            <option value="mla">MLA</option>
+            <option value="chicago">Chicago</option>
+            <option value="bibtex">BibTeX</option>
+          </select>
+          <pre id="citationOutput" style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:12px;font-size:.75rem;font-family:var(--font-mono);white-space:pre-wrap;word-break:break-word;color:var(--text);margin:0;min-height:80px;"></pre>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:8px;">Methodology Provenance</div>
+          <div id="provenanceText" style="font-size:.78rem;color:var(--text-muted);line-height:1.6;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:12px;min-height:80px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FOOTER ── -->
+    <footer style="margin-top:8px;padding:18px 24px;border-top:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:rgba(4,5,16,.5);backdrop-filter:blur(12px);border-radius:var(--radius-lg);">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="font-size:1.1rem;font-weight:900;font-family:'Syne','Inter',sans-serif;background:linear-gradient(135deg,#FF9933,#818cf8,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.03em;">CSDI</div>
+        <div style="font-size:.72rem;color:var(--text-muted);line-height:1.5;">
+          Composite State Development Index<br>
+          <span style="font-size:.65rem;letter-spacing:.04em;">India Development Research · 36 States &amp; UTs · 13 Indicators · 2020–2023</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--emerald);">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--emerald);display:inline-block;box-shadow:0 0 6px var(--emerald);"></span>
+          Open Research
+        </span>
+        <span style="font-size:.7rem;color:var(--text-muted);">© 2024 CSDI Research</span>
+        <a href="index.html" style="font-size:.7rem;color:var(--accent-2);text-decoration:none;padding:3px 8px;border:1px solid rgba(99,102,241,.2);border-radius:6px;transition:.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='rgba(99,102,241,.2)'">← Landing Page</a>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<!-- Compare Modal -->
+<div id="compareModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Compare States</h3>
+      <button id="closeCompareBtn" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+    <div class="modal-body" id="compareBody">
+      <div style="height:280px;position:relative;margin-bottom:18px;">
+        <canvas id="compareRadarCanvas"></canvas>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        <thead>
+          <tr style="color:var(--text-muted);font-size:10px;text-transform:uppercase;letter-spacing:.07em;">
+            <th style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);">Indicator</th>
+            <th id="compareALabel" style="text-align:right;padding:5px 8px;border-bottom:1px solid var(--border);">State A</th>
+            <th id="compareBLabel" style="text-align:right;padding:5px 8px;border-bottom:1px solid var(--border);">State B</th>
+          </tr>
+        </thead>
+        <tbody id="compareTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Embed Modal -->
+<div id="embedModal" class="modal-overlay">
+  <div class="modal" style="max-width:540px;">
+    <div class="modal-header">
+      <h3>Embed Dashboard</h3>
+      <button id="closeEmbedBtn" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;">Copy the snippet below to embed this dashboard in any webpage.</p>
+      <textarea id="embedCodeInput" readonly style="width:100%;height:80px;resize:none;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:10px;font-size:.78rem;font-family:var(--font-mono);color:var(--text);"></textarea>
+      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+        <button id="copyEmbedBtn" class="btn btn-primary btn-sm">📋 Copy Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Drill Panel -->
+<div id="drillPanel" class="drill-panel">
+  <div class="drill-header">
+    <div>
+      <div class="drill-title" id="drillTitle">State Detail</div>
+      <div id="drillStateName" style="font-size:11px;color:var(--text-muted);margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button id="pinStateBtn" class="btn btn-secondary btn-sm" title="Pin / unpin this state">📌 Pin</button>
+      <button id="closeDrillPanel" class="btn btn-secondary btn-sm">✕</button>
+    </div>
+  </div>
+  <div id="drillContent" class="drill-content">
+    <div id="drillStats" class="drill-stats">
+      <div class="drill-stat">
+        <div class="drill-stat-lbl">CSDI Score</div>
+        <div class="drill-stat-val" id="drillScore">—</div>
+      </div>
+      <div class="drill-stat">
+        <div class="drill-stat-lbl">95% CI</div>
+        <div class="drill-stat-val" id="drillCI" style="font-size:12px;padding-top:4px;">—</div>
+      </div>
+      <div class="drill-stat">
+        <div class="drill-stat-lbl">Cluster</div>
+        <div style="margin-top:4px;"><span id="drillCluster" class="chip">—</span></div>
+      </div>
+      <div class="drill-stat">
+        <div class="drill-stat-lbl">National Rank</div>
+        <div class="drill-stat-val" id="drillRank" style="font-size:13px;padding-top:4px;">—</div>
+      </div>
+      <div class="drill-stat" style="grid-column:1/-1;">
+        <div class="drill-stat-lbl">Percentile</div>
+        <div class="drill-stat-val" id="drillPercentile" style="font-size:13px;padding-top:4px;">—</div>
+      </div>
+    </div>
+    <div style="margin-top:18px;">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:8px;">Indicator Radar</div>
+      <div style="height:220px;position:relative;">
+        <canvas id="drillRadarCanvas"></canvas>
+      </div>
+    </div>
+    <div style="margin-top:18px;">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:8px;">Score Trend</div>
+      <div style="height:120px;position:relative;">
+        <canvas id="drillSparkCanvas"></canvas>
+      </div>
+    </div>
+    <div style="margin-top:18px;">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:8px;">Indicator Breakdown</div>
+      <table style="width:100%;border-collapse:collapse;font-size:11px;">
+        <thead>
+          <tr style="color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;">
+            <th style="text-align:left;padding:4px 6px;border-bottom:1px solid var(--border);">Indicator</th>
+            <th style="text-align:right;padding:4px 6px;border-bottom:1px solid var(--border);">Value</th>
+            <th style="text-align:right;padding:4px 6px;border-bottom:1px solid var(--border);">Score</th>
+          </tr>
+        </thead>
+        <tbody id="drillIndicatorBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Drill overlay backdrop -->
+<div id="drillOverlay" class="drill-overlay"></div>
+
+<!-- Back to top -->
+<button id="backTop" aria-label="Back to top" title="Back to top">↑</button>
+
+<!-- FIX 3: Year scrubber — default active tick is now 2023 (matches yearSlider default) -->
+<div class="year-scrubber" id="yearScrubber">
+  <span class="scrubber-label">📅 Year</span>
+  <div class="year-track" style="flex:1;position:relative;display:flex;align-items:center;">
+    <div style="position:absolute;left:0;right:0;height:2px;background:var(--border-light);border-radius:2px;"></div>
+    <div style="display:flex;justify-content:space-between;width:100%;position:relative;z-index:1;">
+      <div class="yr-tick" data-year="2020" onclick="setYearFromScrubber(2020)">
+        <div class="yr-dot"></div><span class="yr-tick-lbl">2020</span>
+      </div>
+      <div class="yr-tick" data-year="2021" onclick="setYearFromScrubber(2021)">
+        <div class="yr-dot"></div><span class="yr-tick-lbl">2021</span>
+      </div>
+      <div class="yr-tick" data-year="2022" onclick="setYearFromScrubber(2022)">
+        <div class="yr-dot"></div><span class="yr-tick-lbl">2022</span>
+      </div>
+      <div class="yr-tick active" data-year="2023" onclick="setYearFromScrubber(2023)">
+        <div class="yr-dot"></div><span class="yr-tick-lbl">2023</span>
+      </div>
+    </div>
+  </div>
+  <div class="scrubber-year-display" id="scrubber-year-label">2023</div>
+</div>
+
+<script>
+// FIX 10: setYearFromScrubber also calls updateYearScrubber directly
+function setYearFromScrubber(yr){
+  const sl=document.getElementById("yearSlider");
+  const dp=document.getElementById("yearDisplay");
+  if(sl){sl.value=yr;sl.dispatchEvent(new Event("input"));}
+  if(dp)dp.textContent=yr;
+  // Immediately update scrubber visual state
+  if(typeof updateYearScrubber==="function")updateYearScrubber();
+}
+</script>
+<script>
+"use strict";
+
+// ─── DATA PATH ──────────────────────────────────────────────────────────────
+const CSV_PATH = "development.csv";
+const EMBEDDED_CSV = `state,year,education,medical,agriculture,infrastructure,income,literacy,imr,electricity,road_density,gsdp_growth,poverty_ratio,women_workforce,sanitation
+Andaman and Nicobar Islands,2020,77,72,42,68,66,86.4,18.2,96.8,92,4.8,12.6,22.4,90.1
+Andaman and Nicobar Islands,2021,78,73,43,69,67,86.8,17.7,97.2,94,5.6,12.0,22.8,91.0
+Andaman and Nicobar Islands,2022,79,74,44,70,69,87.2,17.1,97.7,96,6.2,11.4,23.2,92.0
+Andaman and Nicobar Islands,2023,80,75,45,71,70,87.6,16.6,98.1,98,6.7,10.9,23.7,93.0
+Andhra Pradesh,2020,74,68,69,71,66,71.5,28.0,95.4,198,5.0,19.5,27.8,83.2
+Andhra Pradesh,2021,75,69,70,72,67,72.0,27.2,96.0,202,6.1,18.7,28.4,85.1
+Andhra Pradesh,2022,76,70,71,73,69,72.6,26.3,96.8,206,6.8,17.8,29.1,87.0
+Andhra Pradesh,2023,77,71,72,74,70,73.2,25.5,97.5,210,7.2,17.0,29.8,88.6
+Arunachal Pradesh,2020,60,55,56,45,46,68.8,26.4,79.5,38,4.5,24.8,19.6,62.0
+Arunachal Pradesh,2021,61,56,57,46,47,69.4,25.6,81.3,40,5.2,23.9,20.2,65.0
+Arunachal Pradesh,2022,62,57,58,48,49,70.0,24.8,83.0,42,5.9,22.8,20.8,68.2
+Arunachal Pradesh,2023,63,58,59,50,51,70.7,24.0,85.1,44,6.4,21.8,21.5,71.0
+Assam,2020,62,57,66,52,50,73.2,31.8,86.4,179,4.8,29.7,18.9,69.5
+Assam,2021,63,58,67,54,52,73.8,30.9,88.1,184,5.5,28.6,19.7,72.1
+Assam,2022,64,59,68,56,54,74.4,29.8,89.7,189,6.1,27.4,20.5,74.8
+Assam,2023,65,60,69,58,56,75.0,28.7,91.2,194,6.8,26.0,21.2,77.0
+Bihar,2020,54,49,64,43,39,67.8,37.5,78.9,154,3.9,33.8,11.4,61.2
+Bihar,2021,55,50,65,45,41,68.6,36.8,81.0,159,4.6,32.7,12.0,64.0
+Bihar,2022,56,51,66,47,43,69.4,35.9,83.4,165,5.4,31.4,12.8,67.1
+Bihar,2023,57,52,67,49,45,70.2,35.0,85.9,171,6.1,30.2,13.6,70.3
+Chandigarh,2020,85,80,22,84,88,90.9,13.8,99.2,620,5.2,7.8,20.5,97.1
+Chandigarh,2021,86,81,23,85,89,91.2,13.3,99.4,626,6.0,7.3,20.9,97.7
+Chandigarh,2022,87,82,24,86,90,91.5,12.9,99.6,632,6.6,6.8,21.3,98.3
+Chandigarh,2023,88,83,25,87,91,91.8,12.4,99.7,638,6.9,6.3,21.7,98.8
+Chhattisgarh,2020,63,58,72,55,48,71.0,34.2,91.5,126,4.6,25.6,24.2,75.0
+Chhattisgarh,2021,64,59,73,56,49,71.5,33.2,92.4,129,5.3,24.7,24.9,77.0
+Chhattisgarh,2022,65,60,74,58,51,72.0,32.3,93.3,132,6.0,23.8,25.6,79.0
+Chhattisgarh,2023,66,61,75,60,53,72.6,31.4,94.1,135,6.6,22.9,26.4,81.0
+Dadra and Nagar Haveli and Daman and Diu,2020,70,64,28,72,71,80.7,20.1,97.6,214,5.1,10.2,25.0,86.8
+Dadra and Nagar Haveli and Daman and Diu,2021,71,65,29,73,72,81.1,19.5,98.0,218,5.9,9.7,25.5,88.0
+Dadra and Nagar Haveli and Daman and Diu,2022,72,66,30,74,73,81.5,18.9,98.4,222,6.5,9.1,26.0,89.1
+Dadra and Nagar Haveli and Daman and Diu,2023,73,67,31,75,75,81.9,18.3,98.7,226,6.9,8.6,26.5,90.2
+Delhi,2020,88,82,18,86,92,89.4,16.0,99.1,1330,4.7,8.2,17.2,95.3
+Delhi,2021,89,83,19,87,93,89.8,15.5,99.3,1338,5.8,7.8,17.7,96.0
+Delhi,2022,90,84,20,88,94,90.2,15.0,99.5,1346,6.4,7.3,18.1,96.7
+Delhi,2023,91,85,21,89,95,90.6,14.4,99.6,1354,6.8,6.9,18.6,97.3
+Goa,2020,84,79,36,78,86,89.1,11.8,98.9,402,4.9,6.8,31.0,96.0
+Goa,2021,85,80,37,79,87,89.4,11.3,99.1,408,6.0,6.4,31.5,96.7
+Goa,2022,86,81,38,80,88,89.8,10.8,99.3,414,6.7,6.0,32.0,97.3
+Goa,2023,87,82,39,81,89,90.2,10.3,99.5,420,7.1,5.6,32.6,97.9
+Gujarat,2020,75,68,60,82,80,83.7,22.1,96.7,288,6.2,18.9,24.6,88.2
+Gujarat,2021,76,69,61,84,82,84.1,21.2,97.2,294,7.0,18.0,25.4,89.6
+Gujarat,2022,77,70,62,86,84,84.5,20.4,97.8,300,7.8,17.1,26.3,91.0
+Gujarat,2023,78,71,63,88,86,84.9,19.7,98.3,307,8.4,16.3,27.0,92.1
+Haryana,2020,76,70,55,79,78,80.4,23.4,97.1,340,5.4,14.4,22.0,89.0
+Haryana,2021,77,71,56,80,79,80.9,22.7,97.6,346,6.1,13.8,22.7,90.4
+Haryana,2022,78,72,57,81,81,81.4,21.9,98.1,352,6.8,13.1,23.4,91.8
+Haryana,2023,79,73,58,82,82,81.9,21.1,98.5,358,7.2,12.5,24.0,93.0
+Himachal Pradesh,2020,78,73,58,67,68,83.4,18.1,95.8,212,4.7,8.7,32.4,91.2
+Himachal Pradesh,2021,79,74,59,68,69,83.8,17.5,96.3,216,5.5,8.2,33.0,92.0
+Himachal Pradesh,2022,80,75,60,69,71,84.2,16.9,96.8,220,6.1,7.6,33.7,92.8
+Himachal Pradesh,2023,81,76,61,70,72,84.6,16.3,97.2,224,6.6,7.1,34.3,93.5
+Jammu and Kashmir,2020,68,62,57,56,54,73.7,25.8,89.0,165,4.4,16.9,23.5,79.0
+Jammu and Kashmir,2021,69,63,58,57,55,74.2,25.1,90.1,169,5.1,16.2,24.1,80.8
+Jammu and Kashmir,2022,70,64,59,58,57,74.8,24.3,91.2,173,5.8,15.4,24.8,82.4
+Jammu and Kashmir,2023,71,65,60,60,59,75.4,23.6,92.3,177,6.3,14.7,25.4,84.0
+Jharkhand,2020,59,53,61,48,44,69.6,35.6,84.7,138,4.2,29.8,18.1,67.5
+Jharkhand,2021,60,54,62,49,45,70.1,34.8,86.2,142,4.9,28.8,18.7,70.0
+Jharkhand,2022,61,55,63,51,47,70.6,33.9,87.8,146,5.6,27.7,19.4,72.6
+Jharkhand,2023,62,56,64,53,49,71.1,33.0,89.4,150,6.1,26.6,20.1,75.1
+Karnataka,2020,79,74,58,79,81,82.3,18.4,97.6,308,5.6,15.2,26.8,90.4
+Karnataka,2021,80,75,59,80,82,82.8,17.8,98.0,314,6.4,14.6,27.4,91.3
+Karnataka,2022,81,76,60,82,84,83.3,17.1,98.5,320,7.1,13.9,28.0,92.2
+Karnataka,2023,82,77,61,83,86,83.9,16.5,98.9,326,7.6,13.3,28.7,93.0
+Kerala,2020,88,85,62,74,82,96.2,7.4,99.4,576,7.1,11.3,31.2,98.8
+Kerala,2021,89,86,63,75,84,96.4,7.1,99.5,583,8.0,10.8,31.9,99.0
+Kerala,2022,90,87,64,77,86,96.6,6.8,99.6,590,8.3,10.1,32.5,99.2
+Kerala,2023,91,88,65,78,88,96.8,6.5,99.7,597,8.6,9.6,33.0,99.4
+Ladakh,2020,66,60,24,50,57,77.1,20.5,91.4,32,4.2,11.8,18.4,74.2
+Ladakh,2021,67,61,25,51,58,77.5,19.9,92.3,34,5.0,11.3,18.8,76.0
+Ladakh,2022,68,62,26,52,60,77.9,19.2,93.1,36,5.7,10.8,19.3,77.8
+Ladakh,2023,69,63,27,54,61,78.3,18.6,94.0,38,6.1,10.2,19.8,79.5
+Lakshadweep,2020,79,74,16,61,63,91.2,10.9,98.4,28,4.6,8.4,18.8,96.5
+Lakshadweep,2021,80,75,17,62,64,91.5,10.4,98.7,29,5.5,8.0,19.2,97.1
+Lakshadweep,2022,81,76,18,63,65,91.8,9.9,99.0,30,6.1,7.6,19.6,97.7
+Lakshadweep,2023,82,77,19,64,66,92.1,9.4,99.2,31,6.5,7.1,20.0,98.2
+Madhya Pradesh,2020,61,56,68,54,47,70.6,38.8,88.6,164,4.3,24.7,23.6,73.0
+Madhya Pradesh,2021,62,57,69,56,49,71.2,37.7,89.8,169,5.1,23.7,24.4,75.2
+Madhya Pradesh,2022,63,58,70,58,51,71.8,36.5,91.0,174,5.9,22.6,25.1,77.4
+Madhya Pradesh,2023,64,59,71,60,53,72.4,35.4,92.2,179,6.5,21.5,25.9,79.5
+Maharashtra,2020,80,74,55,81,84,89.6,16.2,97.4,352,5.9,16.8,27.6,92.5
+Maharashtra,2021,81,75,56,83,86,90.0,15.6,97.9,359,6.6,16.0,28.2,93.4
+Maharashtra,2022,82,76,57,85,88,90.3,14.9,98.4,365,7.1,15.2,28.9,94.0
+Maharashtra,2023,83,77,58,87,90,90.7,14.2,98.9,372,7.7,14.5,29.4,94.7
+Manipur,2020,67,61,49,50,48,76.0,22.8,86.9,122,4.4,20.1,24.5,78.6
+Manipur,2021,68,62,50,51,49,76.5,22.1,88.0,125,5.0,19.4,25.0,80.4
+Manipur,2022,69,63,51,52,50,77.0,21.4,89.2,128,5.7,18.6,25.6,82.3
+Manipur,2023,70,64,52,54,52,77.5,20.7,90.3,131,6.1,17.9,26.1,84.0
+Meghalaya,2020,64,58,54,47,45,74.4,25.9,81.6,96,4.3,21.7,27.0,70.5
+Meghalaya,2021,65,59,55,48,46,74.9,25.2,83.0,99,5.0,21.0,27.6,72.4
+Meghalaya,2022,66,60,56,50,48,75.4,24.4,84.5,102,5.6,20.2,28.1,74.2
+Meghalaya,2023,67,61,57,52,49,75.9,23.7,86.0,105,6.1,19.5,28.7,76.0
+Mizoram,2020,78,71,40,55,56,88.3,16.8,90.2,102,4.5,11.4,31.5,83.0
+Mizoram,2021,79,72,41,56,57,88.6,16.2,91.2,105,5.2,10.9,32.1,84.8
+Mizoram,2022,80,73,42,57,58,88.9,15.6,92.1,108,5.8,10.4,32.7,86.5
+Mizoram,2023,81,74,43,58,60,89.2,15.0,93.0,111,6.2,9.9,33.3,88.1
+Nagaland,2020,69,60,45,49,47,80.1,18.9,85.5,88,4.2,18.0,28.8,76.4
+Nagaland,2021,70,61,46,50,48,80.5,18.3,86.8,91,4.9,17.4,29.3,78.0
+Nagaland,2022,71,62,47,51,49,80.9,17.7,88.0,94,5.5,16.7,29.8,79.6
+Nagaland,2023,72,63,48,52,51,81.3,17.1,89.2,97,6.0,16.1,30.3,81.0
+Odisha,2020,66,60,70,59,52,74.9,33.5,91.8,184,4.9,22.1,24.7,80.3
+Odisha,2021,67,61,71,60,53,75.4,32.5,92.7,188,5.7,21.1,25.4,82.0
+Odisha,2022,68,62,72,62,55,76.0,31.5,93.6,192,6.4,20.1,26.0,83.7
+Odisha,2023,69,63,73,64,57,76.6,30.5,94.4,196,6.9,19.2,26.7,85.2
+Puducherry,2020,82,77,32,72,73,86.1,14.7,98.5,498,4.8,8.9,24.0,94.2
+Puducherry,2021,83,78,33,73,74,86.4,14.2,98.8,504,5.6,8.5,24.5,95.0
+Puducherry,2022,84,79,34,74,75,86.8,13.7,99.1,510,6.2,8.0,25.0,95.8
+Puducherry,2023,85,80,35,75,77,87.2,13.2,99.3,516,6.7,7.6,25.5,96.5
+Punjab,2020,77,71,63,73,75,76.9,21.6,97.0,311,4.8,10.9,23.9,88.8
+Punjab,2021,78,72,64,74,76,77.3,21.0,97.5,316,5.6,10.4,24.5,90.1
+Punjab,2022,79,73,65,75,77,77.7,20.3,98.0,321,6.3,9.9,25.1,91.4
+Punjab,2023,80,74,66,76,79,78.1,19.7,98.4,326,6.8,9.4,25.7,92.6
+Rajasthan,2020,60,55,67,57,49,69.7,37.2,90.4,174,4.5,22.9,22.7,77.6
+Rajasthan,2021,61,56,68,58,50,70.4,36.1,91.4,179,5.3,22.0,23.5,79.4
+Rajasthan,2022,62,57,69,60,52,71.1,34.9,92.5,184,6.0,21.0,24.3,81.3
+Rajasthan,2023,63,58,70,62,54,71.8,33.8,93.5,189,6.6,20.0,25.1,83.0
+Sikkim,2020,80,74,46,63,69,82.7,14.2,96.4,118,4.9,9.5,31.0,89.5
+Sikkim,2021,81,75,47,64,70,83.1,13.7,96.9,121,5.7,9.0,31.6,90.5
+Sikkim,2022,82,76,48,65,72,83.5,13.2,97.4,124,6.3,8.5,32.2,91.5
+Sikkim,2023,83,77,49,66,73,83.9,12.7,97.8,127,6.7,8.0,32.8,92.4
+Tamil Nadu,2020,82,78,58,76,79,90.4,14.8,98.2,423,6.8,14.6,29.8,94.1
+Tamil Nadu,2021,83,79,59,78,81,90.8,14.2,98.6,430,7.4,13.9,30.5,95.0
+Tamil Nadu,2022,84,80,60,80,83,91.1,13.7,99.0,437,8.1,13.2,31.0,95.8
+Tamil Nadu,2023,85,81,61,82,85,91.5,13.1,99.3,444,8.5,12.6,31.8,96.4
+Telangana,2020,76,70,57,75,74,73.8,24.7,96.1,232,5.5,15.0,24.2,87.1
+Telangana,2021,77,71,58,76,76,74.4,23.9,96.7,237,6.3,14.3,24.9,88.6
+Telangana,2022,78,72,59,78,78,75.0,23.1,97.3,242,7.0,13.6,25.6,90.0
+Telangana,2023,79,73,60,79,79,75.6,22.3,97.8,247,7.4,13.0,26.3,91.2
+Tripura,2020,71,64,52,53,50,81.1,21.1,92.4,176,4.5,17.2,24.8,84.0
+Tripura,2021,72,65,53,54,51,81.5,20.5,93.0,180,5.3,16.6,25.3,85.2
+Tripura,2022,73,66,54,55,52,81.9,19.9,93.7,184,5.9,16.0,25.9,86.4
+Tripura,2023,74,67,55,56,54,82.3,19.3,94.3,188,6.3,15.4,26.5,87.5
+Uttar Pradesh,2020,58,53,65,51,43,69.2,40.5,84.5,163,4.1,29.1,15.0,68.4
+Uttar Pradesh,2021,59,54,66,53,45,69.9,39.2,86.1,168,4.9,28.0,15.8,71.0
+Uttar Pradesh,2022,60,55,67,55,47,70.6,37.9,87.7,173,5.7,26.8,16.6,73.7
+Uttar Pradesh,2023,61,56,68,57,49,71.3,36.6,89.3,178,6.3,25.6,17.4,76.2
+Uttarakhand,2020,74,68,50,64,62,79.6,23.1,95.1,176,4.6,10.6,27.8,86.4
+Uttarakhand,2021,75,69,51,65,63,80.1,22.4,95.7,180,5.4,10.1,28.4,87.8
+Uttarakhand,2022,76,70,52,66,65,80.6,21.7,96.3,184,6.1,9.6,29.0,89.1
+Uttarakhand,2023,77,71,53,67,66,81.1,21.0,96.8,188,6.5,9.1,29.6,90.3
+West Bengal,2020,72,66,61,66,62,77.1,26.8,95.6,296,4.9,18.7,23.1,85.2
+West Bengal,2021,73,67,62,67,63,77.6,26.0,96.1,301,5.7,18.0,23.8,86.6
+West Bengal,2022,74,68,63,68,65,78.1,25.2,96.6,306,6.3,17.2,24.4,87.9
+West Bengal,2023,75,69,64,69,67,78.6,24.5,97.0,311,6.8,16.5,25.0,89.1`;
+
+// ─── CONSTANTS ────────────────────────────────────────────────────────────────
+const INDICATOR_META = [
+  {key:"education",label:"Education",hint:"Schooling access and attainment",direction:"positive",sector:"social"},
+  {key:"medical",label:"Medical",hint:"Healthcare capacity and service access",direction:"positive",sector:"social"},
+  {key:"agriculture",label:"Agriculture",hint:"Agrarian productivity and resilience",direction:"positive",sector:"economic"},
+  {key:"infrastructure",label:"Infrastructure",hint:"Core public and logistics infrastructure",direction:"positive",sector:"infrastructure"},
+  {key:"income",label:"Income",hint:"Income and per-capita prosperity",direction:"positive",sector:"economic"},
+  {key:"literacy",label:"Literacy Rate",hint:"Basic educational attainment",direction:"positive",sector:"social"},
+  {key:"imr",label:"Infant Mortality Rate",hint:"Lower IMR raises the composite",direction:"negative",sector:"social"},
+  {key:"electricity",label:"Electricity Access",hint:"Household electricity coverage",direction:"positive",sector:"infrastructure"},
+  {key:"road_density",label:"Road Density",hint:"Transport connectivity and reach",direction:"positive",sector:"infrastructure"},
+  {key:"gsdp_growth",label:"GSDP Growth",hint:"Growth momentum in the state economy",direction:"positive",sector:"economic"},
+  {key:"poverty_ratio",label:"Poverty Ratio",hint:"Lower poverty raises the composite",direction:"negative",sector:"social"},
+  {key:"women_workforce",label:"Women Workforce",hint:"Female labour force participation",direction:"positive",sector:"social"},
+  {key:"sanitation",label:"Sanitation",hint:"Household sanitation access",direction:"positive",sector:"infrastructure"},
+];
+const INDICATOR_INFO = Object.fromEntries(INDICATOR_META.map(i=>[i.key,i]));
+const INDICATORS = INDICATOR_META.map(i=>i.key);
+
+const WEIGHT_PRESETS = {
+  equal:Object.fromEntries(INDICATORS.map(k=>[k,1])),
+  social:{education:2,medical:2,agriculture:0.5,infrastructure:0.5,income:1,literacy:2,imr:2,electricity:0.5,road_density:0.5,gsdp_growth:0.5,poverty_ratio:2,women_workforce:2,sanitation:1},
+  economic:{education:0.5,medical:0.5,agriculture:2,infrastructure:1,income:2,literacy:0.5,imr:0.5,electricity:1,road_density:1,gsdp_growth:2,poverty_ratio:1,women_workforce:1,sanitation:0.5},
+  infrastructure:{education:0.5,medical:0.5,agriculture:0.5,infrastructure:2,income:1,literacy:0.5,imr:0.5,electricity:2,road_density:2,gsdp_growth:1,poverty_ratio:0.5,women_workforce:0.5,sanitation:2},
+};
+
+const REGION_MAP = {
+  north:["Delhi","Haryana","Himachal Pradesh","Jammu and Kashmir","Ladakh","Punjab","Rajasthan","Uttarakhand","Uttar Pradesh"],
+  south:["Andhra Pradesh","Karnataka","Kerala","Puducherry","Tamil Nadu","Telangana"],
+  east:["Bihar","Jharkhand","Odisha","West Bengal"],
+  west:["Dadra and Nagar Haveli and Daman and Diu","Goa","Gujarat","Maharashtra"],
+  northeast:["Arunachal Pradesh","Assam","Manipur","Meghalaya","Mizoram","Nagaland","Sikkim","Tripura"],
+  central:["Chhattisgarh","Madhya Pradesh"],
+  all:null,
+};
+
+const MEDALS = ["🥇","🥈","🥉"];
+
+// ─── DOM REFS ─────────────────────────────────────────────────────────────────
+const $ = id=>document.getElementById(id);
+const statusBox=$("statusBar");
+const stateSelect=$("stateSelect");
+const yearSlider=$("yearSlider");
+const yearLabel=$("yearDisplay");
+const selectedYear = yearSlider;
+const chartType=$("chartType");
+const normMode=$("normMode");
+const weightMode=$("weightMode");
+const weightsPanel=$("weightControls");
+const compareModal=$("compareModal");
+// FIX 7: stateSearch now properly mapped to rankSearch in topbar
+const stateSearch=$("rankSearch");
+const rankingBody=$("rankingTable");
+const rankingCount=$("rankingCount");
+const toastHost=$("toastHost");
+const themeToggle=$("themeToggle");
+const csvFileInput=$("csvUpload");
+const compareALabel=$("compareALabel");
+const compareBLabel=$("compareBLabel");
+const simStateSel=$("simStateSelect");
+const mainChartCanvas=$("barChart");
+const kpiAvgScore=$("kpiAvgScore");
+const kpiTopState=$("kpiTopState");
+const kpiTopScore=$("kpiTopScore");
+const kpiGini=$("kpiGini");
+const kpiOutliers=$("kpiOutliers");
+const insightsList=$("insightsPanel");
+const drillPanel=$("drillPanel");
+const drillOverlay=$("drillOverlay");
+const drillStateName=$("drillStateName");
+const drillScore=$("drillScore");
+const drillCI=$("drillCI");
+const drillCluster=$("drillCluster");
+const drillRank=$("drillRank");
+const drillPercentile=$("drillPercentile");
+const drillCloseBtn=$("closeDrillPanel");
+const pinnedBar=$("pinnedBar");
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let wEls={},wvEls={},rawRows=[],stateData={},states=[],years=[];
+let mainChartInstance=null,scatterChart=null,radarChart=null,compareChartInstance=null;
+let _convergenceChartInst=null,_giniChartInst=null,_decompChartInst=null;
+let _drillRadarInst=null,_drillSparkInst=null,_distChartInst=null;
+let sparklineInstances={};
+let heatmapBuilt=false,_hm1Built=false;
+let currentDataLabel="embedded";
+let _normStatsCache=new Map(),_yearScoresCache=new Map();
+let _slopeCache=new Map(),_indicatorScaleCache=new Map();
+let _activeRegion="all",_pinnedStates=[],_drillState=null;
+let _playInterval=null;
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function setStatus(msg){if(statusBox)statusBox.textContent=msg}
+function safeGet(s,y){return stateData?.[s]?.[y]??null}
+function hasDataLoaded(){return states.length>0&&years.length>0}
+function mean(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0}
+function std(arr){if(!arr.length)return 1;const m=mean(arr);return Math.sqrt(mean(arr.map(x=>(x-m)**2)))||1}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function indicatorLabel(k){return INDICATOR_INFO[k]?.label??cap(String(k).replace(/_/g," "))}
+function indicatorHint(k){return INDICATOR_INFO[k]?.hint??"Development indicator"}
+function isInverseIndicator(k){return INDICATOR_INFO[k]?.direction==="negative"}
+function withAlpha(color,opacity){const p=d3.color(color);if(!p)return color;p.opacity=opacity;return p.formatRgb()}
+function fmt(n,d=2){if(!Number.isFinite(n))return"—";const s=n.toFixed(typeof d==="number"?d:2);return(s==="-0"||s==="-0.0"||s==="-0.00")?s.slice(1):s}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
+function debounce(fn,delay=100){let t=null;return(...args)=>{clearTimeout(t);t=setTimeout(()=>fn(...args),delay)}}
+
+// FIX 1: toast uses proper toastHost element
+function toast(msg){
+  if(!toastHost)return;
+  const el=document.createElement("div");
+  el.className="toast";el.textContent=msg;
+  toastHost.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add("show"));
+  setTimeout(()=>{el.classList.remove("show");setTimeout(()=>el.remove(),300)},2200);
+}
+function escapeCsv(s){s=String(s??"");return/[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:`${s}`}
+function weightsKey(){if(!weightMode||weightMode.value!=="custom")return"";return INDICATORS.map(k=>(+wEls[k].value).toFixed(3)).join("|")}
+function invalidateCaches(){_yearScoresCache.clear();_slopeCache.clear();_indicatorScaleCache.clear()}
+
+function normalizeCsvRow(row){
+  const out={};Object.keys(row||{}).forEach(k=>{out[String(k).trim().toLowerCase()]=row[k]});
+  return{state:out.state??out["state name"]??out.states??out.st??out.name,year:out.year??out.yr,
+    education:out.education??out.edu,medical:out.medical??out.health??out.healthcare,agriculture:out.agriculture??out.agri,
+    infrastructure:out.infrastructure??out.infra,income:out.income??out.gdp??out.percapita,
+    literacy:out.literacy??out["literacy rate"],imr:out.imr??out["infant mortality rate"],
+    electricity:out.electricity??out["electricity access"],
+    road_density:out.road_density??out["road density"],
+    gsdp_growth:out.gsdp_growth??out["gsdp growth"]??out.growth,
+    poverty_ratio:out.poverty_ratio??out["poverty ratio"]??out.poverty,
+    women_workforce:out.women_workforce??out["women workforce"],
+    sanitation:out.sanitation??out["sanitation coverage"]};
+}
+
+function buildStateData(rows){
+  const sd={},stateSet=new Set(),yearSet=new Set();
+  rows.forEach(r=>{
+    const state=(r.state||"").trim(),year=String((r.year||"").trim());
+    if(!state||!year)return;
+    const raw={};INDICATORS.forEach(k=>{raw[k]=r[k]===""||r[k]==null?NaN:+r[k]});
+    if(!sd[state])sd[state]={};sd[state][year]={raw,imputed:Object.fromEntries(INDICATORS.map(k=>[k,false]))};
+    stateSet.add(state);yearSet.add(year);
+  });
+  const st=Array.from(stateSet).sort();
+  const yr=Array.from(yearSet).map(Number).sort((a,b)=>a-b).map(String);
+  yr.forEach(y=>{INDICATORS.forEach(k=>{const vals=st.map(s=>sd?.[s]?.[y]?.raw?.[k]).filter(v=>Number.isFinite(v));const m=vals.length?mean(vals):0;st.forEach(s=>{const cell=sd?.[s]?.[y];if(!cell)return;if(!Number.isFinite(cell.raw[k])){cell.raw[k]=m;cell.imputed[k]=true}})})});
+  return{sd,states:st,years:yr};
+}
+
+function applyDataset(rows,label="embedded"){
+  _normStatsCache.clear();invalidateCaches();heatmapBuilt=false;_hm1Built=false;
+  rawRows=rows;currentDataLabel=label;
+  const built=buildStateData(rawRows);stateData=built.sd;states=built.states;years=built.years;
+  window.states=states;
+  if(stateSelect)stateSelect.innerHTML=states.map(s=>`<option value="${s}">${s}</option>`).join("");
+  const initialYear=(yearSlider?.value&&years.includes(String(yearSlider.value)))?String(yearSlider.value):years[years.length-1];
+  if(yearSlider){yearSlider.min=years[0];yearSlider.max=years[years.length-1];yearSlider.value=initialYear;}
+  if(yearLabel)yearLabel.textContent=initialYear;
+  buildHeatmap1();refresh();
+}
+
+// ─── MATHS ────────────────────────────────────────────────────────────────────
+function computeNormStats(year){
+  const key=`${year}`;if(_normStatsCache.has(key))return _normStatsCache.get(key);
+  const stats={};INDICATORS.forEach(k=>{const vals=states.map(s=>safeGet(s,year)?.raw?.[k]).filter(v=>Number.isFinite(v));stats[k]={mn:d3.min(vals)??0,mx:d3.max(vals)??1,m:mean(vals.length?vals:[0]),s:std(vals.length?vals:[1])}});
+  _normStatsCache.set(key,stats);return stats;
+}
+function normalizeValue(v,stat,mode,key){let n;if(mode==="zscore")n=(v-stat.m)/stat.s;else{const d=(stat.mx-stat.mn)||1;n=(v-stat.mn)/d}return isInverseIndicator(key)?mode==="zscore"?-n:1-n:n}
+
+function renderWeightControls(){
+  if(!weightsPanel)return;
+  weightsPanel.innerHTML=INDICATOR_META.map(item=>`
+    <div style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+        <span style="font-size:10.5px;color:var(--text-secondary);">${item.label}</span>
+        <span id="wv_${item.key}" style="font-size:10.5px;font-weight:700;color:var(--accent);font-family:var(--font-mono);">1.00</span>
+      </div>
+      <input id="w_${item.key}" type="range" min="0" max="2" step="0.05" value="1" style="width:100%;">
+    </div>`).join("");
+  wEls=Object.fromEntries(INDICATORS.map(k=>[k,$(`w_${k}`)]));
+  wvEls=Object.fromEntries(INDICATORS.map(k=>[k,$(`wv_${k}`)]));
+  // wire weight slider events
+  INDICATORS.forEach(k=>{
+    wEls[k]?.addEventListener("input",debounce(()=>{invalidateCaches();setWeightLabels();refresh();},200));
+  });
+}
+function getCustomWeights(){const w={};let s=0;INDICATORS.forEach(k=>{w[k]=+wEls[k].value;s+=w[k]});if(s<=0)s=1;INDICATORS.forEach(k=>{w[k]/=s});return w}
+function setWeightLabels(){const w=getCustomWeights();INDICATORS.forEach(k=>{if(wvEls[k])wvEls[k].textContent=w[k].toFixed(2)})}
+function equalWeights(){return Object.fromEntries(INDICATORS.map(k=>[k,1/INDICATORS.length]))}
+function pcaWeightsForYear(year,mode){
+  const stats=computeNormStats(year);const X=states.map(s=>{const cell=safeGet(s,year);if(!cell)return null;return INDICATORS.map(k=>normalizeValue(cell.raw[k],stats[k],mode,k))}).filter(Boolean);
+  if(X.length<2)return equalWeights();const p=INDICATORS.length;const colMeans=INDICATORS.map((_,j)=>mean(X.map(r=>r[j])));const Z=X.map(r=>r.map((v,j)=>v-colMeans[j]));
+  const C=Array.from({length:p},()=>new Array(p).fill(0));for(const row of Z)for(let a=0;a<p;a++)for(let b=0;b<p;b++)C[a][b]+=row[a]*row[b];const den=Math.max(1,Z.length-1);for(let a=0;a<p;a++)for(let b=0;b<p;b++)C[a][b]/=den;
+  let v=new Array(p).fill(1/p);for(let i=0;i<60;i++){const nv=new Array(p).fill(0);for(let a=0;a<p;a++)for(let b=0;b<p;b++)nv[a]+=C[a][b]*v[b];const norm=Math.sqrt(nv.reduce((s,x)=>s+x*x,0))||1;v=nv.map(x=>x/norm)}
+  const abs=v.map(Math.abs);const sum=abs.reduce((a,b)=>a+b,0)||1;return Object.fromEntries(INDICATORS.map((k,i)=>[k,abs[i]/sum]));
+}
+function currentWeights(year){const wm=weightMode?.value;if(wm==="custom")return getCustomWeights();if(wm==="pca")return pcaWeightsForYear(year,normMode?.value||"minmax");return equalWeights()}
+
+function computeIndicatorVisualScales(year){
+  const key=`${year}|${normMode?.value||"minmax"}`;if(_indicatorScaleCache.has(key))return _indicatorScaleCache.get(key);
+  const stats=computeNormStats(year);const scales={};INDICATORS.forEach(k=>{const vals=states.map(s=>{const cell=safeGet(s,year);if(!cell)return NaN;return normalizeValue(cell.raw[k],stats[k],normMode?.value||"minmax",k)}).filter(v=>Number.isFinite(v));const mn=d3.min(vals)??0,mx=d3.max(vals)??1;scales[k]={mn,mx,denom:(mx-mn)||1}});
+  _indicatorScaleCache.set(key,scales);return scales;
+}
+function indicatorVisualScore(s,y,k){const cell=safeGet(s,y);if(!cell)return null;const stats=computeNormStats(y);const scales=computeIndicatorVisualScales(y);const o=normalizeValue(cell.raw[k],stats[k],normMode?.value||"minmax",k);const sc=scales[k];return 100*(o-sc.mn)/sc.denom}
+function sectorScoreForState(state,year,sector){
+  const keys=INDICATOR_META.filter(item=>item.sector===sector).map(item=>item.key);
+  const values=keys.map(key=>indicatorVisualScore(state,year,key)).filter(v=>Number.isFinite(v));
+  return values.length?mean(values):0;
+}
+
+function compositeForStateYear(s,y){const cell=safeGet(s,y);if(!cell)return null;const stats=computeNormStats(y);const mode=normMode?.value||"minmax";const w=currentWeights(y);let scoreRaw=0;INDICATORS.forEach(k=>{scoreRaw+=w[k]*normalizeValue(cell.raw[k],stats[k],mode,k)});return{scoreRaw,imputed:cell.imputed}}
+function rescaleScoresTo100(rawMap){const vals=Object.values(rawMap).filter(v=>Number.isFinite(v));const mn=d3.min(vals)??0,mx=d3.max(vals)??1,denom=(mx-mn)||1;const score100={};Object.entries(rawMap).forEach(([s,v])=>{score100[s]=100*(v-mn)/denom});return{score100,mn,mx,denom}}
+
+function bootstrapCI(s,y,B=200){
+  const cell=safeGet(s,y);if(!cell)return null;
+  const stats=computeNormStats(y);const mode=normMode?.value||"minmax";const w=currentWeights(y);const p=INDICATORS.length;
+  const stateRows=states.map(st=>{const c=safeGet(st,y);if(!c)return null;return INDICATORS.map(k=>normalizeValue(c.raw[k],stats[k],mode,k))}).filter(Boolean);
+  if(stateRows.length<2)return null;
+  const wArr=INDICATORS.map(k=>w[k]);const colVals=INDICATORS.map((k,j)=>stateRows.map(r=>r[j]));
+  const stateNorm=INDICATORS.map(k=>normalizeValue(cell.raw[k],stats[k],mode,k));
+  const samples=[];
+  for(let b=0;b<B;b++){let score=0;for(let j=0;j<p;j++){const pool=colVals[j];const drawn=pool[Math.floor(Math.random()*pool.length)];score+=wArr[j]*(0.7*stateNorm[j]+0.3*drawn)}samples.push(score)}
+  samples.sort((a,b)=>a-b);
+  return{lo:samples[Math.floor(0.025*B)],hi:samples[Math.ceil(0.975*B)-1]??samples[samples.length-1]};
+}
+
+function robustOutlierFlags(score100){
+  const vals=Object.values(score100).slice().sort((a,b)=>a-b);const mid=Math.floor(vals.length/2);
+  const median=vals[mid]??0;const absDev=vals.map(v=>Math.abs(v-median)).sort((a,b)=>a-b);
+  const mad=absDev[Math.floor(absDev.length/2)]||1;
+  const flags={};Object.entries(score100).forEach(([s,v])=>{flags[s]=Math.abs(0.6745*(v-median)/mad)>=3.5});
+  return flags;
+}
+function clusterCuts(score100){const sorted=Object.values(score100).slice().sort((a,b)=>b-a);const n=sorted.length||1;return{highCut:sorted[Math.floor(n*0.33)]??sorted[0]??0,lowCut:sorted[Math.floor(n*0.66)]??sorted[n-1]??0}}
+function clusterLabel(score,cuts){if(score>=cuts.highCut)return"High";if(score<=cuts.lowCut)return"Low";return"Medium"}
+function linearRegression(x,y){const n=x.length;const sumX=x.reduce((a,b)=>a+b,0),sumY=y.reduce((a,b)=>a+b,0),sumXY=x.reduce((s,xi,i)=>s+xi*y[i],0),sumXX=x.reduce((s,xi)=>s+xi*xi,0);const D=n*sumXX-sumX*sumX;const slope=D===0?0:(n*sumXY-sumX*sumY)/D;return{slope,intercept:(sumY-slope*sumX)/n}}
+function pearsonCorrelation(a,b){if(!a.length||a.length!==b.length)return 0;const mA=mean(a),mB=mean(b);let num=0,denA=0,denB=0;for(let i=0;i<a.length;i++){const da=a[i]-mA,db=b[i]-mB;num+=da*db;denA+=da*da;denB+=db*db}return clamp(num/(Math.sqrt(denA*denB)||1),-1,1)}
+function rankArray(values){const indexed=values.map((value,index)=>({value,index}));indexed.sort((a,b)=>a.value-b.value);const ranks=new Array(values.length);let i=0;while(i<indexed.length){let j=i;while(j+1<indexed.length&&indexed[j+1].value===indexed[i].value)j++;const avgRank=(i+j+2)/2;for(let k=i;k<=j;k++)ranks[indexed[k].index]=avgRank;i=j+1}return ranks}
+function spearmanCorrelation(a,b){if(!a.length||a.length!==b.length)return 0;return pearsonCorrelation(rankArray(a),rankArray(b))}
+
+function computeYearScores(year){
+  const key=`${year}|${normMode?.value||"minmax"}|${weightMode?.value||"equal"}|${weightsKey()}`;
+  if(_yearScoresCache.has(key))return _yearScoresCache.get(key);
+  const raw={};states.forEach(s=>{const r=compositeForStateYear(s,year);if(r)raw[s]=r.scoreRaw});
+  const{score100,mn,mx,denom}=rescaleScoresTo100(raw);const cuts=clusterCuts(score100);const outliers=robustOutlierFlags(score100);
+  const ci100={};states.forEach(s=>{const ci=bootstrapCI(s,year,200);if(!ci||!Number.isFinite(raw[s]))return;ci100[s]={lo:100*(ci.lo-mn)/denom,hi:100*(ci.hi-mn)/denom}});
+  const result={score100,cuts,outliers,ci100,raw,mn,mx,denom};_yearScoresCache.set(key,result);return result;
+}
+function getFilteredStates(){
+  let filtered=states.slice();
+  if(_activeRegion!=="all"&&REGION_MAP[_activeRegion]){
+    const rl=REGION_MAP[_activeRegion];
+    filtered=filtered.filter(s=>rl.some(r=>s.toLowerCase().includes(r.toLowerCase())||r.toLowerCase().includes(s.toLowerCase())));
+  }
+  const selectedStates=stateSelect?[...stateSelect.selectedOptions].map(o=>o.value).filter(Boolean):[];
+  if(selectedStates.length)filtered=filtered.filter(s=>selectedStates.includes(s));
+  return filtered;
+}
+function computeGini(scores){
+  const sorted=scores.slice().sort((a,b)=>a-b);const n=sorted.length;if(!n)return 0;
+  const total=sorted.reduce((s,v)=>s+v,0);if(!total)return 0;
+  let num=0;for(let i=0;i<n;i++)num+=(2*(i+1)-n-1)*sorted[i];
+  return num/(n*total);
+}
+
+/* ── Chart theme — premium palette ── */
+function getCSSVar(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim()}
+function chartTheme(){return{
+  text:getCSSVar("--text-primary"),
+  muted:getCSSVar("--text-muted"),
+  secondary:getCSSVar("--text-secondary"),
+  border:getCSSVar("--border-light"),
+  bg:getCSSVar("--bg-card"),
+  accent:getCSSVar("--accent"),
+  accent2:getCSSVar("--accent-2"),
+  violet:getCSSVar("--violet"),
+  emerald:getCSSVar("--emerald"),
+  amber:getCSSVar("--amber"),
+  rose:getCSSVar("--rose"),
+  red:getCSSVar("--red"),
+  teal:getCSSVar("--teal"),
+  sky:getCSSVar("--sky"),
+  // Palette array for multi-series
+  palette:["#818cf8","#a78bfa","#10b981","#f59e0b","#fb7185","#14b8a6","#0ea5e9","#f97316"],
+}}
+function registerCanvasBgPlugin(){
+  if(Chart.registry.plugins.get("customCanvasBg"))return;
+  Chart.register({id:"customCanvasBg",beforeDraw(chart){const{ctx}=chart;const t=chartTheme();ctx.save();ctx.fillStyle=t.bg;ctx.fillRect(0,0,chart.width,chart.height);ctx.restore()}});
+}
+function sharedChartOptions(xLabel,yLabel){
+  const t=chartTheme();
+  return{responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{labels:{color:t.secondary,font:{family:"Inter",size:11},boxWidth:10,padding:14}},
+      tooltip:{
+        backgroundColor:"rgba(4,5,16,.95)",
+        titleColor:t.text,bodyColor:t.secondary,
+        borderColor:t.border,borderWidth:1,
+        padding:10,cornerRadius:10,
+        boxPadding:4}},
+    scales:{
+      x:{ticks:{color:t.muted,font:{size:10}},grid:{color:t.border+"30"},
+        title:{display:!!xLabel,text:xLabel,color:t.muted,font:{size:11}}},
+      y:{ticks:{color:t.muted,font:{size:10}},grid:{color:t.border+"30"},
+        title:{display:!!yLabel,text:yLabel,color:t.muted,font:{size:11}}}}}
+}
+
+/* ── Main trend / bar chart ── */
+function renderMainChart(){
+  const ctx=mainChartCanvas?.getContext("2d");if(!ctx)return;
+  registerCanvasBgPlugin();
+  if(mainChartInstance)mainChartInstance.destroy();
+  const t=chartTheme();const y=selectedYear?.value||years[years.length-1];
+  const fStates=getFilteredStates();
+  const palette=[t.accent,t.violet,t.emerald,t.amber,t.red,"#c084fc","#f472b6","#fb923c","#34d399","#60a5fa"];
+  const ys=computeYearScores(y);
+  const topStates=fStates.filter(s=>Number.isFinite(ys.score100[s])).sort((a,b)=>ys.score100[b]-ys.score100[a]).slice(0,10);
+  mainChartInstance=new Chart(ctx,{
+    type:"bar",
+    data:{labels:topStates.map(s=>s.length>18?`${s.slice(0,17)}…`:s),
+      datasets:[{label:`CSDI ${y}`,data:topStates.map(s=>ys.score100[s]),backgroundColor:topStates.map((_,i)=>palette[i%palette.length]+"cc"),borderColor:topStates.map((_,i)=>palette[i%palette.length]),borderWidth:1.5,borderRadius:8}]},
+    options:{...sharedChartOptions("CSDI Score (0–100)",""),indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{min:0,max:100,ticks:{color:t.muted,font:{size:10}},grid:{color:t.border+"44"}},y:{ticks:{color:t.text,font:{size:10}},grid:{display:false}}}},
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   UNIFIED CHART CONTROL SYSTEM
+   Every chart in Trends has: type toggle + National/States mode + state picker
+══════════════════════════════════════════════════════════════════ */
+
+const CHART_DEFS = {
+  barChart:         {title:'Score Rankings',    icon:'🏅', natTypes:['bar','line','pie'],             stateTypes:['bar','line','pie'],           defaultType:'bar'},
+  convergenceChart: {title:'Convergence',       icon:'📉', natTypes:['line','bar'],                   stateTypes:['line','area','bar'],           defaultType:'line'},
+  distChart:        {title:'Distribution',      icon:'📊', natTypes:['bar','pie'],                    stateTypes:['bar','pie','line'],            defaultType:'bar'},
+  radarChart:       {title:'Sector Radar',      icon:'🕸', natTypes:['radar','bar'],                  stateTypes:['radar','bar'],                defaultType:'radar'},
+  giniTrendCanvas:  {title:'Gini / Inequality', icon:'⚖️', natTypes:['line','area','bar'],             stateTypes:['line','area','bar'],           defaultType:'line'},
+  scatterChart:     {title:'Score vs GSDP',     icon:'🌐', natTypes:['scatter','bar'],                stateTypes:['scatter','bar','line'],        defaultType:'scatter'},
+};
+const TYPE_ICONS = {bar:'▋',line:'↗',pie:'◉',area:'▲',radar:'✦',scatter:'⋯'};
+const TREND_PALETTE = ["#5e81f4","#a78bfa","#34d399","#fbbf24","#f87171","#06b6d4","#ec4899","#f97316","#22c55e","#eab308","#818cf8","#2dd4bf","#fb923c","#4ade80","#facc15"];
+
+// Per-chart state: {type, mode, states[]}
+let _chartSettings = {};
+
+function initChartControls(){
+  Object.entries(CHART_DEFS).forEach(([id, def])=>{
+    _chartSettings[id] = {type:def.defaultType, mode:'national', states:[]};
+    rebuildChartCtrlBar(id);
+  });
+}
+
+function rebuildChartCtrlBar(id){
+  const bar = document.getElementById(`ctrl-${id}`); if(!bar) return;
+  const def = CHART_DEFS[id]; if(!def) return;
+  const cfg = _chartSettings[id];
+  const types = cfg.mode==='national' ? def.natTypes : def.stateTypes;
+
+  const typeBtns = types.map(tp=>`<button class="ctype-btn${cfg.type===tp?' active':''}" onclick="setChartType('${id}','${tp}')" title="${tp}">${TYPE_ICONS[tp]||tp}</button>`).join('');
+
+  const stateRow = cfg.mode==='states' ? `
+    <div class="ch-state-row" id="csr-${id}">
+      <div class="ch-state-wrap">
+        <span class="ch-state-icon">🔍</span>
+        <input class="ch-state-search" id="css-${id}" type="text" placeholder="Search state / UT…"
+          oninput="filterChartDD('${id}',this.value)" autocomplete="off"/>
+        <div class="std-dropdown" id="csd-${id}"></div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="addChartTop5('${id}')" title="Add top 5 for current year">+Top5</button>
+      <button class="btn btn-secondary btn-sm" onclick="clearChartStates('${id}')" title="Clear all">✕</button>
+      <div class="ch-chips" id="csChips-${id}"></div>
+    </div>` : '';
+
+  bar.innerHTML = `
+    <div class="ch-ctrl-top">
+      <span class="ch-ctrl-title">${def.icon} ${def.title}</span>
+      <div class="ch-ctrl-actions">
+        <div class="ctype-group">${typeBtns}</div>
+        <div class="cmode-group">
+          <button class="cmode-btn${cfg.mode==='national'?' active':''}" onclick="setChartMode('${id}','national')">National</button>
+          <button class="cmode-btn${cfg.mode==='states'?' active':''}" onclick="setChartMode('${id}','states')">States</button>
+        </div>
+      </div>
+    </div>${stateRow}`;
+
+  renderChartChips(id);
+}
+
+function setChartType(id, type){
+  if(!_chartSettings[id]) return;
+  _chartSettings[id].type = type;
+  rebuildChartCtrlBar(id);
+  dispatchChartRender(id);
+}
+function setChartMode(id, mode){
+  if(!_chartSettings[id]) return;
+  _chartSettings[id].mode = mode;
+  // reset to a valid type for the new mode
+  const def = CHART_DEFS[id];
+  const types = mode==='national' ? def.natTypes : def.stateTypes;
+  if(!types.includes(_chartSettings[id].type)) _chartSettings[id].type = types[0];
+  rebuildChartCtrlBar(id);
+  dispatchChartRender(id);
+}
+
+function filterChartDD(id, query){
+  const dd = document.getElementById(`csd-${id}`); if(!dd) return;
+  const q = query.trim().toLowerCase();
+  if(!q){ dd.style.display='none'; return; }
+  const y = selectedYear?.value;
+  const ys = computeYearScores(y);
+  const cfg = _chartSettings[id];
+  const matches = states.filter(s=>s.toLowerCase().includes(q)).sort((a,b)=>(ys.score100[b]??0)-(ys.score100[a]??0)).slice(0,14);
+  dd.innerHTML = !matches.length
+    ? `<div class="std-empty">No matches for "${query}"</div>`
+    : matches.map(s=>{
+        const sel=cfg.states.includes(s);
+        const score=ys.score100[s];
+        return `<div class="std-item${sel?' selected':''}" onclick="addChartState('${id}','${s.replace(/'/g,"\\'")}')">
+          <span>${sel?'✓ ':''}${s}</span>
+          <span class="std-score">${Number.isFinite(score)?score.toFixed(1):'—'}</span>
+        </div>`;
+      }).join('');
+  dd.style.display='block';
+}
+
+function addChartState(id, s){
+  const cfg=_chartSettings[id]; if(!cfg||cfg.states.includes(s)) return;
+  cfg.states.push(s);
+  const inp=document.getElementById(`css-${id}`); if(inp) inp.value='';
+  const dd=document.getElementById(`csd-${id}`); if(dd) dd.style.display='none';
+  renderChartChips(id);
+  dispatchChartRender(id);
+}
+function removeChartState(id, s){
+  const cfg=_chartSettings[id]; if(!cfg) return;
+  cfg.states=cfg.states.filter(x=>x!==s);
+  renderChartChips(id);
+  dispatchChartRender(id);
+}
+function clearChartStates(id){
+  const cfg=_chartSettings[id]; if(!cfg) return;
+  cfg.states=[];
+  renderChartChips(id);
+  dispatchChartRender(id);
+}
+function addChartTop5(id){
+  const cfg=_chartSettings[id]; if(!cfg) return;
+  const y=selectedYear?.value; const ys=computeYearScores(y);
+  getFilteredStates().filter(s=>Number.isFinite(ys.score100[s])).sort((a,b)=>ys.score100[b]-ys.score100[a]).slice(0,5)
+    .forEach(s=>{ if(!cfg.states.includes(s)) cfg.states.push(s); });
+  renderChartChips(id);
+  dispatchChartRender(id);
+}
+function renderChartChips(id){
+  const container=document.getElementById(`csChips-${id}`); if(!container) return;
+  const cfg=_chartSettings[id]; if(!cfg) return;
+  container.innerHTML=cfg.states.map((s,i)=>{
+    const color=TREND_PALETTE[i%TREND_PALETTE.length];
+    const safe=s.replace(/'/g,"\\'");
+    return `<span class="trend-chip"><span class="chip-dot" style="background:${color};"></span>${s.length>16?s.slice(0,15)+'…':s}<button onclick="removeChartState('${id}','${safe}')">✕</button></span>`;
+  }).join('');
+}
+function dispatchChartRender(id){
+  switch(id){
+    case 'barChart':         renderMainChart(); break;
+    case 'convergenceChart': renderConvergenceAnalysis(); break;
+    case 'distChart':        renderDistributionChart(); break;
+    case 'radarChart':       renderSectorRadarChart(); break;
+    case 'giniTrendCanvas':  renderGiniChart(); break;
+    case 'scatterChart':     renderGrowthScatterChart(); break;
+  }
+}
+// Close all chart dropdowns on outside click
+document.addEventListener('click', e=>{
+  Object.keys(CHART_DEFS).forEach(id=>{
+    const dd=document.getElementById(`csd-${id}`);
+    const inp=document.getElementById(`css-${id}`);
+    if(dd&&!dd.contains(e.target)&&e.target!==inp) dd.style.display='none';
+  });
+});
+
+/* ── Shared state line/bar/area helper ── */
+function makeStateTrendDatasets(selStates, chartType){
+  return selStates.map((s,i)=>{
+    const color=TREND_PALETTE[i%TREND_PALETTE.length];
+    const isArea=chartType==='area';
+    return {label:s, data:years.map(y=>computeYearScores(y).score100[s]??null),
+      borderColor:color, backgroundColor:color+(isArea?'33':'11'),
+      borderWidth:2.5, pointRadius:4, pointHoverRadius:7, pointBackgroundColor:color,
+      tension:0.4, fill:isArea};
+  });
+}
+function makeStateBarDatasets(selStates){
+  const y=selectedYear?.value;
+  const ys=computeYearScores(y);
+  return selStates.map((s,i)=>{
+    const color=TREND_PALETTE[i%TREND_PALETTE.length];
+    return {label:s, data:years.map(yy=>computeYearScores(yy).score100[s]??0),
+      backgroundColor:color+'cc', borderColor:color, borderWidth:1.5, borderRadius:5};
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CHART RENDER FUNCTIONS (all mode + type aware)
+══════════════════════════════════════════════════════════════════ */
+
+function renderMainChart(){
+  const ctx=mainChartCanvas?.getContext("2d"); if(!ctx) return;
+  registerCanvasBgPlugin();
+  if(mainChartInstance) mainChartInstance.destroy();
+  const t=chartTheme();
+  const cfg=_chartSettings.barChart||{type:'bar',mode:'national',states:[]};
+  const y=selectedYear?.value||years[years.length-1];
+  const ys=computeYearScores(y);
+  const fStates=getFilteredStates();
+  const P=TREND_PALETTE;
+
+  // ── States mode ──
+  if(cfg.mode==='states' && cfg.states.length){
+    const sel=cfg.states;
+    if(cfg.type==='pie'){
+      mainChartInstance=new Chart(ctx,{type:'pie',
+        data:{labels:sel, datasets:[{data:sel.map(s=>+(ys.score100[s]??0).toFixed(1)),
+          backgroundColor:sel.map((_,i)=>P[i%P.length]),borderWidth:1}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:t.text,font:{size:10},boxWidth:10,padding:6}}}}});
+    } else if(cfg.type==='line'){
+      mainChartInstance=new Chart(ctx,{type:'line',
+        data:{labels:years,datasets:makeStateTrendDatasets(sel,'line')},
+        options:{...sharedChartOptions('Year','CSDI Score'),interaction:{mode:'index',intersect:false},
+          plugins:{legend:{labels:{color:t.text,font:{size:10},boxWidth:10}}}}});
+    } else {
+      mainChartInstance=new Chart(ctx,{type:'bar',
+        data:{labels:sel.map(s=>s.length>18?s.slice(0,17)+'…':s),
+          datasets:[{label:`CSDI ${y}`,data:sel.map(s=>+(ys.score100[s]??0).toFixed(1)),
+            backgroundColor:sel.map((_,i)=>P[i%P.length]+'cc'),borderColor:sel.map((_,i)=>P[i%P.length]),borderWidth:1.5,borderRadius:8}]},
+        options:{...sharedChartOptions('Score (0–100)',''),indexAxis:'y',plugins:{legend:{display:false}},
+          scales:{x:{min:0,max:100,ticks:{color:t.muted}},y:{ticks:{color:t.text,font:{size:10}},grid:{display:false}}}}});
+    }
+    return;
+  }
+
+  // ── National mode ──
+  const top=fStates.filter(s=>Number.isFinite(ys.score100[s])).sort((a,b)=>ys.score100[b]-ys.score100[a]).slice(0,10);
+  if(cfg.type==='pie'){
+    mainChartInstance=new Chart(ctx,{type:'pie',
+      data:{labels:top.map(s=>s.length>15?s.slice(0,14)+'…':s),
+        datasets:[{data:top.map(s=>+(ys.score100[s]).toFixed(1)),backgroundColor:top.map((_,i)=>P[i%P.length]),borderWidth:1}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:t.text,font:{size:9},boxWidth:10,padding:5}}}}});
+  } else if(cfg.type==='line'){
+    mainChartInstance=new Chart(ctx,{type:'line',
+      data:{labels:years,datasets:top.map((s,i)=>({label:s,
+        data:years.map(y2=>computeYearScores(y2).score100[s]??null),
+        borderColor:P[i%P.length],backgroundColor:P[i%P.length]+'11',borderWidth:2,pointRadius:3,tension:0.4,fill:false}))},
+      options:{...sharedChartOptions('Year','CSDI Score'),plugins:{legend:{display:false}}}});
+  } else {
+    mainChartInstance=new Chart(ctx,{type:'bar',
+      data:{labels:top.map(s=>s.length>18?s.slice(0,17)+'…':s),
+        datasets:[{label:`CSDI ${y}`,data:top.map(s=>+(ys.score100[s]).toFixed(1)),
+          backgroundColor:top.map((_,i)=>P[i%P.length]+'cc'),borderColor:top.map((_,i)=>P[i%P.length]),borderWidth:1.5,borderRadius:8}]},
+      options:{...sharedChartOptions('Score (0–100)',''),indexAxis:'y',plugins:{legend:{display:false}},
+        scales:{x:{min:0,max:100,ticks:{color:t.muted,font:{size:10}}},y:{ticks:{color:t.text,font:{size:10}},grid:{display:false}}}}});
+  }
+}
+
+function renderDistributionChart(){
+  const ctx=document.getElementById("distChart")?.getContext("2d"); if(!ctx) return;
+  registerCanvasBgPlugin(); if(_distChartInst)_distChartInst.destroy();
+  const y=selectedYear?.value; const ys=computeYearScores(y); const t=chartTheme();
+  const cfg=_chartSettings.distChart||{type:'bar',mode:'national',states:[]};
+
+  // ── States mode ──
+  if(cfg.mode==='states'&&cfg.states.length){
+    const sel=cfg.states;
+    if(cfg.type==='pie'){
+      _distChartInst=new Chart(ctx,{type:'pie',
+        data:{labels:sel,datasets:[{data:sel.map(s=>+(ys.score100[s]??0).toFixed(1)),
+          backgroundColor:sel.map((_,i)=>TREND_PALETTE[i%TREND_PALETTE.length]),borderWidth:1}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:t.text,font:{size:9},boxWidth:10}}}}});
+    } else if(cfg.type==='line'){
+      _distChartInst=new Chart(ctx,{type:'line',
+        data:{labels:years,datasets:makeStateTrendDatasets(sel,'line')},
+        options:{...sharedChartOptions('Year','CSDI Score'),interaction:{mode:'index',intersect:false},
+          plugins:{legend:{labels:{color:t.text,font:{size:10},boxWidth:10}}}}});
+    } else {
+      _distChartInst=new Chart(ctx,{type:'bar',
+        data:{labels:sel.map(s=>s.length>14?s.slice(0,13)+'…':s),
+          datasets:[{label:`CSDI ${y}`,data:sel.map(s=>+(ys.score100[s]??0).toFixed(1)),
+            backgroundColor:sel.map((_,i)=>TREND_PALETTE[i%TREND_PALETTE.length]+'cc'),
+            borderColor:sel.map((_,i)=>TREND_PALETTE[i%TREND_PALETTE.length]),borderWidth:1.5,borderRadius:8}]},
+        options:{...sharedChartOptions('Score',''),indexAxis:'y',plugins:{legend:{display:false}},
+          scales:{x:{min:0,max:100,ticks:{color:t.muted}},y:{ticks:{color:t.text,font:{size:10}},grid:{display:false}}}}});
+    }
+    return;
+  }
+
+  // ── National mode ──
+  const scores=getFilteredStates().map(s=>ys.score100[s]).filter(v=>Number.isFinite(v));
+  if(!scores.length) return;
+  if(cfg.type==='pie'){
+    const cuts=ys.cuts;
+    const h=scores.filter(v=>v>=cuts.highCut).length,m=scores.filter(v=>v>cuts.lowCut&&v<cuts.highCut).length,l=scores.filter(v=>v<=cuts.lowCut).length;
+    _distChartInst=new Chart(ctx,{type:'pie',data:{labels:['High','Medium','Low'],datasets:[{data:[h,m,l],
+      backgroundColor:[t.emerald+'cc',t.amber+'cc',t.red+'cc'],borderWidth:1}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:t.text}}}}});
+  } else {
+    const bins=d3.bin().domain([0,100]).thresholds(8)(scores);
+    _distChartInst=new Chart(ctx,{type:'bar',
+      data:{labels:bins.map(b=>`${Math.round(b.x0)}-${Math.round(b.x1)}`),
+        datasets:[{label:'States',data:bins.map(b=>b.length),backgroundColor:withAlpha(t.emerald,0.45),borderColor:t.emerald,borderWidth:1.5,borderRadius:8}]},
+      options:{...sharedChartOptions('Score band','States'),plugins:{legend:{display:false}}}});
+  }
+}
+
+function renderSectorRadarChart(){
+  const ctx=document.getElementById("radarChart")?.getContext("2d"); if(!ctx) return;
+  registerCanvasBgPlugin(); if(radarChart) radarChart.destroy();
+  const y=selectedYear?.value; const t=chartTheme();
+  const sectors=["social","economic","infrastructure"];
+  const ys=computeYearScores(y);
+  const cfg=_chartSettings.radarChart||{type:'radar',mode:'national',states:[]};
+  const national=sectors.map(sec=>{const v=getFilteredStates().map(st=>sectorScoreForState(st,y,sec)).filter(v=>Number.isFinite(v));return v.length?mean(v):0});
+
+  // ── States mode ──
+  if(cfg.mode==='states'&&cfg.states.length){
+    const sel=cfg.states;
+    if(cfg.type==='bar'){
+      const datasets=[
+        {label:'Nat. Avg',data:national,backgroundColor:t.violet+'55',borderColor:t.violet,borderWidth:1.5,borderRadius:4},
+        ...sel.map((s,i)=>{const c=TREND_PALETTE[i%TREND_PALETTE.length];return{label:s,data:sectors.map(sec=>sectorScoreForState(s,y,sec)),backgroundColor:c+'55',borderColor:c,borderWidth:1.5,borderRadius:4}})
+      ];
+      radarChart=new Chart(ctx,{type:'bar',data:{labels:sectors.map(cap),datasets},
+        options:{...sharedChartOptions('Sector','Score'),plugins:{legend:{labels:{color:t.text,font:{size:10},boxWidth:10}}},scales:{y:{min:0,max:100,ticks:{color:t.muted}}}}});
+    } else {
+      const datasets=[
+        {label:'National Avg',data:national,borderColor:t.violet,backgroundColor:withAlpha(t.violet,0.15),pointBackgroundColor:t.violet,pointRadius:3},
+        ...sel.map((s,i)=>{const c=TREND_PALETTE[i%TREND_PALETTE.length];return{label:s,data:sectors.map(sec=>sectorScoreForState(s,y,sec)),borderColor:c,backgroundColor:c+'22',pointBackgroundColor:c,pointRadius:4}})
+      ];
+      radarChart=new Chart(ctx,{type:'radar',data:{labels:sectors.map(cap),datasets},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:t.text,font:{size:9},boxWidth:10}}},
+          scales:{r:{min:0,max:100,ticks:{color:t.muted,backdropColor:'transparent'},grid:{color:t.border+'44'},pointLabels:{color:t.text,font:{size:10}}}}}});
+    }
+    return;
+  }
+
+  // ── National mode ──
+  const ranked=getFilteredStates().filter(s=>Number.isFinite(ys.score100[s])).sort((a,b)=>ys.score100[b]-ys.score100[a]);
+  const focusState=_drillState||ranked[0]||states[0];
+  const focus=sectors.map(sec=>sectorScoreForState(focusState,y,sec));
+  if(cfg.type==='bar'){
+    radarChart=new Chart(ctx,{type:'bar',data:{labels:sectors.map(cap),datasets:[
+      {label:'National Avg',data:national,backgroundColor:t.violet+'cc',borderColor:t.violet,borderWidth:1.5,borderRadius:4},
+      {label:focusState,data:focus,backgroundColor:t.amber+'cc',borderColor:t.amber,borderWidth:1.5,borderRadius:4}]},
+      options:{...sharedChartOptions('Sector','Score'),plugins:{legend:{labels:{color:t.text}}},scales:{y:{min:0,max:100}}}});
+  } else {
+    radarChart=new Chart(ctx,{type:'radar',data:{labels:sectors.map(cap),datasets:[
+      {label:'National Average',data:national,borderColor:t.violet,backgroundColor:withAlpha(t.violet,0.18),pointBackgroundColor:t.violet,pointRadius:3},
+      {label:focusState,data:focus,borderColor:t.amber,backgroundColor:withAlpha(t.amber,0.2),pointBackgroundColor:t.amber,pointRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:t.text,font:{size:10}}}},
+        scales:{r:{min:0,max:100,ticks:{color:t.muted,backdropColor:'transparent'},grid:{color:t.border+'44'},pointLabels:{color:t.text,font:{size:10}}}}}});
+  }
+}
+
+function renderGrowthScatterChart(){
+  const ctx=document.getElementById("scatterChart")?.getContext("2d"); if(!ctx) return;
+  registerCanvasBgPlugin(); if(scatterChart) scatterChart.destroy();
+  const y=selectedYear?.value; const ys=computeYearScores(y); const t=chartTheme();
+  const cfg=_chartSettings.scatterChart||{type:'scatter',mode:'national',states:[]};
+
+  // ── States mode ──
+  if(cfg.mode==='states'&&cfg.states.length){
+    const sel=cfg.states;
+    if(cfg.type==='bar'){
+      scatterChart=new Chart(ctx,{type:'bar',
+        data:{labels:sel.map(s=>s.length>14?s.slice(0,13)+'…':s),
+          datasets:[{label:'GSDP Growth %',data:sel.map(s=>+(safeGet(s,y)?.raw?.gsdp_growth??0).toFixed(2)),
+            backgroundColor:sel.map((_,i)=>TREND_PALETTE[i%TREND_PALETTE.length]+'cc'),
+            borderColor:sel.map((_,i)=>TREND_PALETTE[i%TREND_PALETTE.length]),borderWidth:1.5,borderRadius:8}]},
+        options:{...sharedChartOptions('GSDP Growth (%)',''),indexAxis:'y',plugins:{legend:{display:false}},
+          scales:{x:{ticks:{color:t.muted}},y:{ticks:{color:t.text,font:{size:10}},grid:{display:false}}}}});
+    } else if(cfg.type==='line'){
+      const datasets=sel.map((s,i)=>{const c=TREND_PALETTE[i%TREND_PALETTE.length];
+        return{label:s,data:years.map(yy=>safeGet(s,yy)?.raw?.gsdp_growth??null),
+          borderColor:c,backgroundColor:c+'22',borderWidth:2.5,pointRadius:4,tension:0.4,fill:false}});
+      scatterChart=new Chart(ctx,{type:'line',data:{labels:years,datasets},
+        options:{...sharedChartOptions('Year','GSDP Growth (%)'),interaction:{mode:'index',intersect:false},
+          plugins:{legend:{labels:{color:t.text,font:{size:10},boxWidth:10}}}}});
+    } else {
+      // scatter: all states, highlight selected
+      const allPts=getFilteredStates().map(state=>{const g=safeGet(state,y)?.raw?.gsdp_growth;const sc=ys.score100[state];return(Number.isFinite(g)&&Number.isFinite(sc))?{x:g,y:sc,label:state,sel:sel.includes(state)}:null}).filter(Boolean);
+      scatterChart=new Chart(ctx,{type:'scatter',
+        data:{datasets:[{label:'States',data:allPts.map(p=>({x:p.x,y:p.y})),
+          backgroundColor:allPts.map(p=>p.sel?TREND_PALETTE[sel.indexOf(p.label)%TREND_PALETTE.length]+'ee':t.muted+'33'),
+          borderColor:allPts.map(p=>p.sel?TREND_PALETTE[sel.indexOf(p.label)%TREND_PALETTE.length]:t.muted+'55'),
+          pointRadius:allPts.map(p=>p.sel?8:3)}]},
+        options:{...sharedChartOptions('GSDP Growth','CSDI Score'),plugins:{legend:{display:false},
+          tooltip:{callbacks:{label:c=>`${allPts[c.dataIndex].label}: ${c.parsed.x?.toFixed(1)} gr, ${c.parsed.y?.toFixed(1)} score`}}},
+          scales:{x:{ticks:{color:t.muted},grid:{color:t.border+'44'}},y:{min:0,max:100,ticks:{color:t.muted},grid:{color:t.border+'44'}}}}});
+    }
+    return;
+  }
+
+  // ── National mode ──
+  const points=getFilteredStates().map(state=>{const g=safeGet(state,y)?.raw?.gsdp_growth;const sc=ys.score100[state];return(Number.isFinite(g)&&Number.isFinite(sc))?{x:g,y:sc,label:state}:null}).filter(Boolean);
+  if(cfg.type==='bar'){
+    const sorted=[...points].sort((a,b)=>b.x-a.x).slice(0,15);
+    scatterChart=new Chart(ctx,{type:'bar',
+      data:{labels:sorted.map(p=>p.label.length>14?p.label.slice(0,13)+'…':p.label),
+        datasets:[{label:'GSDP Growth',data:sorted.map(p=>p.x),
+          backgroundColor:sorted.map((_,i)=>TREND_PALETTE[i%TREND_PALETTE.length]+'cc'),
+          borderColor:sorted.map((_,i)=>TREND_PALETTE[i%TREND_PALETTE.length]),borderWidth:1.5,borderRadius:6}]},
+      options:{...sharedChartOptions('GSDP Growth (%)',''),indexAxis:'y',plugins:{legend:{display:false}}}});
+  } else {
+    scatterChart=new Chart(ctx,{type:'scatter',
+      data:{datasets:[{label:'States',data:points.map(p=>({x:p.x,y:p.y})),
+        backgroundColor:points.map(p=>withAlpha(clusterLabel(ys.score100[p.label],ys.cuts)==='High'?t.emerald:clusterLabel(ys.score100[p.label],ys.cuts)==='Low'?t.red:t.amber,0.8)),
+        borderColor:points.map(p=>clusterLabel(ys.score100[p.label],ys.cuts)==='High'?t.emerald:clusterLabel(ys.score100[p.label],ys.cuts)==='Low'?t.red:t.amber),
+        pointRadius:5,pointHoverRadius:7}]},
+      options:{...sharedChartOptions('GSDP Growth','CSDI Score'),plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:c=>`${points[c.dataIndex].label}: ${c.parsed.x?.toFixed(1)} growth, ${c.parsed.y?.toFixed(1)} score`}}},
+        scales:{x:{ticks:{color:t.muted},grid:{color:t.border+'44'}},y:{min:0,max:100,ticks:{color:t.muted},grid:{color:t.border+'44'}}}}});
+  }
+}
+
+function renderConvergenceAnalysis(){
+  const ctx=document.getElementById("convergenceChart")?.getContext("2d"); if(!ctx) return;
+  registerCanvasBgPlugin(); if(_convergenceChartInst) _convergenceChartInst.destroy();
+  const t=chartTheme();
+  const cfg=_chartSettings.convergenceChart||{type:'line',mode:'national',states:[]};
+
+  // ── States mode ──
+  if(cfg.mode==='states'&&cfg.states.length){
+    const sel=cfg.states;
+    if(cfg.type==='bar'){
+      _convergenceChartInst=new Chart(ctx,{type:'bar',
+        data:{labels:years,datasets:makeStateBarDatasets(sel)},
+        options:{...sharedChartOptions('Year','CSDI Score'),plugins:{legend:{labels:{color:t.text,font:{size:10},boxWidth:10}}}}});
+    } else {
+      _convergenceChartInst=new Chart(ctx,{type:'line',
+        data:{labels:years,datasets:makeStateTrendDatasets(sel,cfg.type)},
+        options:{...sharedChartOptions('Year','CSDI Score'),interaction:{mode:'index',intersect:false},
+          plugins:{legend:{labels:{color:t.text,font:{size:10},boxWidth:10}}}}});
+    }
+    const el=document.getElementById("convergenceSummary");
+    if(el) el.textContent=`Showing ${sel.length} state trend${sel.length!==1?'s':''}`;
+    return;
+  }
+
+  // ── National mode ──
+  const metrics={};years.forEach(y=>{const ys=computeYearScores(y);const v=Object.values(ys.score100).filter(v=>Number.isFinite(v));metrics[y]={sigma:std(v),gini:computeGini(v)}});
+  const sigmas=years.map(y=>metrics[y]?.sigma??null);
+  const ginis=years.map(y=>metrics[y]?.gini??null);
+  if(cfg.type==='bar'){
+    _convergenceChartInst=new Chart(ctx,{type:'bar',
+      data:{labels:years,datasets:[
+        {label:'Sigma (Std Dev)',data:sigmas,backgroundColor:t.accent+'cc',borderColor:t.accent,borderWidth:1.5,borderRadius:4},
+        {label:'Gini × 30',data:ginis.map(g=>g!=null?+(g*30).toFixed(3):null),backgroundColor:t.violet+'cc',borderColor:t.violet,borderWidth:1.5,borderRadius:4}]},
+      options:{...sharedChartOptions('Year','Value'),plugins:{legend:{labels:{color:t.text}}}}});
+  } else {
+    _convergenceChartInst=new Chart(ctx,{type:'line',
+      data:{labels:years,datasets:[
+        {label:'Sigma (Std Dev)',data:sigmas,borderColor:t.accent,backgroundColor:t.accent+'22',tension:0.4,yAxisID:'y',fill:cfg.type==='area',borderWidth:2,pointRadius:4},
+        {label:'Gini Coefficient',data:ginis,borderColor:t.violet,backgroundColor:t.violet+'22',tension:0.4,yAxisID:'y1',fill:false,borderWidth:2,pointRadius:4,borderDash:[4,2]}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:t.text}}},
+        scales:{x:{ticks:{color:t.muted},grid:{color:t.border+'44'}},
+          y:{ticks:{color:t.muted},grid:{color:t.border+'44'},title:{display:true,text:'Std Dev',color:t.muted}},
+          y1:{ticks:{color:t.muted},grid:{display:false},title:{display:true,text:'Gini',color:t.muted},position:'right'}}}});
+  }
+  const el=document.getElementById("convergenceSummary");
+  if(el){const f=metrics[years[0]],l=metrics[years[years.length-1]];if(f?.sigma&&l?.sigma){const dir=l.sigma<f.sigma?'σ-convergence':'σ-divergence';el.textContent=`${dir} | σ ${f.sigma.toFixed(2)}→${l.sigma.toFixed(2)} | Gini ${f.gini?.toFixed(3)||'—'}→${l.gini?.toFixed(3)||'—'}`;}}
+}
+
+function renderGiniChart(){
+  const ctx=document.getElementById("giniTrendCanvas")?.getContext("2d"); if(!ctx) return;
+  registerCanvasBgPlugin(); if(_giniChartInst) _giniChartInst.destroy();
+  const t=chartTheme();
+  const cfg=_chartSettings.giniTrendCanvas||{type:'line',mode:'national',states:[]};
+
+  // ── States mode ──
+  if(cfg.mode==='states'&&cfg.states.length){
+    const sel=cfg.states;
+    if(cfg.type==='bar'){
+      _giniChartInst=new Chart(ctx,{type:'bar',data:{labels:years,datasets:makeStateBarDatasets(sel)},
+        options:{...sharedChartOptions('Year','CSDI Score'),plugins:{legend:{labels:{color:t.text,font:{size:10},boxWidth:10}}}}});
+    } else {
+      _giniChartInst=new Chart(ctx,{type:'line',data:{labels:years,datasets:makeStateTrendDatasets(sel,cfg.type)},
+        options:{...sharedChartOptions('Year','CSDI Score'),interaction:{mode:'index',intersect:false},
+          plugins:{legend:{labels:{color:t.text,font:{size:10},boxWidth:10}}}}});
+    }
+    return;
+  }
+
+  // ── National mode ──
+  const ginis=years.map(y=>{const ys=computeYearScores(y);const v=getFilteredStates().map(s=>ys.score100[s]).filter(v=>Number.isFinite(v));return v.length?computeGini(v):null});
+  if(cfg.type==='bar'){
+    _giniChartInst=new Chart(ctx,{type:'bar',data:{labels:years,datasets:[{label:'Gini',data:ginis,
+      backgroundColor:t.violet+'cc',borderColor:t.violet,borderWidth:1.5,borderRadius:6}]},
+      options:{...sharedChartOptions('Year','Gini'),plugins:{legend:{display:false}},scales:{y:{min:0,max:1,ticks:{color:t.muted}}}}});
+  } else {
+    const isArea=cfg.type==='area';
+    _giniChartInst=new Chart(ctx,{type:'line',data:{labels:years,datasets:[{label:'Gini Coefficient',data:ginis,
+      borderColor:t.violet,backgroundColor:t.violet+(isArea?'33':'22'),fill:isArea,tension:0.4,borderWidth:2,pointRadius:5,pointBackgroundColor:t.violet}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:t.muted},grid:{color:t.border+'44'}},y:{min:0,max:1,ticks:{color:t.muted},grid:{color:t.border+'44'},title:{display:true,text:'Gini',color:t.muted}}}}});
+  }
+}
+
+function renderDistributionChart(){
+  const ctx=document.getElementById("distChart")?.getContext("2d");if(!ctx)return;
+  registerCanvasBgPlugin();if(_distChartInst)_distChartInst.destroy();
+  const y=selectedYear?.value;const ys=computeYearScores(y);const t=chartTheme();
+  const scores=getFilteredStates().map(s=>ys.score100[s]).filter(v=>Number.isFinite(v));
+  if(!scores.length)return;
+  const bins=d3.bin().domain([0,100]).thresholds(8)(scores);
+  _distChartInst=new Chart(ctx,{type:"bar",
+    data:{labels:bins.map(bin=>`${Math.round(bin.x0)}-${Math.round(bin.x1)}`),
+      datasets:[{label:"States",data:bins.map(bin=>bin.length),backgroundColor:withAlpha(t.emerald,0.45),borderColor:t.emerald,borderWidth:1.5,borderRadius:8}]},
+    options:{...sharedChartOptions("Score band","States"),plugins:{legend:{display:false}}}});
+}
+
+function renderSectorRadarChart(){
+  const ctx=document.getElementById("radarChart")?.getContext("2d");if(!ctx)return;
+  registerCanvasBgPlugin();if(radarChart)radarChart.destroy();
+  const y=selectedYear?.value;const t=chartTheme();const sectors=["social","economic","infrastructure"];
+  const ys=computeYearScores(y);
+  const ranked=getFilteredStates().filter(s=>Number.isFinite(ys.score100[s])).sort((a,b)=>ys.score100[b]-ys.score100[a]);
+  const focusState=_drillState||ranked[0]||states[0];
+  const national=sectors.map(sector=>{const vals=getFilteredStates().map(state=>sectorScoreForState(state,y,sector)).filter(v=>Number.isFinite(v));return vals.length?mean(vals):0});
+  const focus=sectors.map(sector=>sectorScoreForState(focusState,y,sector));
+  radarChart=new Chart(ctx,{type:"radar",data:{labels:sectors.map(cap),datasets:[
+    {label:"National Average",data:national,borderColor:t.violet,backgroundColor:withAlpha(t.violet,0.18),pointBackgroundColor:t.violet,pointRadius:3},
+    {label:focusState,data:focus,borderColor:t.amber,backgroundColor:withAlpha(t.amber,0.2),pointBackgroundColor:t.amber,pointRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:t.text,font:{size:10}}}},scales:{r:{min:0,max:100,ticks:{color:t.muted,backdropColor:"transparent"},grid:{color:t.border+"44"},pointLabels:{color:t.text,font:{size:10}}}}}});
+}
+
+function renderGrowthScatterChart(){
+  const ctx=document.getElementById("scatterChart")?.getContext("2d");if(!ctx)return;
+  registerCanvasBgPlugin();if(scatterChart)scatterChart.destroy();
+  const y=selectedYear?.value;const ys=computeYearScores(y);const t=chartTheme();
+  const points=getFilteredStates().map(state=>{const growth=safeGet(state,y)?.raw?.gsdp_growth;const score=ys.score100[state];return Number.isFinite(growth)&&Number.isFinite(score)?{x:growth,y:score,label:state}:null}).filter(Boolean);
+  scatterChart=new Chart(ctx,{type:"scatter",
+    data:{datasets:[{label:"States",data:points.map(p=>({x:p.x,y:p.y})),backgroundColor:points.map(p=>withAlpha(clusterLabel(ys.score100[p.label],ys.cuts)==="High"?t.emerald:clusterLabel(ys.score100[p.label],ys.cuts)==="Low"?t.red:t.amber,0.8)),borderColor:points.map(p=>clusterLabel(ys.score100[p.label],ys.cuts)==="High"?t.emerald:clusterLabel(ys.score100[p.label],ys.cuts)==="Low"?t.red:t.amber),pointRadius:5,pointHoverRadius:7}]},
+    options:{...sharedChartOptions("GSDP Growth","CSDI Score"),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${points[c.dataIndex].label}: ${c.parsed.x?.toFixed(1)} growth, ${c.parsed.y?.toFixed(1)} score`}}},scales:{x:{ticks:{color:t.muted},grid:{color:t.border+"44"}},y:{min:0,max:100,ticks:{color:t.muted},grid:{color:t.border+"44"}}}}});
+}
+
+function renderConvergenceAnalysis(){
+  const ctx=document.getElementById("convergenceChart")?.getContext("2d");if(!ctx)return;
+  registerCanvasBgPlugin();if(_convergenceChartInst)_convergenceChartInst.destroy();
+  const t=chartTheme();
+  const metrics={};years.forEach(y=>{const ys=computeYearScores(y);const vals=Object.values(ys.score100).filter(v=>Number.isFinite(v));metrics[y]={sigma:std(vals),gini:computeGini(vals)}});
+  const sigmas=years.map(y=>metrics[y]?.sigma??null);const ginis=years.map(y=>metrics[y]?.gini??null);
+  _convergenceChartInst=new Chart(ctx,{type:"line",
+    data:{labels:years,datasets:[{label:"Sigma (Std Dev)",data:sigmas,borderColor:t.accent,backgroundColor:t.accent+"22",tension:0.4,yAxisID:"y",fill:true,borderWidth:2,pointRadius:4},{label:"Gini Coefficient",data:ginis,borderColor:t.violet,backgroundColor:t.violet+"22",tension:0.4,yAxisID:"y1",fill:false,borderWidth:2,pointRadius:4,borderDash:[4,2]}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:t.text}}},scales:{x:{ticks:{color:t.muted},grid:{color:t.border+"44"}},y:{ticks:{color:t.muted},grid:{color:t.border+"44"},title:{display:true,text:"Std Dev",color:t.muted}},y1:{ticks:{color:t.muted},grid:{display:false},title:{display:true,text:"Gini",color:t.muted},position:"right"}}}});
+  const el=document.getElementById("convergenceSummary");
+  if(el){const first=metrics[years[0]],last=metrics[years[years.length-1]];if(first?.sigma&&last?.sigma){const dir=last.sigma<first.sigma?"σ-convergence detected":"σ-divergence detected";el.textContent=`${dir} | Std Dev ${first.sigma.toFixed(2)} → ${last.sigma.toFixed(2)} | Gini ${first.gini?.toFixed(3)||"—"} → ${last.gini?.toFixed(3)||"—"}`;}}
+}
+
+function renderGiniChart(){
+  const ctx=document.getElementById("giniTrendCanvas")?.getContext("2d");if(!ctx)return;
+  registerCanvasBgPlugin();if(_giniChartInst)_giniChartInst.destroy();
+  const t=chartTheme();
+  const ginis=years.map(y=>{const ys=computeYearScores(y);const vals=getFilteredStates().map(s=>ys.score100[s]).filter(v=>Number.isFinite(v));return vals.length?computeGini(vals):null});
+  _giniChartInst=new Chart(ctx,{type:"line",data:{labels:years,datasets:[{label:"Gini Coefficient",data:ginis,borderColor:t.violet,backgroundColor:t.violet+"33",fill:true,tension:0.4,borderWidth:2,pointRadius:5,pointBackgroundColor:t.violet}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:t.muted},grid:{color:t.border+"44"}},y:{min:0,max:1,ticks:{color:t.muted},grid:{color:t.border+"44"},title:{display:true,text:"Gini",color:t.muted}}}}});
+}
+
+function renderDecomposition(){
+  const ctx=document.getElementById("decompositionCanvas")?.getContext("2d");if(!ctx)return;
+  registerCanvasBgPlugin();if(_decompChartInst)_decompChartInst.destroy();
+  const y=selectedYear?.value;const t=chartTheme();const w=currentWeights(y);const wArr=INDICATORS.map(k=>w[k]);
+  const palette=["#38bdf8","#818cf8","#34d399","#fb923c","#f87171","#c084fc","#f472b6","#4ade80","#facc15","#60a5fa","#a78bfa","#2dd4bf","#e879f9"];
+  _decompChartInst=new Chart(ctx,{type:"doughnut",data:{labels:INDICATOR_META.map(m=>m.label),datasets:[{data:wArr.map(v=>+(v*100).toFixed(2)),backgroundColor:palette,borderWidth:1,borderColor:t.bg}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"right",labels:{color:t.text,font:{size:10},boxWidth:10}},tooltip:{callbacks:{label:c=>`${c.label}: ${c.parsed.toFixed(1)}%`}}}}});
+}
+
+/* ── KPI update ── */
+function animateCounter(el,target,decimals){
+  if(!el||!Number.isFinite(target))return;
+  const start=parseFloat(el.textContent)||0;const dur=600;const t0=performance.now();
+  requestAnimationFrame(function step(t){
+    const progress=Math.min((t-t0)/dur,1);const eased=1-(1-progress)**3;
+    el.textContent=(start+(target-start)*eased).toFixed(decimals);
+    if(progress<1)requestAnimationFrame(step);else el.textContent=target.toFixed(decimals);
+  });
+}
+function updateKPIs(){
+  const y=selectedYear?.value;if(!y)return;
+  const ys=computeYearScores(y);
+  const fStates=getFilteredStates().filter(s=>Number.isFinite(ys.score100[s]));
+  const scores=fStates.map(s=>ys.score100[s]);
+  const avg=scores.length?mean(scores):0;
+  const top=scores.length?d3.max(scores):0;
+  const topState=fStates.find(s=>ys.score100[s]===top)||"—";
+  const gini=computeGini(scores);
+  const outlierCount=Object.values(ys.outliers).filter(Boolean).length;
+  animateCounter(kpiAvgScore,avg,1);
+  animateCounter(kpiTopScore,top,1);
+  animateCounter(kpiGini,gini,3);
+  animateCounter(kpiOutliers,outlierCount,0);
+  if(kpiTopState)kpiTopState.textContent=topState;
+}
+
+/* ── Heatmap 1: composite ── */
+function buildHeatmap1(){
+  const container=document.getElementById("heatmap1Container");if(!container)return;
+  const fStates=getFilteredStates().slice().sort((a,b)=>{const y=years[years.length-1];const ys=computeYearScores(y);return(ys.score100[b]??0)-(ys.score100[a]??0)});
+  const cellW=Math.max(28,Math.floor((Math.max(container.clientWidth,400)-120)/years.length));
+  const cellH=18;const svgW=120+years.length*cellW;const svgH=20+(fStates.length+1)*cellH;
+  const t=chartTheme();const colorScale=d3.scaleSequential(d3.interpolateRdYlGn).domain([0,100]);
+  let svg=`<svg width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg" style="overflow:visible;font-family:Inter,sans-serif">`;
+  years.forEach((y,j)=>{svg+=`<text x="${120+j*cellW+cellW/2}" y="14" text-anchor="middle" font-size="9" fill="${t.muted}">${y}</text>`});
+  fStates.forEach((s,i)=>{
+    const yOff=20+i*cellH;
+    svg+=`<text x="116" y="${yOff+12}" text-anchor="end" font-size="9" fill="${t.text}" class="hm-state-label" data-state="${s}" style="cursor:pointer">${s.length>14?s.slice(0,13)+"…":s}</text>`;
+    years.forEach((y,j)=>{
+      const ys=computeYearScores(y);const sc=ys.score100[s];
+      const col=Number.isFinite(sc)?colorScale(sc):"#333";const xOff=120+j*cellW;
+      svg+=`<rect x="${xOff}" y="${yOff}" width="${cellW-1}" height="${cellH-1}" rx="2" fill="${col}" class="hm-cell" data-state="${s}" data-year="${y}" style="cursor:pointer"><title>${s} ${y}: ${sc?.toFixed(1)||"N/A"}</title></rect>`;
+    });
+  });
+  svg+=`</svg>`;container.innerHTML=svg;
+  container.querySelectorAll(".hm-cell").forEach(el=>{el.addEventListener("click",()=>openDrillPanel(el.dataset.state))});
+  container.querySelectorAll(".hm-state-label").forEach(el=>{el.addEventListener("click",()=>openDrillPanel(el.dataset.state))});
+  _hm1Built=true;
+}
+
+function buildSectorHeatmap(){
+  const container=document.getElementById("sectorHeatmapContainer");if(!container)return;
+  const y=selectedYear?.value;const fStates=getFilteredStates();
+  const cellW=Math.max(22,Math.floor((Math.max(container.clientWidth,400)-110)/INDICATORS.length));
+  const cellH=18;const svgW=110+INDICATORS.length*cellW;const svgH=20+(fStates.length+1)*cellH;
+  const t=chartTheme();const colorScale=d3.scaleSequential(d3.interpolateRdYlGn).domain([0,100]);
+  let svg=`<svg width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg" style="overflow:visible;font-family:Inter,sans-serif">`;
+  INDICATORS.forEach((k,j)=>{const lbl=INDICATOR_META.find(m=>m.key===k)?.label||k;svg+=`<text x="${110+j*cellW+cellW/2}" y="14" text-anchor="middle" font-size="8" fill="${t.muted}" transform="rotate(-30,${110+j*cellW+cellW/2},14)">${lbl.length>8?lbl.slice(0,7)+"…":lbl}</text>`});
+  fStates.forEach((s,i)=>{
+    const yOff=20+i*cellH;
+    svg+=`<text x="106" y="${yOff+12}" text-anchor="end" font-size="9" fill="${t.text}">${s.length>12?s.slice(0,11)+"…":s}</text>`;
+    INDICATORS.forEach((k,j)=>{const sc=indicatorVisualScore(s,y,k);const col=Number.isFinite(sc)?colorScale(sc):"#333";const xOff=110+j*cellW;svg+=`<rect x="${xOff}" y="${yOff}" width="${cellW-1}" height="${cellH-1}" rx="2" fill="${col}"><title>${s} – ${k}: ${sc?.toFixed(1)||"N/A"}</title></rect>`;});
+  });
+  svg+=`</svg>`;container.innerHTML=svg;
+}
+
+function buildCorrelationHeatmap(){
+  const container=document.getElementById("correlationHeatmapContainer");if(!container)return;
+  const y=selectedYear?.value;const p=INDICATORS.length;
+  const matrix=[];
+  for(let i=0;i<p;i++){const row=[];for(let j=0;j<p;j++){const pairs=states.map(s=>({a:safeGet(s,y)?.raw?.[INDICATORS[i]],b:safeGet(s,y)?.raw?.[INDICATORS[j]]})).filter(p=>Number.isFinite(p.a)&&Number.isFinite(p.b));row.push(pairs.length>=2?spearmanCorrelation(pairs.map(p=>p.a),pairs.map(p=>p.b)):0)}matrix.push(row)}
+  const cell=Math.max(18,Math.floor((Math.min(container.clientWidth||500,600)-80)/p));
+  const svgW=80+p*cell;const svgH=80+p*cell;const t=chartTheme();
+  const colorScale=d3.scaleDiverging(d3.interpolateRdYlGn).domain([-1,0,1]);
+  let svg=`<svg width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg" style="overflow:visible;font-family:Inter,sans-serif">`;
+  INDICATORS.forEach((k,i)=>{const lbl=INDICATOR_META.find(m=>m.key===k)?.label||k;svg+=`<text x="${80+i*cell+cell/2}" y="76" text-anchor="end" font-size="7" fill="${t.muted}" transform="rotate(-45,${80+i*cell+cell/2},76)">${lbl.length>10?lbl.slice(0,9)+"…":lbl}</text><text x="76" y="${80+i*cell+cell/2+4}" text-anchor="end" font-size="7" fill="${t.muted}">${lbl.length>10?lbl.slice(0,9)+"…":lbl}</text>`});
+  for(let i=0;i<p;i++)for(let j=0;j<p;j++){const r=matrix[i][j];const x=80+j*cell;const y2=80+i*cell;svg+=`<rect x="${x}" y="${y2}" width="${cell-1}" height="${cell-1}" rx="2" fill="${colorScale(r)}"><title>${INDICATORS[i]} vs ${INDICATORS[j]}: ρ=${r.toFixed(2)}</title></rect>`;if(cell>=22)svg+=`<text x="${x+cell/2}" y="${y2+cell/2+4}" text-anchor="middle" font-size="7" fill="${Math.abs(r)>0.5?"#fff":"#111"}">${r.toFixed(1)}</text>`}
+  svg+=`</svg>`;container.innerHTML=svg;
+}
+
+/* ── Ranking table (FIX 4: rank-num class added) ── */
+function updateRanking(){
+  if(!rankingBody)return;
+  const y=selectedYear?.value;const ys=computeYearScores(y);const cuts=ys.cuts;
+  const fStates=getFilteredStates().filter(s=>Number.isFinite(ys.score100[s])).sort((a,b)=>ys.score100[b]-ys.score100[a]);
+  const search=(stateSearch?.value||"").toLowerCase();
+  const filtered=search?fStates.filter(s=>s.toLowerCase().includes(search)):fStates;
+
+  const rowsHtml=filtered.map((s,i)=>{
+    const sc=ys.score100[s];const ci=ys.ci100[s];const cl=clusterLabel(sc,cuts);
+    const medal=i<3?MEDALS[i]:"";
+    const prevY=years[years.indexOf(y)-1];let trend="";
+    if(prevY){const prevSc=computeYearScores(prevY).score100[s];if(Number.isFinite(prevSc)){const d=sc-prevSc;trend=d>0.5?`<span style="color:var(--emerald)">▲${d.toFixed(1)}</span>`:d<-0.5?`<span style="color:var(--rose)">▼${Math.abs(d).toFixed(1)}</span>`:`<span style="color:var(--text-muted)">→</span>`;}}
+    // FIX 4: added class="rank-num" for applyTopHalos
+    return`<tr class="rank-row${ys.outliers[s]?" outlier-row":""}" data-state="${s}">
+      <td><span class="rankMedal">${medal}</span><span class="rank-num">${i+1}</span></td>
+      <td>${ys.outliers[s]?"⚠ ":""}${s}</td>
+      <td><div class="scoreBarCell"><div style="width:80px;height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div class="scoreBarFill" style="width:${sc.toFixed(1)}%;height:100%;background:linear-gradient(90deg,var(--accent),var(--violet));border-radius:3px;"></div></div><span>${sc.toFixed(1)}</span></div></td>
+      <td><span class="chip chip-${cl.toLowerCase()}">${cl}</span></td>
+      <td style="font-size:11px">${ci?`[${ci.lo.toFixed(1)}, ${ci.hi.toFixed(1)}]`:"—"}</td>
+      <td>${trend}</td>
+    </tr>`;
+  }).join("");
+
+  rankingBody.innerHTML=`<table>
+    <thead><tr><th>Rank</th><th>State</th><th>Score</th><th>Cluster</th><th>95% CI</th><th>Trend</th></tr></thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>`;
+  rankingBody.querySelectorAll(".rank-row").forEach(row=>{row.addEventListener("click",()=>openDrillPanel(row.dataset.state))});
+  if(rankingCount)rankingCount.textContent=`${filtered.length} state${filtered.length!==1?"s":""}`;
+  applyTopHalos();
+}
+
+/* FIX 4: applyTopHalos now correctly finds .rank-num */
+function applyTopHalos(){
+  document.querySelectorAll(".rank-row").forEach(row=>{
+    row.classList.remove("gold-halo","silver-halo","bronze-halo");
+    const rankCell=row.querySelector(".rank-num");if(!rankCell)return;
+    const rank=parseInt(rankCell.textContent);
+    if(rank===1)row.classList.add("gold-halo");
+    else if(rank===2)row.classList.add("silver-halo");
+    else if(rank===3)row.classList.add("bronze-halo");
+  });
+}
+
+/* ── Insights (FIX 5: proper <ul> with class) ── */
+function updateInsights(){
+  const y=selectedYear?.value;if(!y||!insightsList)return;
+  const ys=computeYearScores(y);const fStates=getFilteredStates();
+  const sorted=fStates.filter(s=>Number.isFinite(ys.score100[s])).sort((a,b)=>ys.score100[b]-ys.score100[a]);
+  const topS=sorted[0]||"—";const botS=sorted[sorted.length-1]||"—";
+  const scores=sorted.map(s=>ys.score100[s]);const avg=scores.length?mean(scores):0;const spreadVal=scores.length?(d3.max(scores)-d3.min(scores)):0;
+  const movers=sorted.map(s=>{const prevY=years[years.indexOf(y)-1];if(!prevY)return{s,d:0};const p=computeYearScores(prevY).score100[s];return{s,d:Number.isFinite(p)?ys.score100[s]-p:0}}).sort((a,b)=>b.d-a.d);
+  const biggestGain=movers[0];const biggestLoss=movers[movers.length-1];
+  const items=[
+    {icon:"🏆",text:`<strong>${topS}</strong> leads with score ${ys.score100[topS]?.toFixed(1)} in ${y}.`},
+    {icon:"📉",text:`<strong>${botS}</strong> is ranked last with score ${ys.score100[botS]?.toFixed(1)}.`},
+    {icon:"📊",text:`Mean CSDI score: <strong>${avg.toFixed(1)}</strong>; spread: ${spreadVal.toFixed(1)} points across ${sorted.length} states.`},
+    biggestGain?.d>0?{icon:"⬆️",text:`Biggest year-over-year gain: <strong>${biggestGain.s}</strong> (+${biggestGain.d.toFixed(1)}).`}:null,
+    biggestLoss?.d<0?{icon:"⬇️",text:`Biggest year-over-year drop: <strong>${biggestLoss.s}</strong> (${biggestLoss.d.toFixed(1)}).`}:null,
+    {icon:"⚠️",text:`Robust outliers detected: <strong>${Object.values(ys.outliers).filter(Boolean).length}</strong> state(s).`},
+  ].filter(Boolean);
+  // FIX 5: insightsList is <ul>, set innerHTML with <li> items
+  insightsList.innerHTML=items.map(it=>`<li class="insight-item"><span class="insight-icon">${it.icon}</span><span>${it.text}</span></li>`).join("");
+}
+
+/* ── Citation ── */
+function updateCitationOutput(){
+  const style=document.getElementById("citationStyleSel")?.value||"apa";
+  const el=document.getElementById("citationOutput");if(!el)return;
+  const date=new Date().toLocaleDateString("en-IN",{year:"numeric",month:"long",day:"numeric"});
+  const url=window.location.href;const yr=new Date().getFullYear();
+  if(style==="apa")el.textContent=`Author(s). (${yr}). Composite State Development Index (CSDI). Retrieved ${date}, from ${url}`;
+  else if(style==="mla")el.textContent=`Author(s). "CSDI Dashboard." Web. Accessed ${date}. <${url}>.`;
+  else if(style==="chicago")el.textContent=`Author(s). "CSDI Dashboard." Last modified ${date}. ${url}.`;
+  else el.textContent=`@misc{csdi${yr}, title={CSDI Dashboard}, url={${url}}, year={${yr}}}`;
+}
+
+/* ── Provenance ── */
+function updateProvenancePanel(){
+  const el=document.getElementById("provenanceText");if(!el)return;
+  const y=selectedYear?.value;const wm=weightMode?.value;const nm=normMode?.value;
+  el.textContent=`Year: ${y} | Norm: ${nm} | Weights: ${wm} | Bootstrap B=200 | MAD outlier threshold=3.5 | 95% CI`;
+}
+
+/* ── Simulator ── */
+function buildSimulatorControls(){
+  const container=document.getElementById("simControls");if(!container)return;
+  container.innerHTML=INDICATOR_META.map(({key,label})=>`
+    <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:10px;">
+      <label style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:6px;">${label}</label>
+      <input id="sim_${key}" type="range" min="0" max="100" step="0.5" value="50" style="width:100%;" oninput="updateSimulator()">
+      <div style="display:flex;justify-content:flex-end;font-size:11px;color:var(--accent);font-family:var(--font-mono);margin-top:2px;" id="sim_v_${key}">50</div>
+    </div>`).join("");
+}
+function updateSimulator(){
+  const s=simStateSel?.value;if(!s)return;
+  const y=selectedYear?.value;const cell=safeGet(s,y);if(!cell)return;
+  INDICATORS.forEach(k=>{const vEl=document.getElementById(`sim_v_${k}`);const sEl=document.getElementById(`sim_${k}`);if(vEl&&sEl)vEl.textContent=parseFloat(sEl.value).toFixed(1)});
+  const stats=computeNormStats(y);const mode=normMode?.value||"minmax";const w=currentWeights(y);
+  let scoreRaw=0;INDICATORS.forEach(k=>{const slider=document.getElementById(`sim_${k}`);const val=slider?+slider.value:(cell.raw[k]??0);scoreRaw+=w[k]*normalizeValue(val,stats[k],mode,k)});
+  const ys=computeYearScores(y);const rawMap={...Object.fromEntries(states.map(st=>{const r=compositeForStateYear(st,y);return[st,r?.scoreRaw??0]}))};rawMap[s]=scoreRaw;
+  const{score100}=rescaleScoresTo100(rawMap);const simScore=score100[s];const baseScore=ys.score100[s];const delta=simScore-baseScore;
+  const simScoreEl=document.getElementById("simScore");if(simScoreEl)simScoreEl.textContent=simScore?.toFixed(1)||"—";
+  const simDelta=document.getElementById("simDelta");if(simDelta){simDelta.textContent=(delta>=0?"+":"")+delta.toFixed(1);simDelta.style.color=delta>=0?"var(--emerald)":"var(--rose)";}
+  const simResultsEl=document.getElementById("simResults");if(simResultsEl)simResultsEl.style.display="";
+}
+function loadSimulatorState(s,y){
+  if(!s)return;const cell=safeGet(s,y);if(!cell)return;
+  INDICATORS.forEach(k=>{const slider=document.getElementById(`sim_${k}`);if(slider){const v=cell.raw[k]??50;slider.value=clamp(v,+slider.min,+slider.max);}});
+  updateSimulator();
+}
+function populateSimStateSel(){
+  if(!simStateSel)return;simStateSel.innerHTML=`<option value="">Select state…</option>`+states.map(s=>`<option value="${s}">${s}</option>`).join("");
+}
+
+/* ── Compare modal ── */
+function closeCompareModal(){compareModal?.classList.remove("open")}
+function openCompare(){
+  const y=selectedYear?.value;const fStates=getFilteredStates();
+  const top2=fStates.filter(s=>Number.isFinite(computeYearScores(y).score100[s])).sort((a,b)=>computeYearScores(y).score100[b]-computeYearScores(y).score100[a]).slice(0,2);
+  if(top2.length<2){toast("Need ≥2 states with data");return;}
+  renderCompare(top2[0],top2[1]);compareModal?.classList.add("open");
+}
+function renderCompare(sA,sB){
+  const y=selectedYear?.value;const t=chartTheme();
+  const ctx=document.getElementById("compareRadarCanvas")?.getContext("2d");
+  if(ctx){if(compareChartInstance)compareChartInstance.destroy();const labels=INDICATOR_META.map(m=>m.label);const scA=INDICATORS.map(k=>indicatorVisualScore(sA,y,k)??0);const scB=INDICATORS.map(k=>indicatorVisualScore(sB,y,k)??0);compareChartInstance=new Chart(ctx,{type:"radar",data:{labels,datasets:[{label:sA,data:scA,borderColor:t.accent,backgroundColor:t.accent+"33",pointBackgroundColor:t.accent,pointRadius:4},{label:sB,data:scB,borderColor:t.violet,backgroundColor:t.violet+"33",pointBackgroundColor:t.violet,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:t.text}}},scales:{r:{ticks:{color:t.muted,backdropColor:"transparent"},grid:{color:t.border+"44"},pointLabels:{color:t.text,font:{size:10}}}}}})}
+  const tbl=document.getElementById("compareTableBody");if(!tbl)return;
+  tbl.innerHTML=INDICATOR_META.map(({key,label})=>{const aVal=safeGet(sA,y)?.raw?.[key];const bVal=safeGet(sB,y)?.raw?.[key];const aFmt=Number.isFinite(aVal)?fmt(aVal):"—";const bFmt=Number.isFinite(bVal)?fmt(bVal):"—";const better=Number.isFinite(aVal)&&Number.isFinite(bVal)?(isInverseIndicator(key)?aVal<bVal:aVal>bVal):null;return`<tr><td>${label}</td><td style="${better===true?"color:var(--emerald)":better===false?"color:var(--rose)":""}">${aFmt}</td><td style="${better===false?"color:var(--emerald)":better===true?"color:var(--rose)":""}">${bFmt}</td></tr>`}).join("");
+  if(compareALabel)compareALabel.textContent=sA;if(compareBLabel)compareBLabel.textContent=sB;
+}
+
+/* ── Downloads ── */
+function downloadComputedCSV(){
+  const rows=[["State","Year","Score100","Cluster","CI_Lo","CI_Hi",...INDICATORS]];
+  years.forEach(y=>{const ys=computeYearScores(y);states.forEach(s=>{const sc=ys.score100[s];if(!Number.isFinite(sc))return;const ci=ys.ci100[s];const cl=clusterLabel(sc,ys.cuts);const indVals=INDICATORS.map(k=>safeGet(s,y)?.raw?.[k]??"");rows.push([escapeCsv(s),y,sc.toFixed(2),cl,(ci?.lo??sc).toFixed(2),(ci?.hi??sc).toFixed(2),...indVals])})});
+  const blob=new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="csdi_computed.csv";a.click();
+}
+function exportRankingTableCSV(){
+  const y=selectedYear?.value;const ys=computeYearScores(y);
+  const fStates=getFilteredStates().filter(s=>Number.isFinite(ys.score100[s])).sort((a,b)=>ys.score100[b]-ys.score100[a]);
+  const rows=[["Rank","State","Score","Cluster","CI_Lo","CI_Hi"],...fStates.map((s,i)=>{const sc=ys.score100[s];const ci=ys.ci100[s];return[i+1,escapeCsv(s),sc.toFixed(2),clusterLabel(sc,ys.cuts),(ci?.lo??sc).toFixed(2),(ci?.hi??sc).toFixed(2)]})];
+  const blob=new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`csdi_ranking_${y}.csv`;a.click();
+}
+function openInGoogleSheets(){
+  const y=selectedYear?.value;const ys=computeYearScores(y);const fStates=getFilteredStates();
+  const rows=[["State","Score","Cluster"],...fStates.filter(s=>Number.isFinite(ys.score100[s])).sort((a,b)=>ys.score100[b]-ys.score100[a]).map(s=>[s,ys.score100[s].toFixed(2),clusterLabel(ys.score100[s],ys.cuts)])];
+  const tsv=rows.map(r=>r.join("\t")).join("\n");const blob=new Blob([tsv],{type:"text/tab-separated-values"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`csdi_${y}.tsv`;a.click();toast("Downloaded TSV – import into Google Sheets");
+}
+function toggleFullscreen(){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{})}
+function openEmbedModal(){const m=$("embedModal");if(m)m.classList.add("open");const inp=$("embedCodeInput");if(inp)inp.value=`<iframe src="${window.location.href}" width="100%" height="720" style="border:none;border-radius:12px"></iframe>`;}
+function closeEmbedModal(){$("embedModal")?.classList.remove("open")}
+
+/* ── Pinned states bar ── */
+function togglePin(s){if(!s)return;const idx=_pinnedStates.indexOf(s);if(idx>=0)_pinnedStates.splice(idx,1);else _pinnedStates.push(s);renderPinnedBar()}
+function renderPinnedBar(){
+  if(!pinnedBar)return;
+  if(!_pinnedStates.length){pinnedBar.style.display="none";return;}
+  pinnedBar.style.display="flex";
+  pinnedBar.className="pinned-bar";
+  pinnedBar.innerHTML=`<span style="font-size:11px;color:var(--text-muted);font-weight:600;">📌 Pinned:</span>`+_pinnedStates.map(s=>`<span class="pinChip">${s}<button onclick="togglePin('${s}')" aria-label="Unpin ${s}">✕</button></span>`).join("");
+}
+
+/* ── Drill panel ── */
+function openDrillPanel(s){
+  _drillState=s;if(drillPanel)drillPanel.classList.add("open");if(drillOverlay)drillOverlay.classList.add("show");
+  const y=selectedYear?.value;const ys=computeYearScores(y);
+  const sc=ys.score100[s];const ci=ys.ci100[s];const cl=clusterLabel(sc??50,ys.cuts);
+  const fStates=getFilteredStates().filter(st=>Number.isFinite(ys.score100[st])).sort((a,b)=>ys.score100[b]-ys.score100[a]);
+  const rank=fStates.indexOf(s)+1;const total=fStates.length;const pct=rank>0?Math.round(100*(1-rank/total)):null;
+  if(drillStateName)drillStateName.textContent=s;
+  if(drillScore)drillScore.textContent=Number.isFinite(sc)?sc.toFixed(1):"—";
+  if(drillCI)drillCI.textContent=ci?`[${ci.lo.toFixed(1)}, ${ci.hi.toFixed(1)}]`:"—";
+  if(drillCluster){drillCluster.textContent=cl;drillCluster.className=`chip chip-${cl.toLowerCase()}`;}
+  if(drillRank)drillRank.textContent=rank?`#${rank} of ${total}`:"—";
+  if(drillPercentile)drillPercentile.textContent=pct!=null?`${pct}th percentile`:"—";
+  const rCtx=document.getElementById("drillRadarCanvas")?.getContext("2d");
+  if(rCtx){if(_drillRadarInst)_drillRadarInst.destroy();const t=chartTheme();const labels=INDICATOR_META.map(m=>m.label);const data=INDICATORS.map(k=>indicatorVisualScore(s,y,k)??0);_drillRadarInst=new Chart(rCtx,{type:"radar",data:{labels,datasets:[{label:s,data,borderColor:t.accent,backgroundColor:t.accent+"33",pointBackgroundColor:t.accent,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{ticks:{color:t.muted,backdropColor:"transparent",font:{size:9}},grid:{color:t.border+"44"},pointLabels:{color:t.text,font:{size:9}}}}}})}
+  const sparkCtx=document.getElementById("drillSparkCanvas")?.getContext("2d");
+  if(sparkCtx){if(_drillSparkInst)_drillSparkInst.destroy();const t=chartTheme();const trendData=years.map(yy=>computeYearScores(yy).score100[s]??null);_drillSparkInst=new Chart(sparkCtx,{type:"line",data:{labels:years,datasets:[{data:trendData,borderColor:t.accent,backgroundColor:t.accent+"22",borderWidth:2,pointRadius:3,tension:0.4,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:t.muted,font:{size:9}},grid:{color:t.border+"22"}},y:{ticks:{color:t.muted,font:{size:9}},grid:{color:t.border+"22"}}}}})}
+  const tbl=document.getElementById("drillIndicatorBody");
+  if(tbl){tbl.innerHTML=INDICATOR_META.map(({key,label})=>{const val=safeGet(s,y)?.raw?.[key];const visc=indicatorVisualScore(s,y,key);return`<tr><td>${label}</td><td style="text-align:right">${Number.isFinite(val)?fmt(val):"—"}</td><td><div class="scoreBarCell"><div style="width:60px;height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:${(visc??0).toFixed(1)}%;height:100%;background:linear-gradient(90deg,var(--accent),var(--violet));border-radius:3px;"></div></div><span style="font-size:11px">${visc?.toFixed(1)||"—"}</span></div></td></tr>`}).join("")}
+  if(simStateSel){simStateSel.value=s;loadSimulatorState(s,y)}
+  renderSectorRadarChart();
+}
+function closeDrillPanelFn(){if(drillPanel)drillPanel.classList.remove("open");if(drillOverlay)drillOverlay.classList.remove("show");_drillState=null}
+
+/* ── FIX 6 & 7: Master refresh — now includes all V3 updates inline ── */
+function refresh(){
+  if(!states.length)return;
+  updateKPIs();
+  updateRanking();
+  updateInsights();
+  renderMainChart();
+  if(_hm1Built)buildHeatmap1();
+  renderDistributionChart();
+  renderSectorRadarChart();
+  renderGrowthScatterChart();
+  renderConvergenceAnalysis();
+  renderGiniChart();
+  renderDecomposition();
+  updateCitationOutput();
+  updateProvenancePanel();
+  if(_drillState)openDrillPanel(_drillState);
+  // Re-render state trend chart if that tab is active (handled by dispatchChartRender)
+  // FIX 6: V3 updates are now called directly here, no monkey-patching needed
+  setTimeout(()=>{
+    v3AnimateKPIRings();
+    renderIndiaMap();
+    updateYearScrubber();
+    applyTopHalos();
+  },80);
+}
+const debouncedRefresh=debounce(refresh,250);
+
+/* ── Wire events ── */
+function wireEvents(){
+  // FIX 7: handleYearChange updates yearDisplay AND calls refresh (which calls updateYearScrubber)
+  const handleYearChange=()=>{
+    if(yearLabel)yearLabel.textContent=selectedYear.value;
+    refresh();
+  };
+  selectedYear?.addEventListener("input",handleYearChange);
+  selectedYear?.addEventListener("change",handleYearChange);
+  normMode?.addEventListener("change",()=>{invalidateCaches();refresh()});
+  weightMode?.addEventListener("change",()=>{
+    invalidateCaches();
+    const isCustom=weightMode.value==="custom";
+    if(weightsPanel)weightsPanel.style.display=isCustom?"block":"none";
+    if(isCustom)setWeightLabels();
+    refresh();
+  });
+  stateSelect?.addEventListener("change",debouncedRefresh);
+  stateSearch?.addEventListener("input",debounce(()=>updateRanking(),200));
+  chartType?.addEventListener("change",renderMainChart);
+  document.getElementById("downloadCsvBtn")?.addEventListener("click",downloadComputedCSV);
+  document.getElementById("exportRankCsvBtn")?.addEventListener("click",exportRankingTableCSV);
+  document.getElementById("exportPdfBtn")?.addEventListener("click",()=>toast("PDF export requires html2canvas library"));
+  document.getElementById("downloadChartBtn")?.addEventListener("click",()=>{if(mainChartInstance){const a=document.createElement("a");a.download="csdi_chart.png";a.href=mainChartInstance.toBase64Image();a.click()}});
+  document.getElementById("openCompareBtn")?.addEventListener("click",openCompare);
+  document.getElementById("closeCompareBtn")?.addEventListener("click",closeCompareModal);
+  compareModal?.addEventListener("click",e=>{if(e.target===compareModal)closeCompareModal()});
+  document.getElementById("embedBtn")?.addEventListener("click",openEmbedModal);
+  document.getElementById("closeEmbedBtn")?.addEventListener("click",closeEmbedModal);
+  document.getElementById("embedModal")?.addEventListener("click",e=>{if(e.target===document.getElementById("embedModal"))closeEmbedModal()});
+  document.getElementById("copyEmbedBtn")?.addEventListener("click",()=>{const inp=$("embedCodeInput");if(inp)navigator.clipboard.writeText(inp.value).then(()=>toast("Embed code copied!")).catch(()=>toast("Copy failed"))});
+  document.getElementById("shareBtn")?.addEventListener("click",()=>{const url=new URL(location.href);url.searchParams.set("y",selectedYear.value);navigator.clipboard.writeText(url.toString()).then(()=>toast("Share URL copied!")).catch(()=>toast("Copy failed"))});
+  document.getElementById("openSheetsBtn")?.addEventListener("click",openInGoogleSheets);
+  document.getElementById("fullscreenBtn")?.addEventListener("click",toggleFullscreen);
+  drillCloseBtn?.addEventListener("click",closeDrillPanelFn);
+  drillOverlay?.addEventListener("click",closeDrillPanelFn);
+  $("pinStateBtn")?.addEventListener("click",()=>{if(_drillState)togglePin(_drillState)});
+  document.getElementById("citationStyleSel")?.addEventListener("change",updateCitationOutput);
+  simStateSel?.addEventListener("change",()=>{if(simStateSel.value)loadSimulatorState(simStateSel.value,selectedYear?.value)});
+  $("runSimBtn")?.addEventListener("click",()=>{if(simStateSel?.value)loadSimulatorState(simStateSel.value,selectedYear?.value)});
+  $("resetSimBtn")?.addEventListener("click",()=>{buildSimulatorControls();updateSimulator()});
+  $("resetSettingsBtn")?.addEventListener("click",()=>{if(normMode)normMode.value="minmax";if(weightMode)weightMode.value="equal";invalidateCaches();refresh();toast("Settings reset")});
+  $("themeToggle")?.addEventListener("click",()=>{const root=document.documentElement;root.dataset.theme=root.dataset.theme==="dark"?"light":"dark"});
+  $("csvUpload")?.addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const text=await file.text();const rows=d3.csvParse(text).map(normalizeCsvRow);if(!rows.length)throw new Error("0 rows");applyDataset(rows,file.name);populateSimStateSel();toast(`Loaded ${file.name}`)}catch(err){toast("CSV error: "+err.message)}});
+  document.querySelectorAll("[data-heatmap-tab]").forEach(btn=>{btn.addEventListener("click",()=>{const tab=btn.dataset.heatmapTab;document.querySelectorAll("[data-heatmap-tab]").forEach(b=>b.classList.remove("active"));btn.classList.add("active");document.querySelectorAll(".heatmap-panel").forEach(p=>p.style.display="none");const panel=document.getElementById(`heatmap-panel-${tab}`);if(panel)panel.style.display="block";if(tab==="composite")buildHeatmap1();else if(tab==="sector")buildSectorHeatmap();else if(tab==="correlation")buildCorrelationHeatmap()})});
+  // Sidebar toggle
+  const sidebar=document.getElementById("mainSidebar");const overlay=document.getElementById("sidebarOverlay");
+  $("drawerToggle")?.addEventListener("click",()=>{sidebar?.classList.toggle("open");overlay?.classList.toggle("show")});
+  overlay?.addEventListener("click",()=>{sidebar?.classList.remove("open");overlay?.classList.remove("show")});
+}
+
+/* ── Init ── */
+function hideLoadingOverlay(){const ov=$("loadingOverlay");if(ov){ov.style.opacity="0";setTimeout(()=>ov.remove(),500)}}
+
+function init(){
+  setStatus("Parsing data…");
+  try{
+    renderWeightControls();
+    buildSimulatorControls();
+    wireEvents();
+    const rows=d3.csvParse(EMBEDDED_CSV).map(normalizeCsvRow);
+    applyDataset(rows,"embedded");
+    populateSimStateSel();
+    // FIX 8: V3 init functions called directly from init(), no separate DOMContentLoaded race
+    initChartControls();
+    initCommandPalette();
+    observeCardAnimations();
+    initSidebarCollapse();
+    setTimeout(hideLoadingOverlay,300);
+    setStatus("Ready");
+  }catch(err){
+    console.error("Init error:",err);setStatus("Error: "+err.message);hideLoadingOverlay();
+  }
+}
+
+document.addEventListener("DOMContentLoaded",init);
+
+/* ════════════════════════════════════════════════════════════════
+   V3 ELITE ADDITIONS
+════════════════════════════════════════════════════════════════ */
+
+const STATE_CENTERS = {
+  "Andhra Pradesh":[15.9,79.7],"Arunachal Pradesh":[28.2,94.7],"Assam":[26.2,92.9],
+  "Bihar":[25.1,85.3],"Chandigarh":[30.7,76.8],"Chhattisgarh":[21.3,81.6],
+  "Dadra and Nagar Haveli and Daman and Diu":[20.1,73.0],"Delhi":[28.6,77.2],
+  "Goa":[15.3,74.0],"Gujarat":[22.3,71.2],"Haryana":[29.1,76.1],
+  "Himachal Pradesh":[31.9,77.1],"Jammu and Kashmir":[33.7,75.3],"Jharkhand":[23.6,85.3],
+  "Karnataka":[15.3,75.7],"Kerala":[10.5,76.2],"Ladakh":[34.2,77.6],
+  "Lakshadweep":[10.6,72.6],"Madhya Pradesh":[23.5,77.7],"Maharashtra":[19.7,75.7],
+  "Manipur":[24.8,93.9],"Meghalaya":[25.5,91.4],"Mizoram":[23.2,92.8],
+  "Nagaland":[26.2,94.6],"Odisha":[20.9,85.1],"Puducherry":[11.9,79.8],
+  "Punjab":[31.1,75.3],"Rajasthan":[27.0,74.2],"Sikkim":[27.5,88.5],
+  "Tamil Nadu":[11.1,78.7],"Telangana":[17.4,79.1],"Tripura":[23.9,91.6],
+  "Uttar Pradesh":[26.9,80.9],"Uttarakhand":[30.1,79.3],"West Bengal":[22.9,87.8],
+  "Andaman and Nicobar Islands":[11.7,92.6]
+};
+
+function projectToSVG(lat,lon){
+  const minLat=6.5,maxLat=37.5,minLon=68,maxLon=98;
+  const x=((lon-minLon)/(maxLon-minLon))*280+10;
+  const y=((maxLat-lat)/(maxLat-minLat))*340+10;
+  return[x,y];
+}
+
+const INDIA_POLY="M162,8 L182,18 L196,12 L210,22 L218,38 L230,48 L238,58 L242,72 L248,85 L252,100 L258,115 L264,130 L268,148 L270,162 L272,178 L268,192 L262,205 L256,218 L248,230 L238,240 L228,248 L218,258 L208,268 L196,278 L184,286 L172,294 L160,300 L148,306 L136,312 L124,316 L112,318 L100,316 L88,310 L76,302 L68,290 L62,278 L56,264 L52,250 L50,236 L52,222 L56,208 L62,196 L68,184 L72,170 L74,156 L72,142 L68,128 L62,115 L58,102 L56,88 L58,74 L64,62 L72,50 L82,40 L94,32 L108,24 L122,16 L138,10 Z";
+
+function renderIndiaMap(){
+  const container=document.getElementById("india-map-svg");
+  if(!container||!states.length)return;
+  const yr=selectedYear?parseInt(selectedYear.value)||2023:2023;
+  const ys=computeYearScores(String(yr));if(!ys)return;
+  const colorScale=d3.scaleSequential(d3.interpolateRdYlGn).domain([0,100]);
+  container.innerHTML="";
+  const outline=document.createElementNS("http://www.w3.org/2000/svg","path");
+  outline.setAttribute("d",INDIA_POLY);outline.setAttribute("class","india-outline");
+  container.appendChild(outline);
+  Object.entries(STATE_CENTERS).forEach(([state,[lat,lon]])=>{
+    const score=ys.score100[state];if(score==null)return;
+    const[cx,cy]=projectToSVG(lat,lon);const r=4+(score/100)*10;
+    const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    circle.setAttribute("cx",cx);circle.setAttribute("cy",cy);circle.setAttribute("r",r);
+    circle.setAttribute("fill",colorScale(score));circle.setAttribute("class","state-bubble");
+    circle.addEventListener("mouseenter",e=>showMapTooltip(e,state,score,ys));
+    circle.addEventListener("mouseleave",hideMapTooltip);
+    circle.addEventListener("click",()=>openDrillPanel(state));
+    container.appendChild(circle);
+    if(r>11){
+      const lbl=document.createElementNS("http://www.w3.org/2000/svg","text");
+      lbl.setAttribute("x",cx);lbl.setAttribute("y",cy+r+9);
+      lbl.setAttribute("class","bubble-label");lbl.setAttribute("text-anchor","middle");
+      lbl.textContent=state.length>10?state.slice(0,9)+".":state;
+      container.appendChild(lbl);
+    }
+  });
+}
+function showMapTooltip(e,state,score,ys){
+  let tt=document.getElementById("map-tooltip");
+  if(!tt){tt=document.createElement("div");tt.id="map-tooltip";tt.className="state-tooltip";document.body.appendChild(tt)}
+  tt.innerHTML=`<strong>${state}</strong><br>Score: <b>${score.toFixed(1)}</b><br>${clusterLabel(score,ys.cuts)}`;
+  tt.style.display="block";tt.style.left=(e.pageX+12)+"px";tt.style.top=(e.pageY-30)+"px";
+}
+function hideMapTooltip(){const tt=document.getElementById("map-tooltip");if(tt)tt.style.display="none"}
+
+function animateRing(ringId,pct){
+  const el=document.getElementById(ringId);if(!el)return;
+  const offset=264-(clamp(pct,0,100)/100)*264;
+  el.style.strokeDashoffset=offset;
+}
+function v3AnimateKPIRings(){
+  const yr=selectedYear?String(selectedYear.value)||"2023":"2023";
+  const ys=computeYearScores(yr);if(!ys)return;
+  const scores=Object.values(ys.score100).filter(v=>typeof v==="number");if(!scores.length)return;
+  const avg=mean(scores);const top=Math.max(...scores);const giniVal=computeGini(scores);
+  const outlierCount=Object.values(ys.outliers).filter(Boolean).length;
+  animateRing("ring-avg",avg);
+  animateRing("ring-top",top);
+  animateRing("ring-gini",Math.max(0,100-giniVal*200));
+  animateRing("ring-outliers",Math.min(100,(outlierCount/36)*100));
+}
+
+/* FIX 7: updateYearScrubber now correctly syncs active tick with current slider year */
+function updateYearScrubber(){
+  const yr=selectedYear?parseInt(selectedYear.value)||2023:2023;
+  document.querySelectorAll(".yr-tick").forEach(t=>{
+    const isActive=parseInt(t.dataset.year)===yr;
+    t.classList.toggle("active",isActive);
+  });
+  const lbl=document.getElementById("scrubber-year-label");
+  if(lbl)lbl.textContent=yr;
+}
+
+function observeCardAnimations(){
+  const obs=new IntersectionObserver(entries=>{entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add("visible");obs.unobserve(en.target)}})},{threshold:0.08});
+  document.querySelectorAll(".animate-in").forEach(el=>obs.observe(el));
+}
+
+/* ── Back to top ── */
+(function initBackTop(){
+  const btn=document.getElementById("backTop");
+  if(!btn)return;
+  const main=document.getElementById("mainContent");
+  const scrollEl=main||window;
+  function onScroll(){
+    const top=(main?main.scrollTop:window.scrollY);
+    btn.classList.toggle("show",top>400);
+  }
+  scrollEl.addEventListener("scroll",onScroll,{passive:true});
+  btn.addEventListener("click",()=>{
+    if(main)main.scrollTo({top:0,behavior:"smooth"});
+    else window.scrollTo({top:0,behavior:"smooth"});
+  });
+})();
+
+/* FIX 8: initSidebarCollapse called from init() */
+function initSidebarCollapse(){
+  const sidebar=document.getElementById("mainSidebar");
+  const btn=document.getElementById("sidebar-collapse-btn");
+  if(!sidebar||!btn)return;
+  function updateOffsets(){
+    const isCollapsed=sidebar.classList.contains("collapsed");
+    const left=isCollapsed?"var(--sidebar-collapsed)":"var(--sidebar-w)";
+    const scrubber=document.querySelector(".year-scrubber");
+    if(scrubber)scrubber.style.left=isCollapsed?"58px":"260px";
+  }
+  btn.addEventListener("click",()=>{
+    sidebar.classList.toggle("collapsed");
+    const ic=btn.querySelector(".collapse-icon");
+    if(ic)ic.textContent=sidebar.classList.contains("collapsed")?"»":"«";
+    updateOffsets();
+  });
+  updateOffsets();
+}
+
+/* FIX 9: Command palette — single init, no race condition */
+function initCommandPalette(){
+  const overlay=document.getElementById("cmd-overlay");
+  const input=document.getElementById("cmd-input");
+  const list=document.getElementById("cmd-list");
+  if(!overlay||!input||!list)return;
+  const baseCommands=[
+    {label:"📊 Go to Overview",action:()=>document.getElementById("section-overview")?.scrollIntoView({behavior:"smooth"})},
+    {label:"🏆 Go to Rankings",action:()=>document.getElementById("section-ranking")?.scrollIntoView({behavior:"smooth"})},
+    {label:"📈 Go to Trends",action:()=>document.getElementById("section-trends")?.scrollIntoView({behavior:"smooth"})},
+    {label:"🔥 Go to Heatmaps",action:()=>document.getElementById("section-heatmap")?.scrollIntoView({behavior:"smooth"})},
+    {label:"🧪 Go to Simulator",action:()=>document.getElementById("section-simulator")?.scrollIntoView({behavior:"smooth"})},
+    {label:"⬇ Export CSV",action:()=>exportRankingTableCSV()},
+    {label:"🌙 Toggle Theme",action:()=>document.getElementById("themeToggle")?.click()},
+    {label:"⚖ Compare States",action:()=>openCompare()},
+  ];
+  let commands=baseCommands;let activeIdx=0;
+  function buildStateCommands(){if(window.states&&window.states.length){const sc=window.states.map(s=>({label:`🗺 Open ${s}`,action:()=>openDrillPanel(s)}));commands=[...baseCommands,...sc]}}
+  function open_(){overlay.classList.add("open");input.value="";buildStateCommands();render_("");input.focus()}
+  function close_(){overlay.classList.remove("open")}
+  function render_(q){
+    const ql=q.toLowerCase();const filtered=commands.filter(c=>!ql||c.label.toLowerCase().includes(ql)).slice(0,12);
+    list._filtered=filtered;activeIdx=0;
+    list.innerHTML=filtered.map((c,i)=>`<div class="cmd-item${i===0?" active":""}" data-i="${i}">${c.label}</div>`).join("");
+    list.querySelectorAll(".cmd-item").forEach((el,i)=>{el.addEventListener("click",()=>{close_();filtered[i].action()});el.addEventListener("mouseenter",()=>{list.querySelectorAll(".cmd-item").forEach(e=>e.classList.remove("active"));el.classList.add("active");activeIdx=i})});
+  }
+  input.addEventListener("input",()=>render_(input.value));
+  input.addEventListener("keydown",e=>{
+    const items=list.querySelectorAll(".cmd-item");
+    if(e.key==="ArrowDown"){e.preventDefault();activeIdx=Math.min(activeIdx+1,items.length-1)}
+    else if(e.key==="ArrowUp"){e.preventDefault();activeIdx=Math.max(activeIdx-1,0)}
+    else if(e.key==="Enter"){close_();list._filtered&&list._filtered[activeIdx]?.action();return}
+    else if(e.key==="Escape"){close_();return}
+    items.forEach((el,i)=>el.classList.toggle("active",i===activeIdx));
+  });
+  overlay.addEventListener("click",e=>{if(e.target===overlay)close_()});
+  document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="k"){e.preventDefault();overlay.classList.contains("open")?close_():open_()}});
+  $("cmd-trigger")?.addEventListener("click",open_);
+}
+</script>
+</body>
+</html>

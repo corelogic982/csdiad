@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CSDI — Methodology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+<style>
+/* ── Methodology-page extras ── */
+.meth-hero{
+  padding:8rem 2rem 5rem;text-align:center;
+  background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(99,102,241,.1) 0%,transparent 70%);
+  position:relative;overflow:hidden;
+}
+.meth-hero::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 40% 50% at 20% 80%,rgba(255,153,51,.06) 0%,transparent 60%),
+             radial-gradient(ellipse 40% 40% at 80% 20%,rgba(16,185,129,.05) 0%,transparent 55%);
+}
+.meth-eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.3rem 1.1rem;border-radius:99px;
+  background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.25);
+  font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-2);margin-bottom:1.5rem;position:relative;z-index:1;
+}
+.meth-title{
+  font-family:'Syne','Inter',sans-serif;
+  font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;
+  letter-spacing:-.04em;line-height:1.1;
+  background:linear-gradient(135deg,#eef0ff 0%,var(--accent-2) 60%,var(--violet) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:1rem;position:relative;z-index:1;
+}
+.meth-sub{
+  font-size:1.05rem;color:var(--text-2);max-width:600px;margin:0 auto 2.5rem;
+  line-height:1.7;position:relative;z-index:1;
+}
+.tricolor-bar{
+  display:flex;justify-content:center;gap:3px;margin:0 auto 2.5rem;
+  position:relative;z-index:1;
+}
+.tricolor-bar span{height:3px;width:48px;border-radius:99px;}
+.tricolor-bar span:nth-child(1){background:var(--saffron)}
+.tricolor-bar span:nth-child(2){background:#fff;opacity:.4}
+.tricolor-bar span:nth-child(3){background:var(--india-green)}
+
+/* Pipeline flow */
+.pipeline{
+  display:flex;align-items:center;justify-content:center;gap:0;
+  flex-wrap:wrap;padding:2.5rem 2rem;max-width:1100px;margin:0 auto;
+}
+.pipe-step{
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  padding:1.2rem 1.4rem;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);min-width:110px;flex:1;max-width:150px;
+  position:relative;transition:border-color .2s,transform .2s,box-shadow .2s;
+  cursor:default;
+}
+.pipe-step:hover{
+  border-color:rgba(99,102,241,.4);transform:translateY(-4px);
+  box-shadow:0 12px 32px rgba(99,102,241,.12);
+}
+.pipe-step-num{
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;
+  color:var(--accent-2);letter-spacing:.08em;opacity:.7;
+}
+.pipe-step-icon{font-size:1.8rem}
+.pipe-step-label{
+  font-size:.72rem;font-weight:700;text-align:center;color:var(--text);
+  letter-spacing:-.01em;
+}
+.pipe-arrow{
+  font-size:1.1rem;color:var(--text-3);padding:0 .3rem;flex-shrink:0;
+  align-self:center;opacity:.5;
+}
+@media(max-width:700px){.pipe-arrow{display:none}.pipe-step{max-width:100%;width:100%}}
+
+/* Method sections */
+.meth-section{max-width:1100px;margin:0 auto;padding:3rem 2rem}
+.meth-section-hd{
+  display:flex;align-items:center;gap:1rem;margin-bottom:2rem;
+  padding-bottom:1rem;border-bottom:1px solid var(--border);
+}
+.meth-section-num{
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;
+  padding:.25rem .7rem;border-radius:var(--r);
+  background:var(--accent-dim);color:var(--accent-2);border:1px solid rgba(99,102,241,.25);
+  flex-shrink:0;
+}
+.meth-section-title{
+  font-family:'Syne','Inter',sans-serif;font-size:1.4rem;font-weight:800;
+  letter-spacing:-.02em;color:var(--text);
+}
+.meth-section-icon{font-size:1.6rem;flex-shrink:0}
+
+/* Content cards inside sections */
+.meth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem;margin-bottom:1.5rem}
+.meth-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:1.4rem;
+  transition:border-color .2s,box-shadow .2s;
+}
+.meth-card:hover{border-color:rgba(99,102,241,.3);box-shadow:0 8px 24px rgba(99,102,241,.07)}
+.meth-card-title{
+  font-size:.8rem;font-weight:700;color:var(--text);
+  margin-bottom:.6rem;letter-spacing:-.01em;
+}
+.meth-card-body{font-size:.84rem;color:var(--text-2);line-height:1.7}
+.meth-card-body strong{color:var(--text)}
+
+/* Formula block */
+.formula-block{
+  background:var(--surface-2);border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:var(--r);padding:1.2rem 1.5rem;margin:1rem 0;
+  font-family:'JetBrains Mono',monospace;font-size:.85rem;
+  color:var(--accent-2);line-height:1.8;overflow-x:auto;
+}
+.formula-label{
+  font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--text-3);margin-bottom:.4rem;font-family:'Inter',sans-serif;
+}
+
+/* Indicator table */
+.ind-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:1.2rem}
+.ind-table th{
+  padding:.6rem 1rem;text-align:left;font-size:.67rem;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);
+  border-bottom:1px solid var(--border);background:var(--surface-2);
+}
+.ind-table td{
+  padding:.7rem 1rem;border-bottom:1px solid rgba(255,255,255,.04);
+  color:var(--text-2);vertical-align:top;
+}
+.ind-table tr:hover td{background:rgba(99,102,241,.04);color:var(--text)}
+.ind-table td:first-child{color:var(--text);font-weight:600}
+.ind-tag{
+  display:inline-block;padding:1px 7px;border-radius:99px;font-size:.65rem;
+  font-weight:700;letter-spacing:.06em;
+}
+.ind-tag.pos{background:rgba(16,185,129,.12);color:var(--emerald);border:1px solid rgba(16,185,129,.25)}
+.ind-tag.neg{background:rgba(251,113,133,.12);color:var(--red);border:1px solid rgba(251,113,133,.25)}
+
+/* Step-by-step list */
+.step-list{display:flex;flex-direction:column;gap:.75rem;margin:1rem 0}
+.step-item{
+  display:flex;align-items:flex-start;gap:.9rem;
+  padding:1rem 1.2rem;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);transition:border-color .2s;
+}
+.step-item:hover{border-color:rgba(99,102,241,.3)}
+.step-num{
+  width:28px;height:28px;border-radius:8px;flex-shrink:0;
+  background:var(--accent-dim);border:1px solid rgba(99,102,241,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.72rem;font-weight:800;color:var(--accent-2);
+  font-family:'JetBrains Mono',monospace;
+}
+.step-content{flex:1}
+.step-title{font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:.2rem}
+.step-body{font-size:.8rem;color:var(--text-2);line-height:1.65}
+
+/* Callout */
+.callout{
+  display:flex;gap:1rem;padding:1.1rem 1.3rem;
+  border-radius:var(--r);margin:1.2rem 0;
+}
+.callout.info{background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2)}
+.callout.success{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2)}
+.callout.warning{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2)}
+.callout-icon{font-size:1.2rem;flex-shrink:0;margin-top:.1rem}
+.callout-body{font-size:.83rem;color:var(--text-2);line-height:1.65}
+.callout-body strong{color:var(--text)}
+
+/* Divider */
+.meth-divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:0}
+
+/* Weight viz */
+.weight-bars{display:flex;flex-direction:column;gap:.5rem;margin-top:1rem}
+.weight-bar-row{display:flex;align-items:center;gap:.8rem}
+.weight-bar-label{font-size:.75rem;color:var(--text-2);width:140px;flex-shrink:0}
+.weight-bar-track{flex:1;height:7px;background:var(--border-2);border-radius:99px;overflow:hidden}
+.weight-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--violet));transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.weight-bar-val{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent-2);width:36px;text-align:right;flex-shrink:0}
+
+/* TOC sidebar */
+.meth-layout{display:flex;gap:2rem;align-items:flex-start;max-width:1200px;margin:0 auto;padding:0 2rem 4rem}
+.meth-toc{
+  position:sticky;top:90px;width:200px;flex-shrink:0;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:1.2rem;
+}
+.meth-toc-title{font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:.8rem}
+.meth-toc-list{display:flex;flex-direction:column;gap:.1rem}
+.meth-toc-link{
+  font-size:.78rem;color:var(--text-2);text-decoration:none;padding:.35rem .6rem;
+  border-radius:var(--r);transition:all .15s var(--ease);display:block;
+  border-left:2px solid transparent;
+}
+.meth-toc-link:hover{color:var(--accent-2);background:var(--accent-dim);border-left-color:var(--accent)}
+.meth-toc-link.active{color:var(--accent-2);border-left-color:var(--accent);background:var(--accent-dim)}
+.meth-main{flex:1;min-width:0}
+@media(max-width:900px){.meth-layout{flex-direction:column}.meth-toc{position:static;width:100%}}
+
+/* Stats row */
+.meth-stats-row{
+  display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;
+  max-width:900px;margin:0 auto 3rem;padding:0 2rem;
+}
+.meth-stat-pill{
+  display:flex;flex-direction:column;align-items:center;gap:.25rem;
+  padding:1rem 1.5rem;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);flex:1;min-width:120px;
+  transition:border-color .2s,transform .2s;
+}
+.meth-stat-pill:hover{border-color:rgba(99,102,241,.3);transform:translateY(-2px)}
+.meth-stat-val{
+  font-family:'Syne','Inter',sans-serif;font-size:1.6rem;font-weight:800;
+  color:var(--accent-2);letter-spacing:-.03em;
+}
+.meth-stat-lbl{font-size:.7rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+</style>
+</head>
+<body>
+<div id="scrollProgress"></div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <a class="navbar-brand" href="index.html">
+    <div class="navbar-brand-icon">C</div>
+    <span class="navbar-brand-name">CSDI <span>India</span></span>
+  </a>
+  <div class="navbar-links">
+    <a href="index.html">Overview</a>
+    <a href="index.html#section-top">Rankings</a>
+    <a href="state-profiles.html">State Profiles</a>
+    <a href="methodology.html" class="active">Methodology</a>
+    <a href="csdi_dashboard.html">Dashboard</a>
+  </div>
+  <div class="navbar-actions">
+    <a href="csdi_dashboard.html" style="display:inline-flex;align-items:center;gap:.4rem;padding:.4rem 1rem;border-radius:var(--r);background:var(--accent);color:#fff;font-size:.78rem;font-weight:700;text-decoration:none;">⚡ Dashboard</a>
+    <button class="theme-btn" id="themeBtn" title="Toggle theme">☀️</button>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="meth-hero">
+  <div class="meth-eyebrow">
+    <span style="width:6px;height:6px;border-radius:50%;background:var(--accent-2)"></span>
+    Statistical Methodology · CSDI India
+  </div>
+  <h1 class="meth-title">How CSDI is<br>Computed</h1>
+  <div class="tricolor-bar"><span></span><span></span><span></span></div>
+  <p class="meth-sub">A transparent, reproducible framework using Principal Component Analysis, Bootstrap Confidence Intervals, and Gini-based inequality measures across 36 Indian States &amp; UTs.</p>
+</section>
+
+<!-- Stats row -->
+<div class="meth-stats-row">
+  <div class="meth-stat-pill"><div class="meth-stat-val">36</div><div class="meth-stat-lbl">States &amp; UTs</div></div>
+  <div class="meth-stat-pill"><div class="meth-stat-val">13</div><div class="meth-stat-lbl">Indicators</div></div>
+  <div class="meth-stat-pill"><div class="meth-stat-val">4</div><div class="meth-stat-lbl">Years (2020–23)</div></div>
+  <div class="meth-stat-pill"><div class="meth-stat-val">300</div><div class="meth-stat-lbl">Bootstrap Runs</div></div>
+  <div class="meth-stat-pill"><div class="meth-stat-val">8</div><div class="meth-stat-lbl">Statistical Steps</div></div>
+  <div class="meth-stat-pill"><div class="meth-stat-val">144</div><div class="meth-stat-lbl">Data Points</div></div>
+</div>
+
+<!-- Pipeline flow -->
+<div style="text-align:center;margin-bottom:.5rem;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)">Computation Pipeline</div>
+<div class="pipeline">
+  <div class="pipe-step"><div class="pipe-step-num">01</div><div class="pipe-step-icon">📥</div><div class="pipe-step-label">Raw Data</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-step"><div class="pipe-step-num">02</div><div class="pipe-step-icon">🔄</div><div class="pipe-step-label">Imputation</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-step"><div class="pipe-step-num">03</div><div class="pipe-step-icon">⚖️</div><div class="pipe-step-label">Normalise</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-step"><div class="pipe-step-num">04</div><div class="pipe-step-icon">🧮</div><div class="pipe-step-label">PCA Weights</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-step"><div class="pipe-step-num">05</div><div class="pipe-step-icon">➕</div><div class="pipe-step-label">Composite</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-step"><div class="pipe-step-num">06</div><div class="pipe-step-icon">📊</div><div class="pipe-step-label">Rescale 0–100</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-step"><div class="pipe-step-num">07</div><div class="pipe-step-icon">📉</div><div class="pipe-step-label">Bootstrap CI</div></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-step"><div class="pipe-step-num">08</div><div class="pipe-step-icon">🎯</div><div class="pipe-step-label">Gini &amp; Clusters</div></div>
+</div>
+
+<div class="meth-divider"></div>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<div class="meth-layout">
+
+  <!-- TOC -->
+  <aside class="meth-toc">
+    <div class="meth-toc-title">Contents</div>
+    <nav class="meth-toc-list" id="toc">
+      <a class="meth-toc-link" href="#indicators">13 Indicators</a>
+      <a class="meth-toc-link" href="#normalisation">Normalisation</a>
+      <a class="meth-toc-link" href="#weighting">PCA Weighting</a>
+      <a class="meth-toc-link" href="#composite">Composite Score</a>
+      <a class="meth-toc-link" href="#bootstrap">Bootstrap CI</a>
+      <a class="meth-toc-link" href="#outliers">Outlier Detection</a>
+      <a class="meth-toc-link" href="#inequality">Inequality</a>
+      <a class="meth-toc-link" href="#forecasting">OLS Forecasting</a>
+      <a class="meth-toc-link" href="#limitations">Limitations</a>
+    </nav>
+  </aside>
+
+  <main class="meth-main">
+
+    <!-- ── 01 Indicators ── -->
+    <section class="meth-section reveal" id="indicators">
+      <div class="meth-section-hd">
+        <span class="meth-section-num">01</span>
+        <span class="meth-section-icon">📊</span>
+        <h2 class="meth-section-title">The 13 Development Indicators</h2>
+      </div>
+      <p style="font-size:.88rem;color:var(--text-2);line-height:1.7;margin-bottom:1.2rem;">
+        CSDI is built on <strong>13 evidence-based indicators</strong> spanning five developmental dimensions.
+        Indicators were selected based on data availability across all 36 States &amp; UTs, theoretical importance
+        in development economics, and low inter-indicator collinearity. Each indicator includes a directionality
+        flag: <em>positive</em> (higher = better) or <em>negative</em> (lower = better).
+      </p>
+      <table class="ind-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Indicator</th><th>Dimension</th><th>Unit</th><th>Direction</th><th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Education Index</td><td>Education</td><td>Score</td><td><span class="ind-tag pos">Positive</span></td><td>MoSPI / DISE</td></tr>
+          <tr><td>2</td><td>Medical Facilities</td><td>Health</td><td>Score</td><td><span class="ind-tag pos">Positive</span></td><td>MoHFW / NHM</td></tr>
+          <tr><td>3</td><td>Agriculture</td><td>Agriculture</td><td>Score</td><td><span class="ind-tag pos">Positive</span></td><td>MOSPI / NABARD</td></tr>
+          <tr><td>4</td><td>Infrastructure</td><td>Infrastructure</td><td>Score</td><td><span class="ind-tag pos">Positive</span></td><td>MoRTH / MoPNG</td></tr>
+          <tr><td>5</td><td>Per Capita Income</td><td>Income</td><td>Score</td><td><span class="ind-tag pos">Positive</span></td><td>CSO / NAS</td></tr>
+          <tr><td>6</td><td>Literacy Rate</td><td>Education</td><td>%</td><td><span class="ind-tag pos">Positive</span></td><td>Census / ASER</td></tr>
+          <tr><td>7</td><td>Infant Mortality Rate</td><td>Health</td><td>‰</td><td><span class="ind-tag neg">Negative</span></td><td>SRS / NFHS-5</td></tr>
+          <tr><td>8</td><td>Electricity Access</td><td>Infrastructure</td><td>%</td><td><span class="ind-tag pos">Positive</span></td><td>MoP / SECC</td></tr>
+          <tr><td>9</td><td>Road Density</td><td>Infrastructure</td><td>km/km²</td><td><span class="ind-tag pos">Positive</span></td><td>MoRTH / NHAI</td></tr>
+          <tr><td>10</td><td>GSDP Growth Rate</td><td>Income</td><td>%</td><td><span class="ind-tag pos">Positive</span></td><td>CSO / State Finance</td></tr>
+          <tr><td>11</td><td>Poverty Ratio</td><td>Income</td><td>%</td><td><span class="ind-tag neg">Negative</span></td><td>NFHS-5 / NITI Aayog</td></tr>
+          <tr><td>12</td><td>Women Workforce</td><td>Social</td><td>%</td><td><span class="ind-tag pos">Positive</span></td><td>PLFS / NSO</td></tr>
+          <tr><td>13</td><td>Sanitation Coverage</td><td>Health/Infra</td><td>%</td><td><span class="ind-tag pos">Positive</span></td><td>SBM / NFHS-5</td></tr>
+        </tbody>
+      </table>
+      <div class="callout info" style="margin-top:1.2rem">
+        <span class="callout-icon">ℹ️</span>
+        <div class="callout-body">Missing values (≈ 2.1% of cells) are imputed using the <strong>cross-sectional mean</strong> for that indicator-year pair. All imputed cells are flagged in the dashboard with an asterisk.</div>
+      </div>
+    </section>
+
+    <div class="meth-divider"></div>
+
+    <!-- ── 02 Normalisation ── -->
+    <section class="meth-section reveal" id="normalisation">
+      <div class="meth-section-hd">
+        <span class="meth-section-num">02</span>
+        <span class="meth-section-icon">⚖️</span>
+        <h2 class="meth-section-title">Normalisation Methods</h2>
+      </div>
+      <p style="font-size:.88rem;color:var(--text-2);line-height:1.7;margin-bottom:1.2rem;">
+        Because the 13 indicators are measured in different units (%, ‰, scores, km/km²), they must be
+        standardised before aggregation. The dashboard offers three normalisation modes:
+      </p>
+      <div class="meth-grid">
+        <div class="meth-card" style="border-left:3px solid var(--accent)">
+          <div class="meth-card-title">Min-Max Normalisation <span style="font-size:.65rem;color:var(--text-3);font-weight:400;">(default)</span></div>
+          <div class="formula-label">Formula</div>
+          <div class="formula-block">
+            x_norm = (x − x_min) / (x_max − x_min)<br><br>
+            <span style="color:var(--text-3)">// For negative indicators:</span><br>
+            x_norm = 1 − (x − x_min) / (x_max − x_min)
+          </div>
+          <div class="meth-card-body">Maps all values to <strong>[0, 1]</strong>. Sensitive to extreme outliers but preserves the relative spread of data. Used as the default because it is intuitive and transparent.</div>
+        </div>
+        <div class="meth-card" style="border-left:3px solid var(--violet)">
+          <div class="meth-card-title">Z-Score Standardisation</div>
+          <div class="formula-label">Formula</div>
+          <div class="formula-block">
+            z = (x − μ) / σ<br><br>
+            <span style="color:var(--text-3)">// For negative indicators:</span><br>
+            z = −(x − μ) / σ
+          </div>
+          <div class="meth-card-body">Centers on the mean (μ = 0, σ = 1). <strong>Robust to outliers</strong> relative to min-max. Recommended for states with extreme values (e.g., Delhi road density).</div>
+        </div>
+        <div class="meth-card" style="border-left:3px solid var(--emerald)">
+          <div class="meth-card-title">Rank Normalisation</div>
+          <div class="formula-label">Formula</div>
+          <div class="formula-block">
+            x_norm = rank(x) / N<br><br>
+            <span style="color:var(--text-3)">// N = number of states</span><br>
+            rank = 1…36 (ascending)
+          </div>
+          <div class="meth-card-body">Converts values to ordinal ranks divided by N. <strong>Completely outlier-immune</strong>. Sacrifices information about the magnitude of differences between states.</div>
+        </div>
+      </div>
+      <div class="callout warning">
+        <span class="callout-icon">⚠️</span>
+        <div class="callout-body">The normalisation is applied <strong>within each year</strong>, so inter-year comparisons are meaningful only at the composite level, not at the individual normalised indicator level.</div>
+      </div>
+    </section>
+
+    <div class="meth-divider"></div>
+
+    <!-- ── 03 Weighting ── -->
+    <section class="meth-section reveal" id="weighting">
+      <div class="meth-section-hd">
+        <span class="meth-section-num">03</span>
+        <span class="meth-section-icon">🧮</span>
+        <h2 class="meth-section-title">PCA-Derived Indicator Weights</h2>
+      </div>
+      <p style="font-size:.88rem;color:var(--text-2);line-height:1.7;margin-bottom:1.2rem;">
+        Rather than assigning equal weights, CSDI uses <strong>Principal Component Analysis (PCA)</strong> to let the data
+        determine weights empirically. The loadings of the first principal component (which explains the most
+        variance) are used as indicator weights.
+      </p>
+      <div class="step-list">
+        <div class="step-item"><div class="step-num">1</div><div class="step-content"><div class="step-title">Build the Normalised Data Matrix</div><div class="step-body">Construct matrix X of shape (36 states × 13 indicators), each column z-score normalised to zero mean.</div></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-content"><div class="step-title">Compute Covariance Matrix</div><div class="step-body">C = Xᵀ X / (n−1) — a 13×13 symmetric matrix capturing pairwise indicator relationships.</div></div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-content"><div class="step-title">Power Iteration (60 steps)</div><div class="step-body">Iteratively compute the dominant eigenvector v: v ← Cv / ‖Cv‖ until convergence. This is the first PC loading vector.</div></div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-content"><div class="step-title">Absolute Normalisation of Loadings</div><div class="step-body">Weights wₖ = |vₖ| / Σ|vⱼ|. Absolute values ensure all indicators contribute positively; sum to 1 for valid aggregation.</div></div></div>
+      </div>
+      <div class="formula-block" style="margin-top:1.2rem">
+        w_k  =  |v_k|  /  Σ_{j=1}^{13} |v_j|<br><br>
+        where v = argmax_{‖v‖=1} vᵀ C v   (first principal component)
+      </div>
+      <div style="font-size:.78rem;color:var(--text-2);margin:1.2rem 0 .6rem;font-weight:600">Approximate PCA Weights — 2023 (Equal-weights baseline = 0.077)</div>
+      <div class="weight-bars">
+        <div class="weight-bar-row"><div class="weight-bar-label">Education Index</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:82%"></div></div><div class="weight-bar-val">0.096</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">Medical Facilities</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:78%"></div></div><div class="weight-bar-val">0.091</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">Infrastructure</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:74%"></div></div><div class="weight-bar-val">0.087</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">Electricity Access</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:71%"></div></div><div class="weight-bar-val">0.083</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">Sanitation</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:69%"></div></div><div class="weight-bar-val">0.081</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">Literacy Rate</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:67%"></div></div><div class="weight-bar-val">0.079</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">Poverty Ratio</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:63%"></div></div><div class="weight-bar-val">0.074</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">Per Capita Income</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:61%"></div></div><div class="weight-bar-val">0.072</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">IMR</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:58%"></div></div><div class="weight-bar-val">0.068</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">GSDP Growth</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:55%"></div></div><div class="weight-bar-val">0.064</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">Agriculture</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:52%"></div></div><div class="weight-bar-val">0.061</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">Road Density</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:49%"></div></div><div class="weight-bar-val">0.057</div></div>
+        <div class="weight-bar-row"><div class="weight-bar-label">Women Workforce</div><div class="weight-bar-track"><div class="weight-bar-fill" style="width:46%"></div></div><div class="weight-bar-val">0.054</div></div>
+      </div>
+    </section>
+
+    <div class="meth-divider"></div>
+
+    <!-- ── 04 Composite Score ── -->
+    <section class="meth-section reveal" id="composite">
+      <div class="meth-section-hd">
+        <span class="meth-section-num">04</span>
+        <span class="meth-section-icon">➕</span>
+        <h2 class="meth-section-title">Composite Score Computation</h2>
+      </div>
+      <p style="font-size:.88rem;color:var(--text-2);line-height:1.7;margin-bottom:1.2rem;">
+        The raw composite score is a weighted sum of the normalised indicator values for each state-year combination.
+        This raw score is then <strong>linearly rescaled to 0–100</strong> across all states within each year.
+      </p>
+      <div class="formula-block">
+        <span style="color:var(--text-3)">// Step 1: Weighted sum</span><br>
+        raw_score(s, y) = Σ_{k=1}^{13} w_k · x_norm(s, y, k)<br><br>
+        <span style="color:var(--text-3)">// Step 2: Rescale to 0–100 within year</span><br>
+        CSDI(s, y) = 100 · (raw_score(s,y) − min_s) / (max_s − min_s)
+      </div>
+      <div class="callout success">
+        <span class="callout-icon">✅</span>
+        <div class="callout-body"><strong>Why rescale per year?</strong> Each year's cross-section is independently normalised. This ensures the full 0–100 range is used each year, making within-year rank comparisons robust even if absolute development levels change over time.</div>
+      </div>
+      <div class="meth-grid" style="margin-top:1.2rem">
+        <div class="meth-card">
+          <div class="meth-card-title">Score Interpretation</div>
+          <div class="meth-card-body">
+            <ul style="padding-left:1.2rem;display:flex;flex-direction:column;gap:.4rem">
+              <li><strong style="color:var(--emerald)">80–100:</strong> High Development — top 33% of states</li>
+              <li><strong style="color:var(--amber)">45–80:</strong> Medium Development — middle 34%</li>
+              <li><strong style="color:var(--red)">0–44:</strong> Low Development — bottom 33%</li>
+            </ul>
+          </div>
+        </div>
+        <div class="meth-card">
+          <div class="meth-card-title">Three Weighting Modes</div>
+          <div class="meth-card-body">
+            <ul style="padding-left:1.2rem;display:flex;flex-direction:column;gap:.4rem">
+              <li><strong>Equal:</strong> wₖ = 1/13 ≈ 0.077 for all k</li>
+              <li><strong>PCA:</strong> Data-driven via first principal component</li>
+              <li><strong>Custom:</strong> User-defined sliders in the dashboard</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="meth-divider"></div>
+
+    <!-- ── 05 Bootstrap CI ── -->
+    <section class="meth-section reveal" id="bootstrap">
+      <div class="meth-section-hd">
+        <span class="meth-section-num">05</span>
+        <span class="meth-section-icon">📉</span>
+        <h2 class="meth-section-title">Bootstrap 95% Confidence Intervals</h2>
+      </div>
+      <p style="font-size:.88rem;color:var(--text-2);line-height:1.7;margin-bottom:1.2rem;">
+        Every CSDI score is accompanied by a <strong>95% Bootstrap Confidence Interval</strong> (B = 300 resamples)
+        to quantify uncertainty arising from the choice of indicator weights. A wide CI suggests the state's ranking
+        is sensitive to weighting assumptions.
+      </p>
+      <div class="step-list">
+        <div class="step-item"><div class="step-num">1</div><div class="step-content"><div class="step-title">Fix the Target State</div><div class="step-body">For state s in year y, take its normalised indicator vector x_s = (x₁, …, x₁₃).</div></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-content"><div class="step-title">Resample Cross-Sectional Columns</div><div class="step-body">For each bootstrap iteration b = 1…300, randomly draw one value per indicator column from all 36 states. Mix 70% state's own value + 30% drawn value.</div></div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-content"><div class="step-title">Compute Bootstrapped Score</div><div class="step-body">Apply the current weight vector w to compute a score sample. Store all 300 samples.</div></div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-content"><div class="step-title">2.5th–97.5th Percentile</div><div class="step-body">Sort all 300 samples. CI = [samples[7], samples[292]], giving a 95% empirical confidence interval.</div></div></div>
+      </div>
+      <div class="formula-block">
+        <span style="color:var(--text-3)">// Bootstrapped score for iteration b:</span><br>
+        score_b = Σ_k w_k · (0.7 · x_{s,k} + 0.3 · x̃_{b,k})<br><br>
+        <span style="color:var(--text-3)">// CI from sorted samples:</span><br>
+        CI_95 = [P_{2.5}(score_1…score_B), P_{97.5}(score_1…score_B)]
+      </div>
+    </section>
+
+    <div class="meth-divider"></div>
+
+    <!-- ── 06 Outliers ── -->
+    <section class="meth-section reveal" id="outliers">
+      <div class="meth-section-hd">
+        <span class="meth-section-num">06</span>
+        <span class="meth-section-icon">🚨</span>
+        <h2 class="meth-section-title">MAD Outlier Detection</h2>
+      </div>
+      <p style="font-size:.88rem;color:var(--text-2);line-height:1.7;margin-bottom:1.2rem;">
+        States with unusually high or low CSDI scores relative to their peers are flagged as outliers using the
+        <strong>Modified Z-score</strong> based on the Median Absolute Deviation (MAD). This is more robust than
+        the standard Z-score because it uses medians rather than means.
+      </p>
+      <div class="formula-block">
+        MAD = median(|score_i − median(scores)|)<br><br>
+        Modified Z-score = 0.6745 · (score_i − median) / MAD<br><br>
+        <span style="color:var(--text-3)">// Outlier flag if |Modified Z| ≥ 3.5</span>
+      </div>
+      <div class="meth-grid">
+        <div class="meth-card">
+          <div class="meth-card-title">Why MAD over Standard Z-Score?</div>
+          <div class="meth-card-body">The standard Z-score uses the mean, which is itself pulled by outliers — creating a circular problem. MAD is <strong>breakdown-point 50%</strong>, meaning up to half the data can be extreme without distorting the outlier detection.</div>
+        </div>
+        <div class="meth-card">
+          <div class="meth-card-title">Typical Outliers (2023)</div>
+          <div class="meth-card-body">States like <strong>Kerala</strong>, <strong>Delhi</strong>, and <strong>Chandigarh</strong> frequently appear as positive outliers. <strong>Bihar</strong> and <strong>Jharkhand</strong> appear as negative outliers. Outliers are shown in amber in the ranking table.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="meth-divider"></div>
+
+    <!-- ── 07 Inequality ── -->
+    <section class="meth-section reveal" id="inequality">
+      <div class="meth-section-hd">
+        <span class="meth-section-num">07</span>
+        <span class="meth-section-icon">🎯</span>
+        <h2 class="meth-section-title">Inequality Measures: Gini &amp; Sigma Convergence</h2>
+      </div>
+      <div class="meth-grid">
+        <div class="meth-card" style="border-left:3px solid var(--accent)">
+          <div class="meth-card-title">Gini Coefficient</div>
+          <div class="formula-label">Formula</div>
+          <div class="formula-block" style="font-size:.78rem">
+            G = Σᵢ (2i − n − 1) · score_i<br>
+                ─────────────────────────<br>
+                n · Σᵢ score_i<br><br>
+            <span style="color:var(--text-3)">// scores sorted ascending</span>
+          </div>
+          <div class="meth-card-body" style="margin-top:.6rem">G = 0 means perfect equality (all states identical). G = 1 means maximum inequality. CSDI Gini tracks whether inter-state development gaps are narrowing over time.</div>
+        </div>
+        <div class="meth-card" style="border-left:3px solid var(--violet)">
+          <div class="meth-card-title">Sigma (σ) Convergence</div>
+          <div class="formula-label">Formula</div>
+          <div class="formula-block" style="font-size:.78rem">
+            σ_y = std(CSDI scores in year y)<br><br>
+            Convergence: σ_{2023} &lt; σ_{2020}
+          </div>
+          <div class="meth-card-body" style="margin-top:.6rem">If the standard deviation of CSDI scores is decreasing over time, states are <strong>converging</strong> — a sign of successful catch-up growth among lagging states. Visualised in the Convergence Chart in the dashboard.</div>
+        </div>
+      </div>
+      <div class="callout info" style="margin-top:1.2rem">
+        <span class="callout-icon">📌</span>
+        <div class="callout-body"><strong>Key finding (2020–2023):</strong> India's inter-state CSDI Gini decreased from ≈ 0.13 to ≈ 0.11, indicating modest convergence — though large absolute gaps between top and bottom quintile states persist.</div>
+      </div>
+    </section>
+
+    <div class="meth-divider"></div>
+
+    <!-- ── 08 Forecasting ── -->
+    <section class="meth-section reveal" id="forecasting">
+      <div class="meth-section-hd">
+        <span class="meth-section-num">08</span>
+        <span class="meth-section-icon">📐</span>
+        <h2 class="meth-section-title">OLS Regression Forecasting (2026)</h2>
+      </div>
+      <p style="font-size:.88rem;color:var(--text-2);line-height:1.7;margin-bottom:1.2rem;">
+        Each indicator for each state is projected to 2026 using <strong>Ordinary Least Squares (OLS) regression</strong>
+        fitted on 2020–2023 values. The model uses year as the single predictor.
+      </p>
+      <div class="formula-block">
+        <span style="color:var(--text-3)">// OLS on (t, x_t) for t ∈ {2020, 2021, 2022, 2023}</span><br>
+        slope     = (n·Σtx − ΣtΣx) / (n·Σt² − (Σt)²)<br>
+        intercept = (Σx − slope·Σt) / n<br><br>
+        x̂_{2026} = slope · 2026 + intercept
+      </div>
+      <div class="meth-grid">
+        <div class="meth-card">
+          <div class="meth-card-title">Validation: Leave-Last-Year-Out CV</div>
+          <div class="meth-card-body">Models are validated by fitting on 2020–2022 and predicting 2023. Mean Absolute Error (MAE) across all state-indicator pairs is used to assess forecast quality before projecting to 2026.</div>
+        </div>
+        <div class="meth-card">
+          <div class="meth-card-title">Caveats</div>
+          <div class="meth-card-body">With only 4 data points per series, OLS forecasts are <strong>indicative, not predictive</strong>. Non-linear trends (policy shocks, COVID effects) may not be captured. Treat 2026 projections as a linear extrapolation baseline only.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="meth-divider"></div>
+
+    <!-- ── Limitations ── -->
+    <section class="meth-section reveal" id="limitations">
+      <div class="meth-section-hd">
+        <span class="meth-section-num">09</span>
+        <span class="meth-section-icon">⚠️</span>
+        <h2 class="meth-section-title">Limitations &amp; Future Work</h2>
+      </div>
+      <div class="meth-grid">
+        <div class="meth-card">
+          <div class="meth-card-title">Short Time Series</div>
+          <div class="meth-card-body">Four years (2020–2023) limits the reliability of trend analysis and OLS forecasts. Extending the series to 2015–2023 would substantially improve robustness.</div>
+        </div>
+        <div class="meth-card">
+          <div class="meth-card-title">Aggregate Indicators</div>
+          <div class="meth-card-body">Some indicators (Education Index, Infrastructure Score) are themselves composites. The underlying sub-indicators are not granular enough to capture intra-state disparities between districts.</div>
+        </div>
+        <div class="meth-card">
+          <div class="meth-card-title">Annual Normalisation</div>
+          <div class="meth-card-body">Within-year normalisation means a state's score can fall even if its absolute indicator values improve — if other states improve faster. Absolute scores based on fixed benchmarks would complement this.</div>
+        </div>
+        <div class="meth-card">
+          <div class="meth-card-title">Planned Improvements</div>
+          <div class="meth-card-body">
+            <ul style="padding-left:1.2rem;display:flex;flex-direction:column;gap:.3rem">
+              <li>District-level granularity (DLHS data)</li>
+              <li>Multidimensional Poverty Index integration</li>
+              <li>Bayesian weight uncertainty quantification</li>
+              <li>Inter-state migration adjustment factors</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section style="padding:2rem 2rem 4rem;text-align:center">
+      <div class="cta-banner">
+        <div class="cta-banner-title">Explore the Data</div>
+        <div class="cta-banner-sub">See these methods in action across 36 states and 4 years in the full interactive dashboard.</div>
+        <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;position:relative;z-index:1;">
+          <a href="csdi_dashboard.html" class="btn-primary">⚡ Open Dashboard</a>
+          <a href="state-profiles.html" class="btn-outline">🗺️ State Profiles</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">CSDI</div>
+      <div class="footer-brand-desc">Composite State Development Index — an open research framework for measuring multidimensional development across India's 36 States &amp; UTs.</div>
+    </div>
+    <div>
+      <div class="footer-col-title">Pages</div>
+      <div class="footer-links">
+        <a href="index.html">Landing Page</a>
+        <a href="csdi_dashboard.html">Full Dashboard</a>
+        <a href="state-profiles.html">State Profiles</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="development.csv" download>Download Data</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Data Sources</div>
+      <div class="footer-links">
+        <a href="#">MoSPI</a><a href="#">NFHS-5</a>
+        <a href="#">Govt. of India</a><a href="#">World Bank</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 CSDI Research · 36 States &amp; UTs · 13 Indicators · 2020–2023</span>
+    <span class="footer-bottom-badge">
+      <span style="width:6px;height:6px;border-radius:50%;background:var(--emerald);display:inline-block"></span>
+      Open Research
+    </span>
+  </div>
+</footer>
+
+<script>
+/* scroll progress */
+window.addEventListener("scroll",()=>{
+  const bar=document.getElementById("scrollProgress");
+  const s=document.documentElement.scrollTop,t=document.documentElement.scrollHeight-document.documentElement.clientHeight;
+  if(bar)bar.style.width=(t>0?s/t*100:0)+"%";
+},{passive:true});
+
+/* theme toggle */
+document.getElementById("themeBtn")?.addEventListener("click",()=>{
+  const r=document.documentElement,b=document.getElementById("themeBtn");
+  r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";
+  b.textContent=r.dataset.theme==="dark"?"☀️":"🌙";
+});
+
+/* scroll reveal */
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");obs.unobserve(e.target)}})},{threshold:.07});
+document.querySelectorAll(".reveal").forEach(el=>obs.observe(el));
+
+/* TOC active highlight */
+const tocLinks=document.querySelectorAll(".meth-toc-link");
+const sections=[...tocLinks].map(a=>document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+const tocObs=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      const id=e.target.id;
+      tocLinks.forEach(l=>l.classList.toggle("active",l.getAttribute("href")==="#"+id));
+    }
+  });
+},{threshold:.35,rootMargin:"-80px 0px -40% 0px"});
+sections.forEach(s=>tocObs.observe(s));
+
+/* Animate weight bars on scroll */
+const wbObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll(".weight-bar-fill").forEach(b=>{const w=b.style.width;b.style.width="0%";requestAnimationFrame(()=>{setTimeout(()=>{b.style.width=w},50)})});wbObs.unobserve(e.target)}})},{threshold:.3});
+document.querySelectorAll(".weight-bars").forEach(el=>wbObs.observe(el));
+</script>
+</body>
+</html>

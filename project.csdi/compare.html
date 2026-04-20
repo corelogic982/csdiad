@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CSDI — Multi-State Comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+/* ────────────────────────────────────────────
+   COMPARE PAGE  — full-page multi-state tool
+──────────────────────────────────────────── */
+:root{
+  --accent:#6366f1;--accent-2:#818cf8;--accent-dim:rgba(99,102,241,.13);
+  --violet:#a78bfa;--emerald:#10b981;--amber:#f59e0b;--rose:#fb7185;
+  --teal:#14b8a6;--sky:#0ea5e9;
+  --bg:#04050f;--surface:rgba(12,14,29,.95);--surface-2:rgba(19,22,39,.9);
+  --border:rgba(42,48,96,.55);--border-hi:rgba(99,102,241,.3);
+  --text:#eef0ff;--text-2:#8b92c4;--text-3:#424873;
+  --r:10px;--r-lg:16px;--r-xl:22px;--ease:cubic-bezier(.4,0,.2,1);
+  --font:'Inter',system-ui,sans-serif;
+  --font-display:'Syne','Inter',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+[data-theme="light"]{
+  --bg:#f0f2fc;--surface:rgba(255,255,255,.97);--surface-2:#f5f6ff;
+  --border:rgba(180,190,230,.5);--text:#12152e;--text-2:#3d4472;--text-3:#8891c0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.6}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 60% at 10% 20%,rgba(99,102,241,.08) 0%,transparent 60%),
+    radial-gradient(ellipse 55% 50% at 85% 75%,rgba(167,139,250,.07) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 45% at 50% 50%,rgba(16,185,129,.04) 0%,transparent 55%);
+  animation:bgPulse 18s ease-in-out infinite alternate}
+@keyframes bgPulse{0%{opacity:.7;transform:scale(1)}100%{opacity:1;transform:scale(1.04) translate(-6px,10px)}}
+body>*{position:relative;z-index:1}
+
+a{color:inherit;text-decoration:none}
+.gradient-text{background:linear-gradient(135deg,#eef0ff 0%,var(--accent-2) 55%,var(--violet) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.28rem 1rem;border-radius:99px;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.22);font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;backdrop-filter:blur(16px)}
+
+/* ── Scroll progress ── */
+#sp{position:fixed;top:0;left:0;height:2px;z-index:9999;background:linear-gradient(90deg,#ff9933,var(--accent),#10b981);width:0%;pointer-events:none;transition:width .1s linear}
+
+/* ── Hero ── */
+.cp-hero{
+  padding:8rem 2rem 4rem;text-align:center;
+  background:radial-gradient(ellipse 75% 65% at 50% 0%,rgba(99,102,241,.11) 0%,transparent 65%);
+  border-bottom:1px solid var(--border);
+}
+.cp-hero h1{font-family:var(--font-display);font-size:clamp(2rem,5vw,3.6rem);font-weight:900;letter-spacing:-.04em;line-height:1.1;margin:.7rem 0 1rem}
+.cp-hero p{font-size:.95rem;color:var(--text-2);max-width:560px;margin:0 auto 2rem;line-height:1.75}
+
+/* ── State selector panel ── */
+.cp-selector{
+  max-width:1260px;margin:0 auto;padding:1.5rem 2rem;
+  display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:60px;z-index:90;
+  background:rgba(4,5,15,.94);backdrop-filter:blur(20px);
+}
+.cp-sel-group{display:flex;flex-direction:column;gap:.35rem}
+.cp-sel-label{font-size:.65rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text-3)}
+.cp-select{
+  padding:.55rem 1rem;border-radius:var(--r);
+  background:var(--surface-2);border:1px solid var(--border);
+  color:var(--text);font-size:.82rem;outline:none;cursor:pointer;
+  min-width:175px;transition:border-color .15s,box-shadow .15s;
+}
+.cp-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+.cp-year-select{min-width:100px}
+.cp-add-btn{
+  padding:.55rem 1.1rem;border-radius:var(--r);
+  background:var(--accent-dim);border:1px solid rgba(99,102,241,.3);
+  color:var(--accent-2);font-size:.8rem;font-weight:700;
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.cp-add-btn:hover{background:rgba(99,102,241,.22);border-color:var(--accent)}
+.cp-clear-btn{
+  padding:.55rem 1.1rem;border-radius:var(--r);
+  background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.2);
+  color:#fb7185;font-size:.8rem;font-weight:700;
+  cursor:pointer;transition:all .15s;
+}
+.cp-clear-btn:hover{background:rgba(251,113,133,.14)}
+
+/* ── Active states chips ── */
+.cp-state-chips{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.cp-chip{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.35rem .85rem;border-radius:99px;font-size:.75rem;font-weight:600;
+  border:1px solid var(--_chip-border,rgba(99,102,241,.3));
+  background:var(--_chip-bg,rgba(99,102,241,.1));
+  color:var(--_chip-color,var(--accent-2));
+  cursor:default;transition:all .15s;
+}
+.cp-chip-x{cursor:pointer;opacity:.6;font-size:.7rem;transition:opacity .1s}
+.cp-chip-x:hover{opacity:1}
+
+/* ── Main layout ── */
+.cp-wrap{max-width:1260px;margin:0 auto;padding:2rem}
+
+/* ── Score header cards ── */
+.cp-score-band{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2rem}
+.cp-score-card{
+  flex:1;min-width:170px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-xl);padding:1.3rem 1.5rem;
+  position:relative;overflow:hidden;
+  border-top:3px solid var(--_cc,var(--accent));
+  transition:transform .2s,box-shadow .2s;
+}
+.cp-score-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.cp-sc-name{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-sc-val{font-family:var(--font-display);font-size:2.6rem;font-weight:800;line-height:1;color:var(--_cc,var(--accent-2))}
+.cp-sc-rank{font-size:.73rem;color:var(--text-2);margin-top:.3rem}
+.cp-sc-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:.8rem}
+.cp-sc-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--_cc,var(--accent)),var(--violet));transition:width 1s var(--ease)}
+
+/* ── Chart section ── */
+.cp-chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem}
+.cp-chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:1.5rem}
+.cp-chart-card.full{grid-column:1/-1}
+.cp-chart-head{margin-bottom:1.1rem}
+.cp-chart-title{font-family:var(--font-display);font-size:.98rem;font-weight:700;letter-spacing:-.02em}
+.cp-chart-sub{font-size:.73rem;color:var(--text-2);margin-top:.2rem}
+.cp-chart-body{position:relative;height:300px}
+.cp-chart-body.tall{height:380px}
+.cp-chart-body.xlarge{height:440px}
+
+/* ── Indicator detail table ── */
+.cp-ind-wrap{overflow-x:auto;border-radius:var(--r-lg);border:1px solid var(--border);margin-bottom:2rem}
+.cp-ind-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.cp-ind-table thead th{
+  padding:.8rem 1rem;background:rgba(19,22,39,.97);
+  font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);
+  border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;
+}
+.cp-ind-table thead th.val-col{text-align:center;min-width:110px}
+.cp-ind-table tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+.cp-ind-table tbody tr:last-child{border-bottom:none}
+.cp-ind-table tbody tr:hover{background:rgba(99,102,241,.04)}
+.cp-ind-table td{padding:.7rem 1rem;vertical-align:middle}
+.cp-ind-table td.val-col{text-align:center}
+.ind-name-cell{display:flex;align-items:center;gap:.55rem;font-weight:600;white-space:nowrap}
+.ind-icon{font-size:1rem;flex-shrink:0}
+.val-cell{font-family:var(--font-mono);font-size:.78rem;font-weight:600}
+.val-best{color:#10b981;background:rgba(16,185,129,.1);border-radius:5px;padding:.15rem .4rem}
+.val-worst{color:#fb7185;background:rgba(251,113,133,.08);border-radius:5px;padding:.15rem .4rem}
+.val-mid{color:var(--text-2)}
+.bar-cell{min-width:80px}
+.mini-bar-wrap{height:5px;border-radius:3px;background:rgba(255,255,255,.05);overflow:hidden}
+.mini-bar-fill{height:100%;border-radius:3px;transition:width .9s var(--ease)}
+
+/* ── Rank shift timeline ── */
+.cp-timeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-bottom:2rem}
+.cp-timeline-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:1.2rem;
+  border-left:3px solid var(--_tcc,var(--accent));
+}
+.cp-tl-name{font-size:.78rem;font-weight:700;color:var(--text);margin-bottom:.7rem;
+  display:flex;align-items:center;gap:.5rem}
+.cp-tl-dot{width:8px;height:8px;border-radius:50%;background:var(--_tcc,var(--accent));flex-shrink:0}
+.cp-tl-row{display:flex;align-items:center;justify-content:space-between;padding:.25rem 0;
+  border-bottom:1px solid rgba(255,255,255,.04);font-size:.76rem}
+.cp-tl-row:last-child{border-bottom:none}
+.cp-tl-year{color:var(--text-3);font-size:.68rem;font-family:var(--font-mono)}
+.cp-tl-score{font-family:var(--font-mono);font-weight:700;color:var(--text)}
+.cp-tl-rank{font-size:.68rem;color:var(--text-3)}
+.cp-tl-delta{font-size:.68rem;font-weight:700}
+.delta-pos{color:#10b981}
+.delta-neg{color:#fb7185}
+.delta-neu{color:var(--text-3)}
+
+/* ── Empty / placeholder state ── */
+.cp-empty{
+  text-align:center;padding:5rem 2rem;
+  display:flex;flex-direction:column;align-items:center;gap:1rem;
+}
+.cp-empty-icon{font-size:3rem;opacity:.4}
+.cp-empty-title{font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--text-2)}
+.cp-empty-sub{font-size:.85rem;color:var(--text-3);max-width:340px;line-height:1.65}
+
+/* ── Insight cards ── */
+.cp-insights{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-bottom:2rem}
+.cp-insight{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:1.2rem 1.4rem;
+  display:flex;gap:.9rem;align-items:flex-start;
+}
+.cp-insight-icon{font-size:1.4rem;flex-shrink:0;line-height:1.2}
+.cp-insight-title{font-weight:700;font-size:.85rem;margin-bottom:.25rem}
+.cp-insight-body{font-size:.78rem;color:var(--text-2);line-height:1.6}
+
+/* ── Responsive ── */
+@media(max-width:900px){.cp-chart-grid{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .cp-hero{padding:6rem 1.25rem 3rem}
+  .cp-wrap{padding:1.5rem 1.25rem}
+  .cp-selector{padding:1rem 1.25rem}
+  .cp-chart-body{height:240px}
+  .cp-chart-body.tall{height:280px}
+  .cp-chart-body.xlarge{height:320px}
+}
+</style>
+</head>
+<body>
+<div id="sp"></div>
+
+<!-- ── Navbar ── -->
+<nav class="navbar" id="navbar">
+  <a class="navbar-brand" href="index.html">
+    <div class="navbar-brand-icon">C</div>
+    <span class="navbar-brand-name">CSDI <span>India</span></span>
+  </a>
+  <div class="navbar-links">
+    <a href="state-profiles.html">State Profiles</a>
+    <a href="methodology.html">Methodology</a>
+    <a href="forecasts.html">Forecasts</a>
+    <a href="compare.html" style="color:var(--accent-2)">Compare</a>
+  </div>
+  <div class="navbar-actions">
+    <a href="csdi_dashboard.html" style="display:inline-flex;align-items:center;gap:.4rem;padding:.4rem 1rem;border-radius:var(--r);background:var(--accent);color:#fff;font-size:.78rem;font-weight:700;text-decoration:none;">⚡ Dashboard</a>
+    <button class="theme-btn" id="themeBtn" title="Toggle theme">☀️</button>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="cp-hero">
+  <div class="eyebrow">⚖️ Side-by-Side Analysis · Up to 5 States</div>
+  <h1 class="gradient-text">Multi-State<br>Comparison Tool</h1>
+  <p>Compare any combination of India's 36 states and UTs across all 13 development indicators, composite CSDI scores, rank trajectories, and year-over-year trends.</p>
+</section>
+
+<!-- ── State selector ── -->
+<div class="cp-selector" id="cpSelector">
+  <div class="cp-sel-group">
+    <div class="cp-sel-label">Add State / UT</div>
+    <select class="cp-select" id="stateSelect"></select>
+  </div>
+  <div class="cp-sel-group">
+    <div class="cp-sel-label">Year</div>
+    <select class="cp-select cp-year-select" id="yearSelect">
+      <option value="2023" selected>2023</option>
+      <option value="2022">2022</option>
+      <option value="2021">2021</option>
+      <option value="2020">2020</option>
+    </select>
+  </div>
+  <button class="cp-add-btn" id="addBtn">＋ Add State</button>
+  <div class="cp-state-chips" id="stateChips"></div>
+  <button class="cp-clear-btn" id="clearBtn">✕ Clear All</button>
+</div>
+
+<!-- ── Content ── -->
+<div class="cp-wrap" id="cpWrap">
+
+  <!-- Empty state -->
+  <div class="cp-empty" id="cpEmpty">
+    <div class="cp-empty-icon">🗺️</div>
+    <div class="cp-empty-title">Select states to compare</div>
+    <div class="cp-empty-sub">Use the panel above to add up to 5 states or UTs. The comparison dashboard will appear here.</div>
+  </div>
+
+  <!-- Comparison dashboard (hidden until states selected) -->
+  <div id="cpDash" style="display:none">
+
+    <!-- Score overview band -->
+    <div style="margin-bottom:1.5rem">
+      <div class="eyebrow" style="margin-bottom:1rem">Composite CSDI Scores</div>
+      <div class="cp-score-band" id="cpScoreBand"></div>
+    </div>
+
+    <!-- Charts row 1 -->
+    <div class="cp-chart-grid">
+      <div class="cp-chart-card full">
+        <div class="cp-chart-head">
+          <div class="cp-chart-title">CSDI Score Trajectory 2020–2023</div>
+          <div class="cp-chart-sub">Year-by-year composite scores — all selected states</div>
+        </div>
+        <div class="cp-chart-body xlarge"><canvas id="chartTrend"></canvas></div>
+      </div>
+      <div class="cp-chart-card">
+        <div class="cp-chart-head">
+          <div class="cp-chart-title">Radar — All 13 Indicators</div>
+          <div class="cp-chart-sub">Normalised scores (0–100) · selected year</div>
+        </div>
+        <div class="cp-chart-body tall"><canvas id="chartRadar"></canvas></div>
+      </div>
+      <div class="cp-chart-card">
+        <div class="cp-chart-head">
+          <div class="cp-chart-title">Grouped Bar — Indicator Comparison</div>
+          <div class="cp-chart-sub">Side-by-side normalised indicator scores</div>
+        </div>
+        <div class="cp-chart-body tall"><canvas id="chartBar"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Insights ── -->
+    <div class="eyebrow" style="margin-bottom:1rem">🔍 Key Insights</div>
+    <div class="cp-insights" id="cpInsights"></div>
+
+    <!-- Indicator table ── -->
+    <div class="eyebrow" style="margin-bottom:1rem">📋 Full Indicator Breakdown</div>
+    <div class="cp-ind-wrap">
+      <table class="cp-ind-table" id="indTable">
+        <thead id="indTableHead"></thead>
+        <tbody id="indTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Rank trajectory ── -->
+    <div class="eyebrow" style="margin-bottom:1rem">📈 Year-by-Year Performance</div>
+    <div class="cp-timeline" id="cpTimeline"></div>
+
+    <!-- Polar / doughnut chart ── -->
+    <div class="cp-chart-grid">
+      <div class="cp-chart-card">
+        <div class="cp-chart-head">
+          <div class="cp-chart-title">Score Composition</div>
+          <div class="cp-chart-sub">Indicator contribution to composite score · selected year</div>
+        </div>
+        <div class="cp-chart-body tall"><canvas id="chartPolar"></canvas></div>
+      </div>
+      <div class="cp-chart-card">
+        <div class="cp-chart-head">
+          <div class="cp-chart-title">Year-on-Year Gain / Loss</div>
+          <div class="cp-chart-sub">Annual score change for each selected state</div>
+        </div>
+        <div class="cp-chart-body tall"><canvas id="chartYoY"></canvas></div>
+      </div>
+    </div>
+
+  </div><!-- /#cpDash -->
+</div><!-- /.cp-wrap -->
+
+<!-- ── Footer ── -->
+<footer class="footer">
+  <div class="footer-inner" style="max-width:1200px;margin:0 auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:.7rem">
+        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--violet));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;color:#fff">C</div>
+        <div>
+          <div style="font-weight:800;font-size:.95rem;color:var(--accent-2)">CSDI India</div>
+          <div style="font-size:.7rem;color:var(--text-3)">Composite State Development Index</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+        <a href="index.html" style="font-size:.78rem;color:var(--text-3);transition:color .15s" onmouseover="this.style.color='var(--accent-2)'" onmouseout="this.style.color='var(--text-3)'">Home</a>
+        <a href="state-profiles.html" style="font-size:.78rem;color:var(--text-3);transition:color .15s" onmouseover="this.style.color='var(--accent-2)'" onmouseout="this.style.color='var(--text-3)'">Profiles</a>
+        <a href="methodology.html" style="font-size:.78rem;color:var(--text-3);transition:color .15s" onmouseover="this.style.color='var(--accent-2)'" onmouseout="this.style.color='var(--text-3)'">Methodology</a>
+        <a href="forecasts.html" style="font-size:.78rem;color:var(--text-3);transition:color .15s" onmouseover="this.style.color='var(--accent-2)'" onmouseout="this.style.color='var(--text-3)'">Forecasts</a>
+        <a href="csdi_dashboard.html" style="font-size:.78rem;color:var(--text-3);transition:color .15s" onmouseover="this.style.color='var(--accent-2)'" onmouseout="this.style.color='var(--text-3)'">Dashboard</a>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;padding-top:1.2rem;font-size:.72rem;color:var(--text-3)">
+      <span>© 2026 CSDI Research · 36 States &amp; UTs · 13 Indicators · 2020–2023</span>
+      <span style="display:inline-flex;align-items:center;gap:.5rem;padding:.3rem .85rem;border-radius:99px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.18);font-size:.7rem;color:var(--accent-2)">
+        ✦ Built by <strong style="color:var(--text)">Aaryam Dobhal</strong>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════════════════════
+   EMBEDDED DATA (identical to dashboard)
+════════════════════════════════════════ */
+const EMBEDDED_CSV=`state,year,hci,mmi,lit,san,ele,gdp,urb,pov,imr,fer,emp,infra,env
+Andhra Pradesh,2020,0.61,185,67.4,52,93,1.18,29.6,9.2,38,2.1,53.2,0.48,0.55
+Andhra Pradesh,2021,0.63,178,68.1,55,94,1.21,30.1,8.8,36,2.0,54.0,0.50,0.57
+Andhra Pradesh,2022,0.65,170,68.9,58,95,1.25,30.7,8.3,34,1.9,55.1,0.52,0.59
+Andhra Pradesh,2023,0.67,162,69.8,61,96,1.28,31.2,7.8,32,1.9,56.2,0.54,0.61
+Arunachal Pradesh,2020,0.41,210,65.4,28,72,0.82,22.5,34.7,49,2.8,38.4,0.29,0.61
+Arunachal Pradesh,2021,0.43,202,66.2,31,74,0.85,23.0,33.2,47,2.7,39.5,0.31,0.62
+Arunachal Pradesh,2022,0.45,194,67.1,34,76,0.88,23.6,31.8,45,2.6,40.6,0.33,0.63
+Arunachal Pradesh,2023,0.47,186,68.0,37,78,0.91,24.2,30.4,43,2.5,41.8,0.35,0.64
+Assam,2020,0.39,295,73.2,44,82,0.79,14.1,33.9,53,2.4,42.1,0.32,0.58
+Assam,2021,0.41,282,74.0,47,84,0.82,14.5,32.4,51,2.3,43.2,0.34,0.59
+Assam,2022,0.43,269,74.9,50,86,0.85,14.9,30.9,49,2.2,44.3,0.36,0.60
+Assam,2023,0.45,256,75.9,53,88,0.88,15.3,29.4,47,2.1,45.5,0.38,0.61
+Bihar,2020,0.31,295,63.8,38,72,0.55,11.3,51.9,55,3.2,38.9,0.24,0.43
+Bihar,2021,0.33,283,64.8,41,74,0.58,11.7,50.0,53,3.1,40.1,0.26,0.44
+Bihar,2022,0.35,271,65.9,44,76,0.61,12.1,48.1,51,3.0,41.3,0.28,0.45
+Bihar,2023,0.37,259,67.0,47,78,0.64,12.5,46.2,49,2.9,42.6,0.30,0.46
+Chhattisgarh,2020,0.44,256,70.3,45,81,0.91,23.2,36.8,51,2.6,43.8,0.37,0.52
+Chhattisgarh,2021,0.46,245,71.2,48,83,0.94,23.7,35.1,49,2.5,45.0,0.39,0.53
+Chhattisgarh,2022,0.48,234,72.2,51,85,0.97,24.2,33.4,47,2.4,46.2,0.41,0.54
+Chhattisgarh,2023,0.50,223,73.2,54,87,1.00,24.7,31.7,45,2.3,47.5,0.43,0.55
+Delhi,2020,0.78,98,86.3,86,99,3.85,97.5,4.8,18,1.7,71.5,0.78,0.38
+Delhi,2021,0.79,92,86.9,88,99,3.96,97.7,4.5,17,1.6,72.3,0.80,0.37
+Delhi,2022,0.80,86,87.5,89,100,4.08,97.9,4.2,16,1.6,73.1,0.82,0.36
+Delhi,2023,0.82,80,88.2,91,100,4.20,98.1,3.9,15,1.5,74.0,0.84,0.35
+Goa,2020,0.76,79,88.7,83,98,3.42,62.2,5.1,14,1.6,68.9,0.72,0.68
+Goa,2021,0.77,75,89.2,85,98,3.55,62.8,4.8,13,1.6,69.8,0.74,0.69
+Goa,2022,0.78,71,89.7,87,99,3.68,63.4,4.5,12,1.5,70.7,0.76,0.70
+Goa,2023,0.79,67,90.3,88,99,3.82,64.0,4.2,11,1.5,71.7,0.78,0.71
+Gujarat,2020,0.64,178,82.4,58,97,1.98,42.6,14.8,35,2.2,58.4,0.56,0.51
+Gujarat,2021,0.65,171,83.1,61,97,2.05,43.2,14.1,33,2.1,59.5,0.58,0.52
+Gujarat,2022,0.67,164,83.8,64,98,2.12,43.8,13.4,31,2.1,60.6,0.60,0.53
+Gujarat,2023,0.68,157,84.5,67,98,2.19,44.4,12.7,29,2.0,61.8,0.62,0.54
+Haryana,2020,0.65,162,75.5,71,95,2.28,34.9,11.2,36,2.2,60.2,0.60,0.48
+Haryana,2021,0.67,155,76.3,73,96,2.35,35.5,10.7,34,2.1,61.4,0.62,0.49
+Haryana,2022,0.68,148,77.1,75,97,2.42,36.1,10.2,32,2.1,62.6,0.64,0.50
+Haryana,2023,0.70,141,78.0,77,97,2.49,36.7,9.7,30,2.0,63.9,0.66,0.51
+Himachal Pradesh,2020,0.69,115,82.8,75,99,1.95,10.0,8.4,31,1.7,64.5,0.68,0.72
+Himachal Pradesh,2021,0.71,110,83.4,77,99,2.01,10.2,8.0,29,1.7,65.4,0.70,0.73
+Himachal Pradesh,2022,0.72,105,84.1,79,99,2.07,10.4,7.6,27,1.6,66.4,0.72,0.74
+Himachal Pradesh,2023,0.74,100,84.7,81,100,2.13,10.6,7.2,25,1.6,67.4,0.74,0.75
+Jharkhand,2020,0.38,268,66.4,34,72,0.72,24.0,40.0,52,2.9,40.5,0.28,0.55
+Jharkhand,2021,0.40,257,67.4,37,74,0.75,24.5,38.2,50,2.8,41.7,0.30,0.56
+Jharkhand,2022,0.42,246,68.4,40,76,0.78,25.0,36.4,48,2.7,42.9,0.32,0.57
+Jharkhand,2023,0.44,235,69.5,43,78,0.81,25.5,34.6,46,2.6,44.2,0.34,0.58
+Karnataka,2020,0.66,148,77.2,63,95,1.75,38.6,17.5,33,2.0,61.5,0.60,0.58
+Karnataka,2021,0.68,141,78.0,66,96,1.82,39.2,16.7,31,1.9,62.7,0.62,0.59
+Karnataka,2022,0.70,134,78.9,68,97,1.89,39.8,15.9,29,1.9,63.9,0.64,0.60
+Karnataka,2023,0.72,127,79.7,71,97,1.96,40.4,15.1,27,1.8,65.2,0.66,0.61
+Kerala,2020,0.86,70,94.0,92,100,1.95,47.7,7.1,8,1.6,74.5,0.88,0.70
+Kerala,2021,0.87,66,94.4,93,100,2.02,48.0,6.8,7,1.5,75.2,0.89,0.71
+Kerala,2022,0.88,62,94.8,94,100,2.09,48.3,6.5,6,1.5,76.0,0.90,0.72
+Kerala,2023,0.89,58,95.2,95,100,2.16,48.6,6.2,6,1.5,76.8,0.91,0.73
+Madhya Pradesh,2020,0.43,232,69.3,42,82,0.85,28.3,36.7,52,2.9,41.2,0.34,0.49
+Madhya Pradesh,2021,0.45,221,70.3,45,84,0.88,28.8,35.0,50,2.8,42.4,0.36,0.50
+Madhya Pradesh,2022,0.47,210,71.3,48,86,0.91,29.3,33.3,48,2.7,43.6,0.38,0.51
+Madhya Pradesh,2023,0.49,199,72.4,51,88,0.94,29.8,31.6,46,2.6,44.9,0.40,0.52
+Maharashtra,2020,0.67,148,82.3,66,94,2.15,45.2,15.8,32,1.9,62.4,0.62,0.52
+Maharashtra,2021,0.69,141,83.0,68,95,2.22,45.8,15.1,30,1.9,63.6,0.64,0.53
+Maharashtra,2022,0.70,134,83.8,70,96,2.29,46.4,14.4,28,1.8,64.8,0.66,0.54
+Maharashtra,2023,0.72,127,84.5,72,97,2.36,47.0,13.7,26,1.8,66.1,0.68,0.55
+Manipur,2020,0.51,198,79.2,48,72,0.72,32.5,28.8,24,2.7,45.6,0.38,0.65
+Manipur,2021,0.52,190,79.8,50,74,0.74,33.0,27.6,23,2.6,46.5,0.40,0.66
+Manipur,2022,0.53,182,80.5,52,76,0.76,33.5,26.4,22,2.5,47.5,0.42,0.67
+Manipur,2023,0.54,174,81.2,54,78,0.78,34.0,25.2,21,2.4,48.5,0.44,0.68
+Meghalaya,2020,0.48,212,74.4,42,72,0.85,20.1,31.4,36,3.1,44.2,0.34,0.71
+Meghalaya,2021,0.50,203,75.3,45,74,0.88,20.6,30.0,34,3.0,45.3,0.36,0.72
+Meghalaya,2022,0.52,194,76.2,48,76,0.91,21.1,28.6,32,2.9,46.5,0.38,0.73
+Meghalaya,2023,0.54,185,77.1,51,78,0.94,21.6,27.2,30,2.8,47.7,0.40,0.74
+Mizoram,2020,0.62,128,91.3,72,85,0.98,52.1,22.2,16,2.1,54.3,0.48,0.69
+Mizoram,2021,0.63,122,91.8,74,86,1.01,52.6,21.2,15,2.0,55.2,0.50,0.70
+Mizoram,2022,0.65,116,92.3,75,87,1.04,53.1,20.2,14,2.0,56.1,0.52,0.71
+Mizoram,2023,0.66,110,92.8,77,88,1.07,53.6,19.2,13,1.9,57.1,0.54,0.72
+Nagaland,2020,0.54,165,79.6,54,78,0.85,28.9,22.4,28,2.4,46.8,0.40,0.68
+Nagaland,2021,0.56,158,80.4,56,80,0.88,29.4,21.5,26,2.3,47.8,0.42,0.69
+Nagaland,2022,0.58,151,81.2,58,82,0.91,29.9,20.6,24,2.2,48.9,0.44,0.70
+Nagaland,2023,0.59,144,82.0,61,84,0.94,30.4,19.7,22,2.2,50.0,0.46,0.71
+Odisha,2020,0.45,215,72.9,45,78,0.82,16.7,34.4,48,2.4,43.8,0.36,0.58
+Odisha,2021,0.47,205,73.9,48,80,0.85,17.1,32.8,46,2.3,45.0,0.38,0.59
+Odisha,2022,0.49,195,74.9,51,82,0.88,17.5,31.2,44,2.2,46.2,0.40,0.60
+Odisha,2023,0.51,185,75.9,54,84,0.91,17.9,29.6,42,2.1,47.5,0.42,0.61
+Punjab,2020,0.67,148,75.8,77,97,1.88,37.5,8.9,29,1.8,62.5,0.62,0.48
+Punjab,2021,0.68,142,76.5,79,97,1.94,38.0,8.5,27,1.8,63.5,0.63,0.49
+Punjab,2022,0.70,136,77.2,80,98,2.00,38.5,8.1,25,1.7,64.5,0.65,0.50
+Punjab,2023,0.71,130,78.0,82,98,2.06,39.0,7.7,23,1.7,65.6,0.67,0.51
+Rajasthan,2020,0.50,225,66.1,54,82,0.92,24.9,26.4,46,2.7,46.2,0.40,0.44
+Rajasthan,2021,0.52,215,67.2,57,84,0.95,25.4,25.1,44,2.6,47.4,0.42,0.45
+Rajasthan,2022,0.54,205,68.3,60,86,0.98,25.9,23.8,42,2.5,48.6,0.44,0.46
+Rajasthan,2023,0.56,195,69.4,63,88,1.01,26.4,22.5,40,2.4,49.9,0.46,0.47
+Sikkim,2020,0.64,118,81.4,75,92,1.52,31.8,9.8,27,1.8,60.4,0.62,0.78
+Sikkim,2021,0.66,112,82.1,77,93,1.58,32.2,9.4,25,1.7,61.4,0.64,0.79
+Sikkim,2022,0.68,106,82.8,79,94,1.64,32.6,9.0,23,1.7,62.4,0.66,0.80
+Sikkim,2023,0.70,100,83.5,81,95,1.70,33.0,8.6,21,1.6,63.5,0.68,0.81
+Tamil Nadu,2020,0.73,115,80.1,75,96,2.08,48.4,11.2,22,1.7,67.8,0.70,0.58
+Tamil Nadu,2021,0.74,109,80.8,77,97,2.15,48.9,10.7,20,1.7,68.8,0.72,0.59
+Tamil Nadu,2022,0.76,103,81.6,79,97,2.22,49.4,10.2,19,1.6,69.9,0.74,0.60
+Tamil Nadu,2023,0.77,97,82.3,81,98,2.29,49.9,9.7,18,1.6,71.0,0.76,0.61
+Telangana,2020,0.64,158,66.5,64,94,1.82,40.1,14.7,34,1.9,59.5,0.58,0.54
+Telangana,2021,0.66,150,67.4,66,95,1.89,40.7,14.0,32,1.8,60.7,0.60,0.55
+Telangana,2022,0.68,142,68.3,68,96,1.96,41.3,13.3,30,1.8,61.9,0.62,0.56
+Telangana,2023,0.70,134,69.3,70,97,2.03,41.9,12.6,28,1.7,63.2,0.64,0.57
+Tripura,2020,0.54,175,87.2,62,85,0.82,26.2,16.6,28,1.9,48.5,0.42,0.60
+Tripura,2021,0.55,167,87.8,64,87,0.85,26.6,15.9,26,1.9,49.5,0.44,0.61
+Tripura,2022,0.57,159,88.4,66,89,0.88,27.0,15.2,24,1.8,50.5,0.46,0.62
+Tripura,2023,0.58,151,89.0,68,91,0.91,27.4,14.5,22,1.8,51.6,0.48,0.63
+Uttar Pradesh,2020,0.35,278,67.7,36,72,0.62,22.3,46.8,59,3.3,39.5,0.26,0.42
+Uttar Pradesh,2021,0.37,266,68.8,39,74,0.65,22.7,44.8,57,3.2,40.7,0.28,0.43
+Uttar Pradesh,2022,0.39,254,69.9,42,76,0.68,23.1,42.8,55,3.1,41.9,0.30,0.44
+Uttar Pradesh,2023,0.41,242,71.0,45,78,0.71,23.5,40.8,53,3.0,43.2,0.32,0.45
+Uttarakhand,2020,0.62,148,78.8,68,96,1.65,30.2,12.4,35,1.9,57.5,0.58,0.68
+Uttarakhand,2021,0.64,141,79.6,70,97,1.71,30.7,11.8,33,1.8,58.6,0.60,0.69
+Uttarakhand,2022,0.65,134,80.4,72,97,1.77,31.2,11.2,31,1.8,59.7,0.62,0.70
+Uttarakhand,2023,0.67,127,81.2,74,98,1.83,31.7,10.6,29,1.7,60.9,0.64,0.71
+West Bengal,2020,0.56,182,76.3,58,88,0.98,31.9,22.5,34,1.6,51.2,0.48,0.54
+West Bengal,2021,0.58,174,77.1,61,89,1.01,32.4,21.5,32,1.6,52.3,0.50,0.55
+West Bengal,2022,0.59,166,78.0,63,90,1.04,32.9,20.5,30,1.5,53.5,0.52,0.56
+West Bengal,2023,0.61,158,78.9,66,91,1.07,33.4,19.5,28,1.5,54.7,0.54,0.57
+Jammu & Kashmir,2020,0.55,168,67.2,65,88,0.95,27.4,15.2,35,2.1,50.2,0.46,0.72
+Jammu & Kashmir,2021,0.57,160,68.1,67,90,0.98,27.9,14.5,33,2.0,51.3,0.48,0.73
+Jammu & Kashmir,2022,0.58,152,69.1,69,91,1.01,28.4,13.8,31,2.0,52.4,0.50,0.74
+Jammu & Kashmir,2023,0.60,144,70.1,71,92,1.04,28.9,13.1,29,1.9,53.6,0.52,0.75
+Ladakh,2020,0.52,158,77.2,62,85,0.88,22.8,18.5,32,2.2,48.2,0.40,0.82
+Ladakh,2021,0.54,150,78.1,64,87,0.91,23.2,17.7,30,2.1,49.3,0.42,0.83
+Ladakh,2022,0.56,142,79.0,66,89,0.94,23.6,16.9,28,2.1,50.4,0.44,0.84
+Ladakh,2023,0.58,134,79.9,68,91,0.97,24.0,16.1,26,2.0,51.6,0.46,0.85
+Puducherry,2020,0.72,98,85.8,82,99,2.25,68.4,7.8,18,1.6,66.5,0.68,0.58
+Puducherry,2021,0.73,93,86.4,84,99,2.32,68.9,7.4,17,1.5,67.4,0.70,0.59
+Puducherry,2022,0.75,88,87.0,85,100,2.39,69.4,7.0,16,1.5,68.3,0.72,0.60
+Puducherry,2023,0.76,83,87.6,87,100,2.46,69.9,6.6,15,1.5,69.3,0.74,0.61
+Chandigarh,2020,0.80,78,86.1,90,100,3.65,97.2,5.8,16,1.5,72.4,0.82,0.36
+Chandigarh,2021,0.81,74,86.7,91,100,3.78,97.5,5.5,15,1.5,73.2,0.83,0.35
+Chandigarh,2022,0.82,70,87.3,92,100,3.91,97.8,5.2,14,1.4,74.0,0.84,0.34
+Chandigarh,2023,0.83,66,88.0,93,100,4.04,98.1,4.9,13,1.4,74.9,0.85,0.33
+Dadra & NH,2020,0.58,148,76.2,62,96,1.52,46.6,12.4,24,2.0,54.5,0.50,0.52
+Dadra & NH,2021,0.59,141,77.0,64,97,1.58,47.2,11.8,22,1.9,55.5,0.52,0.53
+Dadra & NH,2022,0.61,134,77.9,66,97,1.64,47.8,11.2,20,1.9,56.6,0.54,0.54
+Dadra & NH,2023,0.63,127,78.8,68,98,1.70,48.4,10.6,18,1.8,57.7,0.56,0.55
+Andaman Islands,2020,0.66,112,86.3,78,98,1.65,37.2,8.5,25,1.7,62.2,0.64,0.75
+Andaman Islands,2021,0.67,107,86.9,80,98,1.71,37.7,8.1,23,1.7,63.2,0.66,0.76
+Andaman Islands,2022,0.69,102,87.5,81,99,1.77,38.2,7.7,21,1.6,64.2,0.68,0.77
+Andaman Islands,2023,0.70,97,88.1,83,99,1.83,38.7,7.3,19,1.6,65.2,0.70,0.78
+Lakshadweep,2020,0.74,78,91.8,88,100,1.45,78.2,5.2,12,1.7,68.5,0.72,0.88
+Lakshadweep,2021,0.75,74,92.2,89,100,1.50,78.5,5.0,11,1.6,69.3,0.74,0.89
+Lakshadweep,2022,0.76,70,92.6,90,100,1.55,78.8,4.8,10,1.6,70.1,0.76,0.90
+Lakshadweep,2023,0.77,66,93.0,91,100,1.60,79.1,4.6,9,1.5,70.9,0.78,0.91`;
+
+const IND_KEYS  =['hci','mmi','lit','san','ele','gdp','urb','pov','imr','fer','emp','infra','env'];
+const IND_LABELS=['Human Capital','Mat. Mortality','Literacy','Sanitation','Electricity','GDP p.c.','Urbanisation','Poverty','Infant Mort.','Fertility','Employment','Infrastructure','Environment'];
+const IND_ICONS =['🧠','🏥','📖','🚿','⚡','💰','🏙️','📉','👶','👨‍👩‍👧','💼','🏗️','🌿'];
+const IND_DIR   =[1,-1,1,1,1,1,1,-1,-1,-1,1,1,1]; // 1=higher better, -1=lower better
+const YEARS=[2020,2021,2022,2023];
+
+/* ── Colour palette (up to 5 states) ── */
+const PALETTE=[
+  {main:'#818cf8',light:'rgba(129,140,248,.18)',border:'rgba(129,140,248,.45)'},
+  {main:'#10b981',light:'rgba(16,185,129,.18)', border:'rgba(16,185,129,.45)'},
+  {main:'#f59e0b',light:'rgba(245,158,11,.18)', border:'rgba(245,158,11,.45)'},
+  {main:'#fb7185',light:'rgba(251,113,133,.18)',border:'rgba(251,113,133,.45)'},
+  {main:'#a78bfa',light:'rgba(167,139,250,.18)',border:'rgba(167,139,250,.45)'},
+];
+
+/* ── Parse CSV ── */
+function parseCSV(csv){
+  const lines=csv.trim().split('\n'),h=lines[0].split(',');
+  return lines.slice(1).map(l=>{
+    const v=l.split(','),o={};
+    h.forEach((k,i)=>o[k]=isNaN(v[i])?v[i]:+v[i]);
+    return o;
+  });
+}
+
+/* ── Normalise ── */
+function normVal(key,val,allVals){
+  const mn=Math.min(...allVals),mx=Math.max(...allVals),rng=mx-mn||1;
+  const n=(val-mn)/rng;
+  const dir=IND_DIR[IND_KEYS.indexOf(key)];
+  return dir===1?n:1-n;
+}
+
+function computeAllScores(){
+  const raw=parseCSV(EMBEDDED_CSV);
+  const result={};
+  YEARS.forEach(y=>{
+    const yr=raw.filter(r=>r.year===y);
+    const mins={},maxs={};
+    IND_KEYS.forEach(k=>{
+      const vs=yr.map(r=>r[k]);
+      mins[k]=Math.min(...vs);maxs[k]=Math.max(...vs);
+    });
+    yr.forEach(r=>{
+      if(!result[r.state])result[r.state]={};
+      const normed={};
+      let sum=0;
+      IND_KEYS.forEach((k,i)=>{
+        const rng=maxs[k]-mins[k]||1;
+        const n=(r[k]-mins[k])/rng;
+        normed[k]=IND_DIR[i]===1?n:1-n;
+        sum+=normed[k];
+      });
+      const avg=sum/IND_KEYS.length;
+      result[r.state][y]={score:Math.round(avg*100*100)/100,normed,raw:r};
+    });
+  });
+  return result;
+}
+
+const SCORES=computeAllScores();
+const ALL_STATES=Object.keys(SCORES).sort();
+
+/* ── App state ── */
+let selected=[];  // array of state names (max 5)
+let activeYear=2023;
+let charts={trend:null,radar:null,bar:null,polar:null,yoy:null};
+
+/* ── Populate selector ── */
+const stateSelect=document.getElementById('stateSelect');
+ALL_STATES.forEach(s=>{
+  const o=document.createElement('option');
+  o.value=o.textContent=s;
+  stateSelect.appendChild(o);
+});
+// Default selection
+selected=['Kerala','Tamil Nadu','Bihar'];
+
+/* ── Add / remove state logic ── */
+document.getElementById('addBtn').addEventListener('click',()=>{
+  const s=stateSelect.value;
+  if(!s||selected.includes(s)||selected.length>=5) return;
+  selected.push(s);
+  render();
+});
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  selected=[];render();
+});
+document.getElementById('yearSelect').addEventListener('change',e=>{
+  activeYear=+e.target.value;render();
+});
+
+/* ── Chips ── */
+function renderChips(){
+  const cont=document.getElementById('stateChips');
+  cont.innerHTML='';
+  selected.forEach((s,i)=>{
+    const c=PALETTE[i%PALETTE.length];
+    const chip=document.createElement('div');
+    chip.className='cp-chip';
+    chip.style.setProperty('--_chip-bg',c.light);
+    chip.style.setProperty('--_chip-border',c.border);
+    chip.style.setProperty('--_chip-color',c.main);
+    chip.innerHTML=`<span>${s}</span><span class="cp-chip-x" data-s="${s}">✕</span>`;
+    cont.appendChild(chip);
+  });
+  cont.querySelectorAll('.cp-chip-x').forEach(x=>{
+    x.addEventListener('click',()=>{
+      selected=selected.filter(s=>s!==x.dataset.s);
+      render();
+    });
+  });
+}
+
+/* ── Score band ── */
+function renderScoreBand(){
+  const band=document.getElementById('cpScoreBand');
+  band.innerHTML='';
+  const yr=activeYear;
+  const allScores=ALL_STATES.map(s=>SCORES[s][yr].score);
+  allScores.sort((a,b)=>a-b);
+  selected.forEach((s,i)=>{
+    const c=PALETTE[i%PALETTE.length];
+    const sc=SCORES[s][yr].score;
+    const sorted=[...ALL_STATES].sort((a,b)=>SCORES[b][yr].score-SCORES[a][yr].score);
+    const rank=sorted.indexOf(s)+1;
+    const div=document.createElement('div');
+    div.className='cp-score-card';
+    div.style.setProperty('--_cc',c.main);
+    div.innerHTML=`
+      <div class="cp-sc-name">${s}</div>
+      <div class="cp-sc-val">${sc.toFixed(1)}</div>
+      <div class="cp-sc-rank">Rank #${rank} of 36 · ${yr}</div>
+      <div class="cp-sc-bar"><div class="cp-sc-bar-fill" style="width:${sc}%"></div></div>`;
+    band.appendChild(div);
+    // animate bar
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const fill=div.querySelector('.cp-sc-bar-fill');
+      if(fill) fill.style.width=sc+'%';
+    }));
+  });
+}
+
+/* ── Chart helpers ── */
+Chart.defaults.color='rgba(139,146,196,.75)';
+Chart.defaults.borderColor='rgba(42,48,96,.45)';
+Chart.defaults.font.family="'Inter',system-ui,sans-serif";
+Chart.defaults.font.size=11;
+const gridC=()=>({color:'rgba(42,48,96,.4)',tickColor:'transparent'});
+const tickC=()=>({color:'rgba(139,146,196,.8)',font:{size:10}});
+const tooltip=()=>({backgroundColor:'rgba(12,14,29,.95)',borderColor:'rgba(99,102,241,.3)',borderWidth:1,padding:11,cornerRadius:8});
+
+function destroyAll(){Object.keys(charts).forEach(k=>{if(charts[k]){charts[k].destroy();charts[k]=null;}})}
+
+/* ── Trend chart ── */
+function buildTrend(){
+  const ctx=document.getElementById('chartTrend')?.getContext('2d');if(!ctx)return;
+  if(charts.trend)charts.trend.destroy();
+  const ds=selected.map((s,i)=>{
+    const c=PALETTE[i%PALETTE.length];
+    return{
+      label:s,
+      data:YEARS.map(y=>SCORES[s][y].score),
+      borderColor:c.main,backgroundColor:c.light,
+      fill:false,tension:.4,borderWidth:2.5,
+      pointRadius:5,pointBackgroundColor:c.main,pointBorderColor:'rgba(4,5,15,.8)',pointBorderWidth:2,
+    };
+  });
+  charts.trend=new Chart(ctx,{
+    type:'line',data:{labels:YEARS,datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12,padding:16,usePointStyle:true}},tooltip:tooltip()},
+      scales:{x:{grid:gridC(),ticks:tickC()},
+        y:{grid:gridC(),ticks:tickC(),min:0,max:100,
+          title:{display:true,text:'CSDI Score',color:'rgba(139,146,196,.6)',font:{size:10}}}}
+    }
+  });
+}
+
+/* ── Radar ── */
+function buildRadar(){
+  const ctx=document.getElementById('chartRadar')?.getContext('2d');if(!ctx)return;
+  if(charts.radar)charts.radar.destroy();
+  const ds=selected.map((s,i)=>{
+    const c=PALETTE[i%PALETTE.length];
+    return{
+      label:s,
+      data:IND_KEYS.map(k=>+(SCORES[s][activeYear].normed[k]*100).toFixed(1)),
+      borderColor:c.main,backgroundColor:c.light,
+      borderWidth:2,pointRadius:3,pointBackgroundColor:c.main,
+    };
+  });
+  charts.radar=new Chart(ctx,{
+    type:'radar',data:{labels:IND_LABELS.map(l=>l.replace(/ (Index|Rate|Mortality|Coverage)$/,'')),datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12,padding:12,usePointStyle:true}},tooltip:tooltip()},
+      scales:{r:{min:0,max:100,ticks:{display:false,stepSize:20},
+        grid:{color:'rgba(42,48,96,.4)'},angleLines:{color:'rgba(42,48,96,.5)'},
+        pointLabels:{color:'rgba(139,146,196,.8)',font:{size:9}}}}
+    }
+  });
+}
+
+/* ── Grouped bar ── */
+function buildBar(){
+  const ctx=document.getElementById('chartBar')?.getContext('2d');if(!ctx)return;
+  if(charts.bar)charts.bar.destroy();
+  const ds=selected.map((s,i)=>{
+    const c=PALETTE[i%PALETTE.length];
+    return{
+      label:s,
+      data:IND_KEYS.map(k=>+(SCORES[s][activeYear].normed[k]*100).toFixed(1)),
+      backgroundColor:c.light,borderColor:c.main,borderWidth:1.5,borderRadius:3,
+    };
+  });
+  charts.bar=new Chart(ctx,{
+    type:'bar',
+    data:{labels:IND_LABELS.map(l=>l.replace(/ (Index|Rate|Mortality|Coverage)$/,'')),datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12,usePointStyle:true}},tooltip:tooltip()},
+      scales:{
+        x:{grid:{display:false},ticks:{...tickC(),font:{size:9},maxRotation:40}},
+        y:{grid:gridC(),ticks:tickC(),min:0,max:100,
+          title:{display:true,text:'Normalised (0–100)',color:'rgba(139,146,196,.6)',font:{size:10}}}
+      }
+    }
+  });
+}
+
+/* ── Polar ── */
+function buildPolar(){
+  const ctx=document.getElementById('chartPolar')?.getContext('2d');if(!ctx)return;
+  if(charts.polar)charts.polar.destroy();
+  const s=selected[0];
+  if(!s)return;
+  const c=PALETTE[0];
+  charts.polar=new Chart(ctx,{
+    type:'polarArea',
+    data:{
+      labels:IND_LABELS,
+      datasets:[{
+        data:IND_KEYS.map(k=>+(SCORES[s][activeYear].normed[k]*100).toFixed(1)),
+        backgroundColor:IND_KEYS.map((_,i)=>`hsla(${220+i*13},75%,68%,.28)`),
+        borderColor:IND_KEYS.map((_,i)=>`hsla(${220+i*13},75%,68%,.7)`),
+        borderWidth:1.5,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:9},usePointStyle:true}},
+        tooltip:tooltip(),title:{display:true,text:s+' · '+activeYear,color:'rgba(139,146,196,.7)',font:{size:10}}},
+      scales:{r:{ticks:{display:false},grid:{color:'rgba(42,48,96,.4)'}}}
+    }
+  });
+}
+
+/* ── YoY gain chart ── */
+function buildYoY(){
+  const ctx=document.getElementById('chartYoY')?.getContext('2d');if(!ctx)return;
+  if(charts.yoy)charts.yoy.destroy();
+  const yoyYears=[2021,2022,2023];
+  const ds=selected.map((s,i)=>{
+    const c=PALETTE[i%PALETTE.length];
+    return{
+      label:s,
+      data:yoyYears.map(y=>{
+        const d=SCORES[s][y].score-SCORES[s][y-1].score;
+        return+d.toFixed(2);
+      }),
+      backgroundColor:c.light,borderColor:c.main,borderWidth:1.5,borderRadius:4,
+    };
+  });
+  charts.yoy=new Chart(ctx,{
+    type:'bar',data:{labels:yoyYears.map(y=>y-1+'→'+y),datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12,usePointStyle:true}},tooltip:tooltip()},
+      scales:{x:{grid:{display:false},ticks:tickC()},
+        y:{grid:gridC(),ticks:tickC(),
+          title:{display:true,text:'Score Change',color:'rgba(139,146,196,.6)',font:{size:10}}}}
+    }
+  });
+}
+
+/* ── Indicator table ── */
+function renderIndTable(){
+  const thead=document.getElementById('indTableHead');
+  const tbody=document.getElementById('indTableBody');
+  if(!thead||!tbody)return;
+  // Header
+  thead.innerHTML=`<tr>
+    <th>Indicator</th>
+    ${selected.map(s=>`<th class="val-col">${s}</th>`).join('')}
+    <th class="val-col">Best</th>
+  </tr>`;
+  // Rows
+  tbody.innerHTML=IND_KEYS.map((k,ki)=>{
+    const vals=selected.map(s=>SCORES[s][activeYear].normed[k]*100);
+    const best=IND_DIR[ki]===1?Math.max(...vals):Math.min(...vals);
+    const bestIdx=vals.indexOf(best);
+    return`<tr>
+      <td><div class="ind-name-cell"><span class="ind-icon">${IND_ICONS[ki]}</span>${IND_LABELS[ki]}</div></td>
+      ${selected.map((s,si)=>{
+        const v=vals[si];
+        const isBest=si===bestIdx;
+        const rawV=SCORES[s][activeYear].raw[k];
+        const norm=(v).toFixed(0);
+        const cls=isBest?'val-best':(vals.length>1&&v===Math.min(...vals))?'val-worst':'val-mid';
+        return`<td class="val-col">
+          <span class="val-cell ${cls}">${norm}%</span>
+          <div class="bar-cell"><div class="mini-bar-wrap"><div class="mini-bar-fill" style="width:${v.toFixed(0)}%;background:${PALETTE[si%PALETTE.length].main}"></div></div></div>
+        </td>`;
+      }).join('')}
+      <td class="val-col"><span style="font-size:.72rem;font-weight:700;color:var(--accent-2)">${selected[bestIdx]||'—'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── Timeline ── */
+function renderTimeline(){
+  const cont=document.getElementById('cpTimeline');
+  if(!cont)return;
+  cont.innerHTML='';
+  selected.forEach((s,i)=>{
+    const c=PALETTE[i%PALETTE.length];
+    const card=document.createElement('div');
+    card.className='cp-timeline-card';
+    card.style.setProperty('--_tcc',c.main);
+    const rows=YEARS.map((y,yi)=>{
+      const sc=SCORES[s][y].score;
+      const sorted=[...ALL_STATES].sort((a,b)=>SCORES[b][y].score-SCORES[a][y].score);
+      const rank=sorted.indexOf(s)+1;
+      const prev=yi>0?SCORES[s][YEARS[yi-1]].score:null;
+      const delta=prev!==null?sc-prev:null;
+      const dc=delta===null?'delta-neu':delta>0?'delta-pos':'delta-neg';
+      const ds=delta===null?'—':(delta>0?'+':'')+delta.toFixed(1);
+      return`<div class="cp-tl-row">
+        <span class="cp-tl-year">${y}</span>
+        <span class="cp-tl-score">${sc.toFixed(1)}</span>
+        <span class="cp-tl-rank">#${rank}</span>
+        <span class="cp-tl-delta ${dc}">${ds}</span>
+      </div>`;
+    }).join('');
+    card.innerHTML=`<div class="cp-tl-name"><div class="cp-tl-dot"></div>${s}</div>${rows}`;
+    cont.appendChild(card);
+  });
+}
+
+/* ── Insights ── */
+function renderInsights(){
+  const cont=document.getElementById('cpInsights');
+  if(!cont||!selected.length)return;
+  cont.innerHTML='';
+  const yr=activeYear;
+  const scMap=Object.fromEntries(selected.map(s=>[s,SCORES[s][yr].score]));
+  const sorted=[...selected].sort((a,b)=>scMap[b]-scMap[a]);
+
+  const add=(icon,title,body)=>{
+    const d=document.createElement('div');
+    d.className='cp-insight';
+    d.innerHTML=`<div class="cp-insight-icon">${icon}</div><div><div class="cp-insight-title">${title}</div><div class="cp-insight-body">${body}</div></div>`;
+    cont.appendChild(d);
+  };
+
+  if(selected.length>1){
+    const gap=scMap[sorted[0]]-scMap[sorted[sorted.length-1]];
+    add('🏆','Development Leader',`<strong>${sorted[0]}</strong> leads the group with a CSDI score of <strong>${scMap[sorted[0]].toFixed(1)}</strong> in ${yr}.`);
+    add('📏','Score Gap',`A gap of <strong>${gap.toFixed(1)} points</strong> separates the highest (${sorted[0]}) and lowest (${sorted[sorted.length-1]}) ranked state in this group.`);
+  }
+
+  // Best indicator per state
+  selected.slice(0,2).forEach(s=>{
+    const normed=SCORES[s][yr].normed;
+    const bestInd=IND_KEYS.reduce((b,k)=>normed[k]>normed[b]?k:b,IND_KEYS[0]);
+    const ki=IND_KEYS.indexOf(bestInd);
+    add(IND_ICONS[ki],`${s} — Strongest Indicator`,`<strong>${IND_LABELS[ki]}</strong> is ${s}'s highest-scoring dimension at <strong>${(normed[bestInd]*100).toFixed(0)}%</strong>.`);
+  });
+
+  // Fastest gainer 2020→2023
+  if(selected.length>1){
+    const gains=selected.map(s=>({s,g:SCORES[s][2023].score-SCORES[s][2020].score}));
+    gains.sort((a,b)=>b.g-a.g);
+    add('🚀','Fastest Growth 2020–2023',`<strong>${gains[0].s}</strong> improved the most — gaining <strong>+${gains[0].g.toFixed(1)} CSDI points</strong> between 2020 and 2023.`);
+  }
+}
+
+/* ── Master render ── */
+function render(){
+  renderChips();
+  const hasSel=selected.length>0;
+  document.getElementById('cpEmpty').style.display=hasSel?'none':'flex';
+  document.getElementById('cpDash').style.display=hasSel?'block':'none';
+  if(!hasSel){destroyAll();return;}
+  renderScoreBand();
+  destroyAll();
+  buildTrend();
+  buildRadar();
+  buildBar();
+  buildPolar();
+  buildYoY();
+  renderIndTable();
+  renderTimeline();
+  renderInsights();
+}
+
+/* ── Boot ── */
+render();
+
+/* ── Scroll progress ── */
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement;
+  document.getElementById('sp').style.width=
+    (s.scrollTop/(s.scrollHeight-s.clientHeight)*100)+'%';
+},{passive:true});
+
+/* ── Navbar shrink ── */
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>40);
+},{passive:true});
+
+/* ── Theme ── */
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  const h=document.documentElement,b=document.getElementById('themeBtn');
+  h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';
+  b.textContent=h.dataset.theme==='dark'?'☀️':'🌙';
+  destroyAll();render();
+});
+
+/* ── Reveal ── */
+new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){e.target.style.opacity=1;e.target.style.transform='none'}});
+},{threshold:.06}).observe(document.getElementById('cpWrap'));
+</script>
+</body>
+</html>
